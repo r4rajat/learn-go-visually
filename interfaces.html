@@ -1,0 +1,1489 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interfaces — Learn Go, Visually</title>
+<meta name="description" content="Learn Go interfaces from zero: describe what a value can do, satisfy interfaces without an implements keyword, use any, type assertions and type switches, and avoid the nil-interface trap.">
+<meta name="theme-color" content="#00add8">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/lessons/interfaces.css">
+<script src="assets/js/theme.js"></script>
+</head>
+<body data-lesson="interfaces">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <button class="icon-btn menu-toggle" type="button" data-menu-toggle aria-label="Open lessons menu" aria-expanded="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+  </button>
+  <a class="brand" href="index.html"><span class="brand-mark">Go</span><span class="brand-name">Learn Go, <span>Visually</span></span></a>
+  <nav class="header-nav" aria-label="Main">
+    <a href="index.html#curriculum" class="active">Lessons</a>
+    <a href="rest-api.html">Build</a>
+    <a href="coding-interview.html">Practice</a>
+  </nav>
+  <div class="header-actions">
+    <button class="search-trigger" type="button" data-search aria-label="Search lessons">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <span class="search-label">Search lessons</span><span class="kbd">Ctrl K</span>
+    </button>
+    <a class="icon-btn" href="https://github.com/r4rajat/learn-go-visually" target="_blank" rel="noopener" aria-label="Source code on GitHub">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>
+    </a>
+    <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Toggle color theme">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    </button>
+  </div>
+  <div class="progress-bar" aria-hidden="true"></div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" data-sidebar></aside>
+
+  <main class="lesson" id="main">
+    <div class="lesson-inner">
+
+      <header class="lesson-hero">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html#curriculum">Lessons</a><span class="sep">/</span><span>Learn the language</span>
+        </nav>
+        <span class="eyebrow">Lesson 6 · Learn the language</span>
+        <h1>Interfaces</h1>
+        <p class="lead">
+          An interface describes what a value can <em>do</em>, not what it <em>is</em>. With interfaces
+          you can write one function that works with many different types, including types that
+          haven't been written yet.
+        </p>
+        <div class="lesson-meta">
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>About 30 minutes</span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20h20"/><path d="M5 20V10"/><path d="M12 20V4"/><path d="M19 20v-7"/></svg>Builds on structs, pointers &amp; methods</span>
+        </div>
+
+        <div class="learn-box">
+          <p class="learn-box-title">In this lesson you'll learn</p>
+          <ul>
+            <li>What problem interfaces solve</li>
+            <li>How to declare an interface and satisfy it</li>
+            <li>The standard library interfaces you'll use every day</li>
+            <li>How to use <code>any</code>, type assertions and type switches</li>
+            <li>Why an interface holding a nil pointer is not <code>nil</code></li>
+            <li>How receivers affect interfaces, and how to design good ones</li>
+          </ul>
+        </div>
+      </header>
+
+      <!-- ============================================================ -->
+      <section class="lesson-section" id="why">
+        <h2>Why interfaces?</h2>
+        <div class="prose">
+          <p>
+            Imagine you're building the checkout for an online shop. Customers can pay by card or with
+            PayPal, and next month someone will ask for cash on delivery. You want <strong>one</strong>
+            <code>checkout</code> function that takes payment, whatever the method.
+          </p>
+          <p>
+            In Go, every parameter has a single type. If you write <code>func checkout(c Card, total int)</code>,
+            it only accepts cards. You could write <code>checkoutWithCard</code>, <code>checkoutWithPayPal</code>
+            and so on, but that copies the same logic over and over, and every new payment method means
+            changing the checkout code again.
+          </p>
+          <p>
+            Look closer, though: <code>checkout</code> doesn't care <em>what</em> the payment method is. It
+            only needs something that <strong>can pay</strong>. An interface lets you say exactly that.
+          </p>
+        </div>
+
+        <div class="callout analogy">
+          <div class="callout-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></div>
+          <div class="callout-body">
+            <span class="callout-title">Think of a power socket</span>
+            <p>A wall socket doesn't care whether you plug in a lamp, a kettle or a phone charger. It only cares that the plug has the right shape. An interface is the socket: it describes the shape (a list of methods), and any type with those methods can plug in.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <section class="lesson-section" id="declaring">
+        <h2>Declaring an interface</h2>
+        <div class="prose">
+          <p>
+            An <strong>interface</strong> is a type that lists method
+            <span class="term" tabindex="0" data-def="A method's name, the types of its parameters and the types of its results. The signature of Pay(amount int) string is: name Pay, one int parameter, one string result.">signatures</span>:
+            method names with their parameters and results, but no code. Here is the "can pay" idea as a
+            Go interface. Click through its parts:
+          </p>
+        </div>
+
+        <div class="viz" data-annotate>
+          <div class="viz-head"><span class="viz-title">Anatomy of an interface</span><span class="viz-hint">Click a numbered part</span></div>
+          <div class="annotated-body">
+            <pre class="annotated-code"><code class="language-go"><span class="anno" data-title="type Payer" data-note="Declares a new type named &lt;code&gt;Payer&lt;/code&gt;. Interfaces with one method are usually named after it with &lt;strong&gt;-er&lt;/strong&gt; on the end: &lt;code&gt;Reader&lt;/code&gt;, &lt;code&gt;Writer&lt;/code&gt;, &lt;code&gt;Stringer&lt;/code&gt;, &lt;code&gt;Payer&lt;/code&gt;.">type Payer</span> <span class="anno" data-title="interface {" data-note="The &lt;code&gt;interface&lt;/code&gt; keyword says this type is a list of methods, not a group of fields like a struct. Inside the braces you write only method signatures.">interface {</span>
+	<span class="anno" data-title="Pay(amount int) string" data-note="One method signature: the name &lt;code&gt;Pay&lt;/code&gt;, an &lt;code&gt;int&lt;/code&gt; parameter and a &lt;code&gt;string&lt;/code&gt; result. There is no body. Any type with a method that looks exactly like this is a &lt;code&gt;Payer&lt;/code&gt;.">Pay(amount int) string</span>
+<span class="anno" data-title="}" data-note="That's the whole interface. An interface can list one method, several, or none at all. You'll meet the one with no methods, &lt;code&gt;any&lt;/code&gt;, later in this lesson.">}</span></code></pre>
+            <div class="annotated-note"></div>
+          </div>
+        </div>
+
+        <div class="prose">
+          <p>
+            Now give some types a <code>Pay</code> method, using the
+            <a href="core.html">methods</a> you learned in the previous lesson, and write
+            <code>checkout</code> so that it accepts a <code>Payer</code>:
+          </p>
+        </div>
+        <div class="code">
+<div class="code-head"><span class="code-title">main.go</span><div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/abJlnhrbNvO" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div></div>
+<pre data-hl="6-8,27-29"><code class="language-go">package main
+
+import "fmt"
+
+// Payer is anything that can pay an amount.
+type Payer interface {
+	Pay(amount int) string
+}
+
+type Card struct {
+	Last4 string
+}
+
+func (c Card) Pay(amount int) string {
+	return fmt.Sprintf("Paid $%d with card ending %s", amount, c.Last4)
+}
+
+type PayPal struct {
+	Email string
+}
+
+func (p PayPal) Pay(amount int) string {
+	return fmt.Sprintf("Paid $%d via PayPal (%s)", amount, p.Email)
+}
+
+// checkout works with any Payer.
+func checkout(p Payer, total int) {
+	fmt.Println(p.Pay(total))
+}
+
+func main() {
+	checkout(Card{Last4: "4242"}, 30)
+	checkout(PayPal{Email: "ana@example.com"}, 12)
+}</code></pre>
+<div class="code-out"><div class="code-out-label">Output</div><pre>Paid $30 with card ending 4242
+Paid $12 via PayPal (ana@example.com)</pre></div>
+</div>
+        <div class="prose">
+          <p>
+            <code>checkout</code> never mentions <code>Card</code> or <code>PayPal</code>. All it knows is that
+            <code>p</code> is a <code>Payer</code>, so it's allowed to call <code>p.Pay(total)</code>. When the
+            program runs, Go calls the <code>Pay</code> method of whatever value is actually inside
+            <code>p</code>: the card's method the first time, PayPal's the second. One function, many types.
+            The fancy name for this is
+            <span class="term" tabindex="0" data-def="From Greek for 'many shapes': the same code working with values of different types.">polymorphism</span>.
+          </p>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <section class="lesson-section" id="implicit">
+        <h2>No <code>implements</code> keyword</h2>
+        <div class="prose">
+          <p>
+            In languages like Java or C#, a class has to announce <code>implements Payer</code>. Go has no
+            such keyword. A type <strong>satisfies</strong> an interface automatically when it has every method
+            the interface lists, with exactly the same names, parameters and results. Notice that
+            <code>Card</code> above never mentions <code>Payer</code>.
+          </p>
+          <p>
+            The compiler checks the fit at the moment you use a value as an interface, for example when you
+            pass it to <code>checkout</code>. Try plugging different types into <code>checkout</code>:
+          </p>
+        </div>
+
+        <div class="viz" data-viz="payer-socket">
+          <div class="viz-head"><span class="viz-title">Plug a type into <code>checkout</code></span><span class="viz-hint">Pick a type to pass in</span></div>
+          <div class="viz-stage">
+            <div class="sock-wrap">
+              <div class="sock-types" role="group" aria-label="Types to pass to checkout">
+                <button type="button" class="sock-type tone-cyan" data-type="card" aria-pressed="false"><strong>Card</strong><code>Pay(amount int) string</code></button>
+                <button type="button" class="sock-type tone-violet" data-type="paypal" aria-pressed="false"><strong>PayPal</strong><code>Pay(amount int) string</code></button>
+                <button type="button" class="sock-type tone-green" data-type="cash" aria-pressed="false"><strong>Cash</strong><code>Pay(amount int) string</code></button>
+                <button type="button" class="sock-type tone-amber" data-type="coupon" aria-pressed="false"><strong>Coupon</strong><code>Discount() int</code></button>
+                <button type="button" class="sock-type tone-coral" data-type="voucher" aria-pressed="false"><strong>Voucher</strong><code>Pay(amount float64) string</code></button>
+              </div>
+              <div class="sock">
+                <div class="sock-sig"><span class="sock-sig-label">The function</span><code>func checkout(p Payer, total int)</code></div>
+                <div class="sock-slot" data-role="slot">
+                  <span class="sock-slot-label">p</span>
+                  <span class="sock-slot-val" data-role="slot-val">waiting for a value…</span>
+                </div>
+                <ul class="sock-checks" aria-label="Method check">
+                  <li data-role="check"><span class="sock-mark" aria-hidden="true">?</span><span>needs <code>Pay(amount int) string</code></span></li>
+                </ul>
+                <div class="ifc-term" aria-live="polite"><div><span class="tok-prompt">$</span> go run .</div><div class="ifc-term-out" data-role="out"></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="viz-caption" data-role="caption">Pick a type on the left. The compiler checks whether it has the method <code>Payer</code> asks for.</div>
+        </div>
+
+        <div class="prose">
+          <p>
+            When a type doesn't fit, you find out before the program ever runs. The error messages are
+            specific: a method is missing, or it exists but has the wrong signature.
+          </p>
+        </div>
+        <div class="tabs" data-tabs>
+          <div class="tab-list">
+            <button class="tab" data-tab="missing" aria-selected="true">Missing method</button>
+            <button class="tab" data-tab="wrongsig">Wrong parameter type</button>
+          </div>
+          <div class="tab-panel" data-panel="missing">
+            <div class="code">
+<div class="code-head"><span class="code-title is-error">main.go — does not compile</span><div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/NsMoBXHKw3b" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div></div>
+<pre data-hl-bad="19"><code class="language-go">package main
+
+import "fmt"
+
+type Payer interface {
+	Pay(amount int) string
+}
+
+// Coupon has a method, but not the one Payer asks for.
+type Coupon struct{ Code string }
+
+func (c Coupon) Discount() int { return 5 }
+
+func checkout(p Payer, total int) {
+	fmt.Println(p.Pay(total))
+}
+
+func main() {
+	checkout(Coupon{Code: "SAVE5"}, 30)
+}</code></pre>
+<div class="code-out is-error"><div class="code-out-label">Compiler error</div><pre>./main.go:19:11: cannot use Coupon{…} (value of struct type Coupon) as Payer value in argument to checkout: Coupon does not implement Payer (missing method Pay)</pre></div>
+</div>
+          </div>
+          <div class="tab-panel" data-panel="wrongsig" hidden>
+            <div class="code">
+<div class="code-head"><span class="code-title is-error">main.go — does not compile</span><div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/FB_czdbXHTP" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div></div>
+<pre data-hl-bad="12"><code class="language-go">package main
+
+import "fmt"
+
+type Payer interface {
+	Pay(amount int) string
+}
+
+// Voucher has a Pay method, but it takes a float64.
+type Voucher struct{}
+
+func (v Voucher) Pay(amount float64) string {
+	return fmt.Sprintf("Paid $%.2f with a voucher", amount)
+}
+
+func checkout(p Payer, total int) {
+	fmt.Println(p.Pay(total))
+}
+
+func main() {
+	checkout(Voucher{}, 30)
+}</code></pre>
+<div class="code-out is-error"><div class="code-out-label">Compiler error</div><pre>./main.go:21:11: cannot use Voucher{} (value of struct type Voucher) as Payer value in argument to checkout: Voucher does not implement Payer (wrong type for method Pay)
+		have Pay(float64) string
+		want Pay(int) string</pre></div>
+</div>
+          </div>
+        </div>
+
+        <div class="prose">
+          <p>
+            Because <code>Card</code>, <code>PayPal</code> and <code>Cash</code> are all <code>Payer</code>s, you
+            can even keep them together in one slice and treat them the same way:
+          </p>
+        </div>
+        <div class="code">
+<div class="code-head"><span class="code-title">main.go</span><div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/bHurVtA4uad" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div></div>
+<pre data-hl="29-33"><code class="language-go">package main
+
+import "fmt"
+
+type Payer interface {
+	Pay(amount int) string
+}
+
+type Card struct{ Last4 string }
+
+func (c Card) Pay(amount int) string {
+	return fmt.Sprintf("Paid $%d with card ending %s", amount, c.Last4)
+}
+
+type PayPal struct{ Email string }
+
+func (p PayPal) Pay(amount int) string {
+	return fmt.Sprintf("Paid $%d via PayPal (%s)", amount, p.Email)
+}
+
+type Cash struct{}
+
+func (Cash) Pay(amount int) string {
+	return fmt.Sprintf("Paid $%d in cash", amount)
+}
+
+func main() {
+	// One slice can hold every kind of Payer.
+	methods := []Payer{
+		Card{Last4: "4242"},
+		PayPal{Email: "ana@example.com"},
+		Cash{},
+	}
+	for _, m := range methods {
+		fmt.Println(m.Pay(5))
+	}
+}</code></pre>
+<div class="code-out"><div class="code-out-label">Output</div><pre>Paid $5 with card ending 4242
+Paid $5 via PayPal (ana@example.com)
+Paid $5 in cash</pre></div>
+</div>
+
+        <div class="callout tip">
+          <div class="callout-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></div>
+          <div class="callout-body">
+            <span class="callout-title">Why "implicit" is a good thing</span>
+            <p>The type and the interface don't need to know about each other. You can write a small interface for a type someone else wrote, even one from the standard library, without touching their code. That's exactly what the next section shows.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <section class="lesson-section" id="stdlib">
+        <h2>Interfaces you'll use every day</h2>
+        <div class="prose">
+          <p>
+            Go's standard library is built around a handful of tiny interfaces. Learn these few and you'll
+            recognise them everywhere.
+          </p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>Interface</th><th>Method</th><th>What it means</th></tr></thead>
+            <tbody>
+              <tr><td><code>fmt.Stringer</code></td><td><code>String() string</code></td><td>"I know how to describe myself as text."</td></tr>
+              <tr><td><code>io.Writer</code></td><td><code>Write(p []byte) (n int, err error)</code></td><td>"You can send bytes to me": the terminal, a file, a network connection.</td></tr>
+              <tr><td><code>io.Reader</code></td><td><code>Read(p []byte) (n int, err error)</code></td><td>"You can read bytes from me": a file, a web request body, a string.</td></tr>
+              <tr><td><code>error</code></td><td><code>Error() string</code></td><td>"Something went wrong, and here's the message." That's the <a href="errors.html">next lesson</a>.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 id="stringer"><code>fmt.Stringer</code>: control how a value prints</h3>
+        <div class="prose">
+          <p>
+            When you print a value, <code>fmt</code> first checks whether it satisfies <code>fmt.Stringer</code>.
+            If it does, <code>fmt</code> calls its <code>String</code> method and prints the result. Compare a
+            <code>Card</code> without and with one:
+          </p>
+        </div>
+        <div class="tabs" data-tabs>
+          <div class="tab-list">
+            <button class="tab" data-tab="before" aria-selected="true">Without <code>String()</code></button>
+            <button class="tab" data-tab="after">With <code>String()</code></button>
+          </div>
+          <div class="tab-panel" data-panel="before">
+            <div class="code">
+<div class="code-head"><span class="code-title">main.go</span><div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/yOe445ST0H1" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div></div>
+<pre><code class="language-go">package main
+
+import "fmt"
+
+type Card struct {
+	Last4 string
+}
+
+func main() {
+	c := Card{Last4: "4242"}
+	fmt.Println(c)
+	fmt.Printf("Charging %v\n", c)
+}</code></pre>
+<div class="code-out"><div class="code-out-label">Output</div><pre>{4242}
+Charging {4242}</pre></div>
+</div>
+          </div>
+          <div class="tab-panel" data-panel="after" hidden>
+            <div class="code">
+<div class="code-head"><span class="code-title">main.go</span><div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/JWVt9m-ly8l" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div></div>
+<pre data-hl="10-12"><code class="language-go">package main
+
+import "fmt"
+
+type Card struct {
+	Last4 string
+}
+
+// String makes Card satisfy fmt.Stringer.
+func (c Card) String() string {
+	return "card ending " + c.Last4
+}
+
+func main() {
+	c := Card{Last4: "4242"}
+	fmt.Println(c)
+	fmt.Printf("Charging %v\n", c)
+}</code></pre>
+<div class="code-out"><div class="code-out-label">Output</div><pre>card ending 4242
+Charging card ending 4242</pre></div>
+</div>
+          </div>
+        </div>
+        <div class="prose">
+          <p>
+            You never wrote "implements <code>fmt.Stringer</code>", and the <code>fmt</code> package was written
+            long before your <code>Card</code> type existed. Having the method is enough.
+          </p>
+        </div>
+
+        <h3 id="io"><code>io.Writer</code> and <code>io.Reader</code>: one function, many destinations</h3>
+        <div class="prose">
+          <p>
+            An <code>io.Writer</code> is anything you can write bytes to. <code>fmt.Fprintf</code> accepts any
+            <code>io.Writer</code>, so a function that takes one can write to the terminal, a file or a network
+            connection without changing a line. Here the same <code>writeLine</code> writes to the terminal
+            (<code>os.Stdout</code>) and then into a <code>strings.Builder</code> in memory:
+          </p>
+        </div>
+        <div class="code">
+<div class="code-head"><span class="code-title">main.go</span><div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/6L7mLvRm7Pc" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div></div>
+<pre data-hl="11"><code class="language-go">package main
+
+import (
+	"fmt"
+	"io"
+	"os"
+	"strings"
+)
+
+// writeLine works with anything that satisfies io.Writer.
+func writeLine(w io.Writer, item string, price int) {
+	fmt.Fprintf(w, "%-8s $%d\n", item, price)
+}
+
+func main() {
+	// Write to the terminal...
+	writeLine(os.Stdout, "Coffee", 3)
+
+	// ...or into a string in memory.
+	var sb strings.Builder
+	writeLine(&amp;sb, "Bagel", 2)
+	writeLine(&amp;sb, "Juice", 4)
+	fmt.Print("Saved:\n", sb.String())
+}</code></pre>
+<div class="code-out"><div class="code-out-label">Output</div><pre>Coffee   $3
+Saved:
+Bagel    $2
+Juice    $4</pre></div>
+</div>
+        <div class="prose">
+          <p>
+            Notice <code>&amp;sb</code>: the <code>Write</code> method of <code>strings.Builder</code> has a
+            pointer receiver, so it's the <em>pointer</em> that satisfies <code>io.Writer</code>. You'll see why
+            <a href="#receivers">later in this lesson</a>.
+          </p>
+          <p>
+            <code>io.Reader</code> is the mirror image: anything you can read bytes from. This
+            <code>countLines</code> could read a file or a web request; here it reads a string:
+          </p>
+        </div>
+        <div class="code">
+<div class="code-head"><span class="code-title">main.go</span><div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/9YNYcL_QGzJ" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div></div>
+<pre data-hl="12"><code class="language-go">package main
+
+import (
+	"bufio"
+	"fmt"
+	"io"
+	"strings"
+)
+
+// countLines works with anything that satisfies io.Reader:
+// a file, a network connection, or (here) a string.
+func countLines(r io.Reader) int {
+	scanner := bufio.NewScanner(r)
+	n := 0
+	for scanner.Scan() {
+		n++
+	}
+	return n
+}
+
+func main() {
+	list := strings.NewReader("milk\neggs\nbread\n")
+	fmt.Println(countLines(list), "items")
+}</code></pre>
+<div class="code-out"><div class="code-out-label">Output</div><pre>3 items</pre></div>
+</div>
+      </section>
+
+      <!-- ============================================================ -->
+      <section class="lesson-section" id="any">
+        <h2>The empty interface: <code>any</code></h2>
+        <div class="prose">
+          <p>
+            What about an interface with <strong>no</strong> methods at all? It's written
+            <code>interface{}</code>, and since every type has at least zero methods, <em>every</em> value
+            satisfies it. Go has a built-in, friendlier name for it: <code>any</code>.
+          </p>
+          <p>
+            That's how <code>fmt.Println</code> can print anything: its parameters have type
+            <code>...any</code>. A variable of type <code>any</code> can hold a value of any type, and the
+            <code>%T</code> verb shows which type it currently holds:
+          </p>
+        </div>
+        <div class="code">
+<div class="code-head"><span class="code-title">main.go</span><div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/HpPVtcTfQkr" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div></div>
+<pre><code class="language-go">package main
+
+import "fmt"
+
+func main() {
+	var box any // any can hold a value of any type
+	fmt.Printf("%v (%T)\n", box, box)
+
+	box = 42
+	fmt.Printf("%v (%T)\n", box, box)
+
+	box = "gopher"
+	fmt.Printf("%v (%T)\n", box, box)
+
+	box = []string{"milk", "eggs"}
+	fmt.Printf("%v (%T)\n", box, box)
+}</code></pre>
+<div class="code-out"><div class="code-out-label">Output</div><pre>&lt;nil&gt; (&lt;nil&gt;)
+42 (int)
+gopher (string)
+[milk eggs] ([]string)</pre></div>
+</div>
+        <div class="prose">
+          <p>
+            There's a catch. Because an <code>any</code> could hold anything, Go won't let you do much with it.
+            It holds <code>42</code>, but you can't add to it:
+          </p>
+        </div>
+        <div class="code">
+<div class="code-head"><span class="code-title is-error">main.go — does not compile</span><div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/_4_g0B1yQYa" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div></div>
+<pre data-hl-bad="7"><code class="language-go">package main
+
+import "fmt"
+
+func main() {
+	var box any = 42
+	fmt.Println(box + 1)
+}</code></pre>
+<div class="code-out is-error"><div class="code-out-label">Compiler error</div><pre>./main.go:7:14: invalid operation: box + 1 (mismatched types any and untyped int)</pre></div>
+</div>
+        <div class="prose">
+          <p>
+            The compiler only knows the static type <code>any</code>, and <code>+</code> isn't defined for
+            "anything". To use the number, you first have to get it back out as an <code>int</code>. That's what
+            type assertions are for.
+          </p>
+        </div>
+        <div class="callout note">
+          <div class="callout-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><circle cx="12" cy="7.5" r=".6" fill="currentColor"/></svg></div>
+          <div class="callout-body">
+            <span class="callout-title">Use <code>any</code> sparingly</span>
+            <p>Every time you use <code>any</code>, you give up the compiler's help with types. Prefer a specific type or a small interface. Reach for <code>any</code> only when a value really can be anything, as with printing.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <section class="lesson-section" id="assertions">
+        <h2>Type assertions</h2>
+        <div class="prose">
+          <p>
+            A <strong>type assertion</strong> asks an interface value: "do you hold a value of this exact type?"
+            Write the type in brackets after a dot: <code>box.(string)</code>. Use it with two variables,
+            the <em>comma-ok</em> form:
+          </p>
+          <ul>
+            <li>If the guess is right, the first variable gets the value and <code>ok</code> is <code>true</code>.</li>
+            <li>If it's wrong, the first variable gets the type's zero value and <code>ok</code> is <code>false</code>.</li>
+          </ul>
+        </div>
+        <div class="code">
+<div class="code-head"><span class="code-title">main.go</span><div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/PKS1Xrob7f6" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div></div>
+<pre data-hl="8,11"><code class="language-go">package main
+
+import "fmt"
+
+func main() {
+	var box any = "gopher"
+
+	s, ok := box.(string)
+	fmt.Println(s, ok)
+
+	n, ok := box.(int)
+	fmt.Println(n, ok)
+}</code></pre>
+<div class="code-out"><div class="code-out-label">Output</div><pre>gopher true
+0 false</pre></div>
+</div>
+        <div class="prose">
+          <p>
+            In real code you check <code>ok</code> straight away:
+            <code>if s, ok := box.(string); ok { … }</code>. It's the same comma-ok idea you saw when looking up a
+            key in a <a href="collections.html">map</a>.
+          </p>
+          <p>
+            You can also write an assertion with just one variable, <code>n := box.(int)</code>. That form
+            trusts you completely, and if you're wrong, the program crashes with a
+            <span class="term" tabindex="0" data-def="A run-time crash. Go stops the program and prints what went wrong and where. The error handling lesson covers panics.">panic</span>:
+          </p>
+        </div>
+        <div class="code">
+<div class="code-head"><span class="code-title is-error">main.go — crashes</span><div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/i7IL8jbM8c8" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div></div>
+<pre data-hl-bad="8"><code class="language-go">package main
+
+import "fmt"
+
+func main() {
+	var box any = "gopher"
+
+	n := box.(int)
+	fmt.Println(n + 1)
+}</code></pre>
+<div class="code-out is-error"><div class="code-out-label">Runtime panic (trimmed)</div><pre>panic: interface conversion: interface {} is string, not int
+
+goroutine 1 [running]:
+...</pre></div>
+</div>
+
+        <div class="callout tip">
+          <div class="callout-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></div>
+          <div class="callout-body">
+            <span class="callout-title">Prefer the comma-ok form</span>
+            <p>Use <code>v, ok := x.(T)</code> unless you are completely sure what's inside. A wrong guess then just gives you <code>ok == false</code>, which you can handle, instead of a crash.</p>
+          </div>
+        </div>
+
+        <details class="deep-dive">
+          <summary><span class="dd-tag">Deep dive</span>Asserting to another interface</summary>
+          <div class="deep-dive-body prose">
+            <p>
+              The type in a type assertion can also be an interface. Then the question becomes "does the value
+              inside also have <em>these</em> methods?" This is a handy way to check for optional behaviour.
+              Here, only <code>Card</code> has a <code>String</code> method:
+            </p>
+            <div class="code">
+<div class="code-head"><span class="code-title">main.go</span><div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/-cH-RQjIG8S" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div></div>
+<pre data-hl="22"><code class="language-go">package main
+
+import "fmt"
+
+type Payer interface {
+	Pay(amount int) string
+}
+
+type Card struct{ Last4 string }
+
+func (c Card) Pay(amount int) string { return fmt.Sprintf("Paid $%d with %v", amount, c) }
+func (c Card) String() string        { return "card ending " + c.Last4 }
+
+type Cash struct{}
+
+func (Cash) Pay(amount int) string { return fmt.Sprintf("Paid $%d in cash", amount) }
+
+func main() {
+	methods := []Payer{Card{Last4: "4242"}, Cash{}}
+	for _, m := range methods {
+		// Does this value also have a String method?
+		if s, ok := m.(fmt.Stringer); ok {
+			fmt.Println("has a name:", s.String())
+		} else {
+			fmt.Printf("no name for %T\n", m)
+		}
+	}
+}</code></pre>
+<div class="code-out"><div class="code-out-label">Output</div><pre>has a name: card ending 4242
+no name for main.Cash</pre></div>
+</div>
+          </div>
+        </details>
+      </section>
+
+      <!-- ============================================================ -->
+      <section class="lesson-section" id="type-switch">
+        <h2>Type switches</h2>
+        <div class="prose">
+          <p>
+            When a value could be one of several types, a chain of assertions gets clumsy. A
+            <strong>type switch</strong> checks them all in one go. It looks like an ordinary
+            <code>switch</code>, but with the special form <code>v.(type)</code>, and each <code>case</code>
+            names a type. Pick a value below and watch which case runs:
+          </p>
+        </div>
+
+        <div class="viz" data-viz="type-switch">
+          <div class="viz-head"><span class="viz-title">Which case runs?</span><span class="viz-hint">Pick a value to pass to <code>describe</code></span></div>
+          <div class="viz-stage">
+            <div class="ts-wrap">
+              <div class="ts-values" role="group" aria-label="Value to describe">
+                <button type="button" class="ts-val" data-v="0"><code>21</code></button>
+                <button type="button" class="ts-val" data-v="1"><code>"Gopher"</code></button>
+                <button type="button" class="ts-val" data-v="2"><code>true</code></button>
+                <button type="button" class="ts-val" data-v="3"><code>nil</code></button>
+                <button type="button" class="ts-val" data-v="4"><code>4.5</code></button>
+              </div>
+              <pre class="ts-code" data-role="code"><code class="language-go">func describe(v any) string {
+	switch x := v.(type) {
+	case int:
+		return fmt.Sprintf("int %d, doubled is %d", x, x*2)
+	case string:
+		return fmt.Sprintf("string %q with %d letters", x, len(x))
+	case bool:
+		return fmt.Sprintf("bool %t", x)
+	case nil:
+		return "nil, nothing inside"
+	default:
+		return fmt.Sprintf("some other type: %T", x)
+	}
+}</code></pre>
+              <div class="ts-result">
+                <div class="ts-res-row"><span class="ts-res-label">type of <code>x</code> here</span><span class="ts-res-val" data-role="xtype">–</span></div>
+                <div class="ts-res-row"><span class="ts-res-label">returns</span><span class="ts-res-val" data-role="ret">–</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="viz-caption" data-role="caption">Pick a value. Go compares its type with each <code>case</code>, from top to bottom, and runs the first one that matches.</div>
+        </div>
+
+        <div class="code">
+<div class="code-head"><span class="code-title">main.go</span><div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/6uVWAcQLzw3" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div></div>
+<pre data-hl="6"><code class="language-go">package main
+
+import "fmt"
+
+func describe(v any) string {
+	switch x := v.(type) {
+	case int:
+		return fmt.Sprintf("int %d, doubled is %d", x, x*2)
+	case string:
+		return fmt.Sprintf("string %q with %d letters", x, len(x))
+	case bool:
+		return fmt.Sprintf("bool %t", x)
+	case nil:
+		return "nil, nothing inside"
+	default:
+		return fmt.Sprintf("some other type: %T", x)
+	}
+}
+
+func main() {
+	fmt.Println(describe(21))
+	fmt.Println(describe("Gopher"))
+	fmt.Println(describe(true))
+	fmt.Println(describe(nil))
+	fmt.Println(describe(4.5))
+}</code></pre>
+<div class="code-out"><div class="code-out-label">Output</div><pre>int 21, doubled is 42
+string "Gopher" with 6 letters
+bool true
+nil, nothing inside
+some other type: float64</pre></div>
+</div>
+
+        <div class="callout note">
+          <div class="callout-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><circle cx="12" cy="7.5" r=".6" fill="currentColor"/></svg></div>
+          <div class="callout-body">
+            <span class="callout-title"><code>x</code> changes type in each case</span>
+            <p>Inside <code>case int:</code>, <code>x</code> is an <code>int</code>, so <code>x*2</code> works. Inside <code>case string:</code> it's a <code>string</code>, so <code>len(x)</code> works. In <code>case nil:</code> and <code>default:</code>, <code>x</code> keeps the original type, <code>any</code>.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <section class="lesson-section" id="nil-interface">
+        <h2>Inside an interface value</h2>
+        <div class="prose">
+          <p>
+            To use interfaces safely you need one more idea. A variable of interface type holds
+            <strong>two</strong> things:
+          </p>
+          <ul>
+            <li>the <strong>type</strong> of the value inside it (Go calls this the <em>dynamic type</em>), and</li>
+            <li>the <strong>value</strong> itself.</li>
+          </ul>
+          <p>
+            Think of a box with a label. The label says what kind of thing is inside, and the box holds the thing.
+            An interface is <code>nil</code> only when the box has <strong>no label and nothing inside</strong>.
+            Step through four different assignments to <code>p</code>:
+          </p>
+        </div>
+
+        <div class="viz" data-viz="iface-box">
+          <div class="viz-head"><span class="viz-title">The two parts of <code>p</code></span><span class="viz-hint">Pick an assignment below</span></div>
+          <div class="viz-stage">
+            <div class="ib-wrap">
+              <pre class="ib-code"><code class="language-go" data-role="code">var p Payer</code></pre>
+              <div class="ib-box">
+                <div class="ib-name"><code>p</code><span>Payer</span></div>
+                <div class="ib-slots">
+                  <div class="ib-slot" data-role="type"><span class="ib-label">type</span><span class="ib-val">nil</span><span class="ib-note">no label</span></div>
+                  <div class="ib-slot" data-role="value"><span class="ib-label">value</span><span class="ib-val">nil</span><span class="ib-note">nothing inside</span></div>
+                </div>
+              </div>
+              <div class="ib-result" data-role="result"><code>p == nil</code><span class="ib-arrow" aria-hidden="true">→</span><strong>true</strong></div>
+            </div>
+          </div>
+          <div class="viz-caption" data-role="caption">A freshly declared interface variable has no type and no value, so it equals <code>nil</code>.</div>
+          <div class="viz-controls" role="group" aria-label="Assignment">
+            <button class="btn btn-sm is-on" type="button" data-s="0" aria-pressed="true">1. Empty</button>
+            <button class="btn btn-sm" type="button" data-s="1" aria-pressed="false">2. A Card</button>
+            <button class="btn btn-sm" type="button" data-s="2" aria-pressed="false">3. A gift card pointer</button>
+            <button class="btn btn-sm" type="button" data-s="3" aria-pressed="false">4. A nil pointer</button>
+          </div>
+        </div>
+
+        <div class="prose">
+          <p>
+            You can print both parts yourself: <code>%T</code> prints the type and <code>%v</code> the value.
+            Here's the same sequence as a real program:
+          </p>
+        </div>
+        <div class="code">
+<div class="code-head"><span class="code-title">main.go</span><div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/qoJG9LyiTu3" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div></div>
+<pre data-hl="27-30"><code class="language-go">package main
+
+import "fmt"
+
+type Payer interface {
+	Pay(amount int) string
+}
+
+type Card struct{ Last4 string }
+
+func (c Card) Pay(amount int) string { return "paid by card" }
+
+type GiftCard struct{ Balance int }
+
+func (g *GiftCard) Pay(amount int) string { return "paid by gift card" }
+
+func main() {
+	var p Payer
+	fmt.Printf("type: %-15T value: %v\n", p, p)
+
+	p = Card{Last4: "4242"}
+	fmt.Printf("type: %-15T value: %v\n", p, p)
+
+	p = &amp;GiftCard{Balance: 10}
+	fmt.Printf("type: %-15T value: %v\n", p, p)
+
+	var g *GiftCard // a nil pointer
+	p = g
+	fmt.Printf("type: %-15T value: %v\n", p, p)
+	fmt.Println(p == nil)
+}</code></pre>
+<div class="code-out"><div class="code-out-label">Output</div><pre>type: &lt;nil&gt;           value: &lt;nil&gt;
+type: main.Card       value: {4242}
+type: *main.GiftCard  value: &amp;{10}
+type: *main.GiftCard  value: &lt;nil&gt;
+false</pre></div>
+</div>
+
+        <h3 id="nil-trap">The trap: a nil pointer inside an interface</h3>
+        <div class="prose">
+          <p>
+            Step 4 surprises almost everyone. Here's how it sneaks into real code. A helper looks up a gift card
+            and returns a <code>*GiftCard</code>, which is <code>nil</code> when the code is unknown. Storing
+            that result in a <code>Payer</code> gives you an interface that is <strong>not</strong> nil:
+          </p>
+        </div>
+        <div class="code">
+<div class="code-head"><span class="code-title">main.go</span><div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/tUkhD3qwRf8" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div></div>
+<pre data-hl-bad="30-31"><code class="language-go">package main
+
+import "fmt"
+
+type Payer interface {
+	Pay(amount int) string
+}
+
+type GiftCard struct {
+	Balance int
+}
+
+func (g *GiftCard) Pay(amount int) string {
+	g.Balance -= amount
+	return fmt.Sprintf("Paid $%d with gift card ($%d left)", amount, g.Balance)
+}
+
+// findGiftCard returns nil when the code is unknown.
+func findGiftCard(code string) *GiftCard {
+	if code == "WELCOME10" {
+		return &amp;GiftCard{Balance: 10}
+	}
+	return nil
+}
+
+func main() {
+	var p Payer
+	fmt.Println(p == nil)
+
+	p = findGiftCard("TYPO")
+	fmt.Println(p == nil)
+}</code></pre>
+<div class="code-out"><div class="code-out-label">Output</div><pre>true
+false</pre></div>
+</div>
+        <div class="prose">
+          <p>
+            The interface's type slot says <code>*GiftCard</code>, so <code>p == nil</code> is false, even
+            though the pointer inside is nil. A <code>p != nil</code> check then lets you through, and calling a
+            method that uses the card crashes:
+          </p>
+        </div>
+        <div class="code">
+<div class="code-head"><span class="code-title is-error">main.go — crashes</span><div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/nZLVCoQJc9q" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div></div>
+<pre data-hl-bad="26-28"><code class="language-go">package main
+
+import "fmt"
+
+type Payer interface {
+	Pay(amount int) string
+}
+
+type GiftCard struct {
+	Balance int
+}
+
+func (g *GiftCard) Pay(amount int) string {
+	g.Balance -= amount
+	return fmt.Sprintf("Paid $%d with gift card ($%d left)", amount, g.Balance)
+}
+
+func findGiftCard(code string) *GiftCard {
+	if code == "WELCOME10" {
+		return &amp;GiftCard{Balance: 10}
+	}
+	return nil
+}
+
+func main() {
+	var p Payer = findGiftCard("TYPO")
+	if p != nil {
+		fmt.Println(p.Pay(5))
+	}
+}</code></pre>
+<div class="code-out is-error"><div class="code-out-label">Runtime panic (trimmed)</div><pre>panic: runtime error: invalid memory address or nil pointer dereference
+[signal SIGSEGV: segmentation violation code=0x1 addr=0x0 pc=0x49fa94]
+
+goroutine 1 [running]:
+...</pre></div>
+</div>
+        <div class="prose">
+          <p>
+            The fix is to make the function return the <strong>interface</strong> type and to write a plain
+            <code>return nil</code> when there's nothing to return. A literal <code>nil</code> returned as a
+            <code>Payer</code> really is an empty box:
+          </p>
+        </div>
+        <div class="code">
+<div class="code-head"><span class="code-title">main.go</span><div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/L6OxHtm8n6S" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div></div>
+<pre data-hl-good="19,23"><code class="language-go">package main
+
+import "fmt"
+
+type Payer interface {
+	Pay(amount int) string
+}
+
+type GiftCard struct {
+	Balance int
+}
+
+func (g *GiftCard) Pay(amount int) string {
+	g.Balance -= amount
+	return fmt.Sprintf("Paid $%d with gift card ($%d left)", amount, g.Balance)
+}
+
+// findPayer returns the interface type, and a plain nil when nothing is found.
+func findPayer(code string) Payer {
+	if code == "WELCOME10" {
+		return &amp;GiftCard{Balance: 10}
+	}
+	return nil
+}
+
+func main() {
+	p := findPayer("TYPO")
+	fmt.Println(p == nil)
+
+	p = findPayer("WELCOME10")
+	fmt.Println(p.Pay(4))
+}</code></pre>
+<div class="code-out"><div class="code-out-label">Output</div><pre>true
+Paid $4 with gift card ($6 left)</pre></div>
+</div>
+
+        <div class="callout pitfall">
+          <div class="callout-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg></div>
+          <div class="callout-body">
+            <span class="callout-title">Return <code>nil</code>, not a nil pointer</span>
+            <p>When a function's result is an interface type, return the literal <code>nil</code> for "nothing", never a variable that holds a nil pointer. This matters most for <code>error</code>, which is an interface too. The <a href="errors.html#typed-nil">error handling lesson</a> shows the same bug with errors.</p>
+          </div>
+        </div>
+
+        <details class="deep-dive">
+          <summary><span class="dd-tag">Deep dive</span>How Go stores an interface value</summary>
+          <div class="deep-dive-body prose">
+            <p>
+              In memory, an interface value is two machine words. The first points to information about the
+              dynamic type. For an interface with methods, like <code>Payer</code>, that information includes a
+              small table of the type's methods, so a call like <code>p.Pay(30)</code> looks up the right
+              <code>Pay</code> in the table and jumps to it. The second word points to the data.
+            </p>
+            <p>
+              When you store a non-pointer value such as a <code>Card</code> in an interface, Go stores a
+              <strong>copy</strong>. Changing the original variable afterwards doesn't change the copy:
+            </p>
+            <div class="code">
+<div class="code-head"><span class="code-title">main.go</span><div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/q2cPfFwKpB0" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div></div>
+<pre data-hl="17-19"><code class="language-go">package main
+
+import "fmt"
+
+type Payer interface {
+	Pay(amount int) string
+}
+
+type Card struct{ Last4 string }
+
+func (c Card) Pay(amount int) string {
+	return fmt.Sprintf("Paid $%d with card ending %s", amount, c.Last4)
+}
+
+func main() {
+	c := Card{Last4: "4242"}
+	var p Payer = c // the interface stores a copy of c
+
+	c.Last4 = "0000"
+	fmt.Println(p.Pay(1))
+}</code></pre>
+<div class="code-out"><div class="code-out-label">Output</div><pre>Paid $1 with card ending 4242</pre></div>
+</div>
+            <p>
+              If you want the interface to see later changes, store a pointer instead. That's one more reason
+              types with pointer receivers are stored as pointers, as the next section explains.
+            </p>
+          </div>
+        </details>
+      </section>
+
+      <!-- ============================================================ -->
+      <section class="lesson-section" id="receivers">
+        <h2>Pointer receivers and interfaces</h2>
+        <div class="prose">
+          <p>
+            In the <a href="core.html">previous lesson</a> you saw that a method needs a
+            <strong>pointer receiver</strong> when it changes the value it's called on. A gift card is a good
+            example: paying has to reduce its balance. But try passing a plain <code>GiftCard</code> value to
+            <code>checkout</code>:
+          </p>
+        </div>
+        <div class="code">
+<div class="code-head"><span class="code-title is-error">main.go — does not compile</span><div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/9GdWgERHiGc" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div></div>
+<pre data-hl="14-17" data-hl-bad="24-25"><code class="language-go">package main
+
+import "fmt"
+
+type Payer interface {
+	Pay(amount int) string
+}
+
+type GiftCard struct {
+	Balance int
+}
+
+// Pay changes the balance, so it needs a pointer receiver.
+func (g *GiftCard) Pay(amount int) string {
+	g.Balance -= amount
+	return fmt.Sprintf("Paid $%d with gift card ($%d left)", amount, g.Balance)
+}
+
+func checkout(p Payer, total int) {
+	fmt.Println(p.Pay(total))
+}
+
+func main() {
+	gift := GiftCard{Balance: 50}
+	checkout(gift, 20)
+}</code></pre>
+<div class="code-out is-error"><div class="code-out-label">Compiler error</div><pre>./main.go:25:11: cannot use gift (variable of struct type GiftCard) as Payer value in argument to checkout: GiftCard does not implement Payer (method Pay has pointer receiver)</pre></div>
+</div>
+        <div class="prose">
+          <p>
+            The message says why: <code>Pay</code> has a pointer receiver, so only a <code>*GiftCard</code>
+            has that method. If Go allowed the plain value, <code>Pay</code> would change a copy stored in the
+            interface and the new balance would be lost. Pass a pointer instead, and the balance changes stick:
+          </p>
+        </div>
+        <div class="code">
+<div class="code-head"><span class="code-title">main.go</span><div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/o3O4wKD8gsK" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div></div>
+<pre data-hl-good="24"><code class="language-go">package main
+
+import "fmt"
+
+type Payer interface {
+	Pay(amount int) string
+}
+
+type GiftCard struct {
+	Balance int
+}
+
+// Pay changes the balance, so it needs a pointer receiver.
+func (g *GiftCard) Pay(amount int) string {
+	g.Balance -= amount
+	return fmt.Sprintf("Paid $%d with gift card ($%d left)", amount, g.Balance)
+}
+
+func checkout(p Payer, total int) {
+	fmt.Println(p.Pay(total))
+}
+
+func main() {
+	gift := &amp;GiftCard{Balance: 50}
+	checkout(gift, 20)
+	checkout(gift, 20)
+	fmt.Println("balance:", gift.Balance)
+}</code></pre>
+<div class="code-out"><div class="code-out-label">Output</div><pre>Paid $20 with gift card ($30 left)
+Paid $20 with gift card ($10 left)
+balance: 10</pre></div>
+</div>
+
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>The method is declared as…</th><th>Does a value <code>T</code> satisfy the interface?</th><th>Does a pointer <code>*T</code>?</th></tr></thead>
+            <tbody>
+              <tr><td><code>func (c Card) Pay(…)</code><br><span class="ifc-small">value receiver</span></td><td>Yes</td><td>Yes</td></tr>
+              <tr><td><code>func (g *GiftCard) Pay(…)</code><br><span class="ifc-small">pointer receiver</span></td><td>No</td><td>Yes</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="prose">
+          <p>
+            In short: a pointer can always use every method, but a plain value only has the value-receiver
+            methods. If any method of the interface has a pointer receiver, pass a pointer.
+          </p>
+        </div>
+
+        <div class="callout tip">
+          <div class="callout-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></div>
+          <div class="callout-body">
+            <span class="callout-title">Make the compiler check for you</span>
+            <p>To be told straight away if a type stops satisfying an interface, add a line like this next to the type. It assigns a value to the blank identifier <code>_</code>, which costs nothing when the program runs, but fails to compile if the type doesn't fit:</p>
+            <div class="code">
+<div class="code-head"><span class="code-title">main.go (excerpt)</span><div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/UtzqO68LVyY" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Full program</span></a></div></div>
+<pre><code class="language-go">// Compile-time checks: the build fails if these types stop satisfying Payer.
+var _ Payer = Card{}
+var _ Payer = (*GiftCard)(nil)</code></pre>
+</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <section class="lesson-section" id="design">
+        <h2>Designing good interfaces</h2>
+        <div class="prose">
+          <p>
+            Interfaces are easy to write, so it's tempting to write lots of them. A few habits keep them useful.
+          </p>
+        </div>
+
+        <div class="grid-2">
+          <div class="card tone-cyan">
+            <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="2"/></svg></div>
+            <h3>Keep them small</h3>
+            <p>The most useful interfaces have one or two methods, like <code>io.Reader</code> and <code>fmt.Stringer</code>. The fewer methods you ask for, the more types can satisfy the interface.</p>
+          </div>
+          <div class="card tone-violet">
+            <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11z"/></svg></div>
+            <h3>Define them where they're used</h3>
+            <p>The code that <em>needs</em> the behaviour declares the interface, listing only the methods it calls. The types that satisfy it don't need to know.</p>
+          </div>
+          <div class="card tone-green">
+            <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h12"/><path d="M12 6l6 6-6 6"/></svg></div>
+            <h3>Accept interfaces, return concrete types</h3>
+            <p>Take interfaces as parameters so callers can pass many types. Return structs, so callers get every field and method, not just an interface's narrow view.</p>
+          </div>
+          <div class="card tone-amber">
+            <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M5 10l7-7 7 7"/></svg></div>
+            <h3>Don't start with an interface</h3>
+            <p>Write concrete types first. Add an interface when you actually have a second type to plug in, or when a test needs a stand-in.</p>
+          </div>
+        </div>
+
+        <div class="prose">
+          <p>
+            Here's "define them where they're used" in action. <code>UserStore</code> has several methods, but
+            <code>greet</code> only needs to look up a name, so it declares a one-method interface for just that.
+            The real store fits, and so does a tiny stand-in type, which is exactly what you'd want in a
+            <a href="advanced.html">test</a>:
+          </p>
+        </div>
+        <div class="code">
+<div class="code-head"><span class="code-title">main.go</span><div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/BPx5gVNSiEE" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div></div>
+<pre data-hl="15-17"><code class="language-go">package main
+
+import "fmt"
+
+// UserStore is a concrete type with several methods.
+type UserStore struct {
+	names map[int]string
+}
+
+func (s *UserStore) Name(id int) string         { return s.names[id] }
+func (s *UserStore) Rename(id int, name string) { s.names[id] = name }
+func (s *UserStore) Delete(id int)              { delete(s.names, id) }
+
+// greet only needs to look up a name, so it asks for just that.
+type namer interface {
+	Name(id int) string
+}
+
+func greet(n namer, id int) string {
+	return "Welcome back, " + n.Name(id) + "!"
+}
+
+// fixedName is a tiny stand-in, handy in tests.
+type fixedName string
+
+func (f fixedName) Name(id int) string { return string(f) }
+
+func main() {
+	store := &amp;UserStore{names: map[int]string{1: "Ana"}}
+	fmt.Println(greet(store, 1))
+	fmt.Println(greet(fixedName("Test User"), 99))
+}</code></pre>
+<div class="code-out"><div class="code-out-label">Output</div><pre>Welcome back, Ana!
+Welcome back, Test User!</pre></div>
+</div>
+
+        <div class="prose">
+          <p>
+            Small interfaces can also be combined by listing one inside another, which is called
+            <strong>embedding</strong>. The standard library's <code>io.ReadWriter</code> is simply:
+          </p>
+        </div>
+        <div class="code" data-no-copy>
+          <div class="code-head"><span class="code-title">package io (from the standard library)</span></div>
+          <pre><code class="language-go">type ReadWriter interface {
+	Reader
+	Writer
+}</code></pre>
+        </div>
+        <div class="prose">
+          <p>A type satisfies <code>io.ReadWriter</code> when it has both a <code>Read</code> and a <code>Write</code> method.</p>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <section class="lesson-section" id="check">
+        <h2>Check your understanding</h2>
+
+        <div class="quiz" data-quiz>
+          <span class="quiz-tag">Question 1 of 5</span>
+          <p class="quiz-q">Which method makes <code>Cash</code> satisfy <code>Payer</code>, whose only method is <code>Pay(amount int) string</code>?</p>
+          <div class="quiz-options">
+            <button class="quiz-option" data-why="The result is part of the signature. Payer's Pay returns a string, so this one doesn't match."><code>func (c Cash) Pay(amount int)</code></button>
+            <button class="quiz-option" data-why="Method names are case-sensitive. pay and Pay are different methods."><code>func (c Cash) pay(amount int) string</code></button>
+            <button class="quiz-option" data-correct><code>func (c Cash) Pay(amount int) string</code></button>
+          </div>
+          <div class="quiz-feedback">The name, the parameters and the result all match, so <code>Cash</code> satisfies <code>Payer</code> automatically. No <code>implements</code> needed.</div>
+        </div>
+
+        <div class="quiz" data-quiz>
+          <span class="quiz-tag">Question 2 of 5</span>
+          <p class="quiz-q">What does this print?</p>
+          <div class="code" data-no-copy>
+            <div class="code-head"><span class="code-title">main.go (excerpt)</span></div>
+            <pre><code class="language-go">var box any = 3.5
+n, ok := box.(int)
+fmt.Println(n, ok)</code></pre>
+          </div>
+          <div class="quiz-options">
+            <button class="quiz-option" data-why="The box holds a float64, not an int. A type assertion never converts between types."><code>3 true</code></button>
+            <button class="quiz-option" data-correct><code>0 false</code></button>
+            <button class="quiz-option" data-why="Only the one-variable form panics. With the comma-ok form, a wrong guess just sets ok to false.">It panics</button>
+          </div>
+          <div class="quiz-feedback">The box holds a <code>float64</code>, so the assertion to <code>int</code> fails. With the comma-ok form, <code>n</code> gets the zero value <code>0</code> and <code>ok</code> is <code>false</code>.</div>
+        </div>
+
+        <div class="quiz" data-quiz>
+          <span class="quiz-tag">Question 3 of 5</span>
+          <p class="quiz-q">What does this print?</p>
+          <div class="code" data-no-copy>
+            <div class="code-head"><span class="code-title">main.go (excerpt)</span></div>
+            <pre><code class="language-go">var g *GiftCard  // a nil pointer
+var p Payer = g
+fmt.Println(p == nil)</code></pre>
+          </div>
+          <div class="quiz-options">
+            <button class="quiz-option" data-why="The pointer is nil, but the interface also records its type, *GiftCard. An interface is only nil when both parts are empty."><code>true</code></button>
+            <button class="quiz-option" data-correct><code>false</code></button>
+            <button class="quiz-option" data-why="*GiftCard has the Pay method, so it can be stored in a Payer. This compiles fine.">It doesn't compile</button>
+          </div>
+          <div class="quiz-feedback"><code>p</code> has the type <code>*GiftCard</code> and the value <code>nil</code>. Because the type part is set, <code>p</code> is not <code>nil</code>.</div>
+        </div>
+
+        <div class="quiz" data-quiz>
+          <span class="quiz-tag">Question 4 of 5</span>
+          <p class="quiz-q"><code>GiftCard</code>'s <code>Pay</code> method has a pointer receiver: <code>func (g *GiftCard) Pay(…)</code>. Which call compiles?</p>
+          <div class="quiz-options">
+            <button class="quiz-option" data-why="A plain GiftCard value doesn't have Pay, because Pay has a pointer receiver. The compiler reports that GiftCard does not implement Payer."><code>checkout(GiftCard{Balance: 50}, 20)</code></button>
+            <button class="quiz-option" data-correct><code>checkout(&amp;GiftCard{Balance: 50}, 20)</code></button>
+            <button class="quiz-option" data-why="Only one of them compiles. A pointer receiver means only the pointer type satisfies the interface.">Both of them</button>
+          </div>
+          <div class="quiz-feedback">Only <code>*GiftCard</code> has the <code>Pay</code> method, so you pass a pointer with <code>&amp;</code>.</div>
+        </div>
+
+        <div class="quiz" data-quiz>
+          <span class="quiz-tag">Question 5 of 5</span>
+          <p class="quiz-q">Your <code>sendReport</code> function only needs to call <code>Write</code>. What's the best parameter type?</p>
+          <div class="quiz-options">
+            <button class="quiz-option" data-why="That ties sendReport to files only. You couldn't send a report to the terminal, or capture it in a test.">The concrete type <code>*os.File</code></button>
+            <button class="quiz-option" data-why="any accepts everything, including values that can't be written to, and you'd need type assertions to call Write.">The empty interface <code>any</code></button>
+            <button class="quiz-option" data-correct>A one-method interface such as <code>io.Writer</code></button>
+          </div>
+          <div class="quiz-feedback">Ask for exactly the behaviour you need. <code>io.Writer</code> accepts files, the terminal, network connections and in-memory buffers, which makes the function easy to test too.</div>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="recap">
+        <div class="recap">
+          <h2 class="recap-title">Key takeaways</h2>
+          <ol>
+            <li>An interface lists method signatures. A type satisfies it automatically by having those methods. There's no <code>implements</code> keyword.</li>
+            <li>A function that accepts an interface works with every type that satisfies it, including types written later.</li>
+            <li><code>fmt.Stringer</code>, <code>io.Writer</code>, <code>io.Reader</code> and <code>error</code> are small interfaces you'll meet everywhere.</li>
+            <li><code>any</code> can hold any value. Get the concrete value back with <code>v, ok := x.(T)</code> or a type switch. The one-variable assertion panics if you guess wrong.</li>
+            <li>An interface value holds a type and a value. It's <code>nil</code> only when both are empty, so a nil pointer inside makes it non-nil. Return a literal <code>nil</code> instead.</li>
+            <li>If a method has a pointer receiver, only the pointer type <code>*T</code> satisfies the interface.</li>
+            <li>Keep interfaces small, define them where they're used, accept interfaces and return concrete types.</li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="interview">
+        <h2>Interview questions</h2>
+        <div class="prose">
+          <p>Questions about interfaces come up in almost every Go interview. Try answering each one out loud before you open it.</p>
+        </div>
+        <div class="faq">
+          <details>
+            <summary>What is an interface in Go, and how does a type satisfy one? <span class="badge tone-green faq-level">Beginner</span></summary>
+            <div class="faq-body">
+              <p>An interface is a type that lists method signatures without any code. A type satisfies it automatically when it has all of those methods with matching names, parameters and results. There's no <code>implements</code> keyword; this is called <em>implicit</em> satisfaction.</p>
+            </div>
+          </details>
+          <details>
+            <summary>What is <code>any</code>, and when should you use it? <span class="badge tone-green faq-level">Beginner</span></summary>
+            <div class="faq-body">
+              <p><code>any</code> is a built-in alias for <code>interface{}</code>, the interface with no methods, so every type satisfies it. Use it only when a value truly can be anything, as in <code>fmt.Println(a ...any)</code>. You lose compile-time type checking, and you need a type assertion or type switch to get the concrete value back.</p>
+            </div>
+          </details>
+          <details>
+            <summary>What's the difference between a type assertion and a type switch? <span class="badge tone-green faq-level">Beginner</span></summary>
+            <div class="faq-body">
+              <p>A type assertion, <code>v, ok := x.(T)</code>, checks for one type. A type switch, <code>switch v := x.(type) { case A: … case B: … }</code>, checks several types in order and runs the first matching case, with <code>v</code> having that case's type. The one-variable assertion <code>x.(T)</code> panics on a mismatch; the comma-ok form and type switches never do.</p>
+            </div>
+          </details>
+          <details>
+            <summary>Why can an interface that holds a nil pointer be non-nil? <span class="badge tone-amber faq-level">Intermediate</span></summary>
+            <div class="faq-body">
+              <p>An interface value has two parts: a dynamic type and a value. It equals <code>nil</code> only when both are unset. Assigning a nil <code>*GiftCard</code> sets the type part to <code>*GiftCard</code>, so the interface is non-nil even though the pointer inside is nil. The classic case is a function with an <code>error</code> result that returns a nil pointer of a custom error type: callers see <code>err != nil</code>. The fix is to return a literal <code>nil</code>.</p>
+            </div>
+          </details>
+          <details>
+            <summary>Does a value of type <code>T</code> satisfy an interface if the method has a pointer receiver? <span class="badge tone-amber faq-level">Intermediate</span></summary>
+            <div class="faq-body">
+              <p>No. The method set of <code>T</code> contains only value-receiver methods, while the method set of <code>*T</code> contains both value- and pointer-receiver methods. So if any required method has a pointer receiver, only <code>*T</code> satisfies the interface, and passing a <code>T</code> fails with "method … has pointer receiver".</p>
+            </div>
+          </details>
+          <details>
+            <summary>How do you check at compile time that a type satisfies an interface? <span class="badge tone-amber faq-level">Intermediate</span></summary>
+            <div class="faq-body">
+              <p>Add a blank assignment such as <code>var _ Payer = (*GiftCard)(nil)</code> or <code>var _ Payer = Card{}</code>. It produces no code at run time, but the build fails as soon as the type stops satisfying the interface.</p>
+            </div>
+          </details>
+          <details>
+            <summary>What does "accept interfaces, return structs" mean? <span class="badge tone-amber faq-level">Intermediate</span></summary>
+            <div class="faq-body">
+              <p>Functions should take the smallest interface they need as parameters, which makes them flexible and easy to test with stand-ins. But they should return concrete types, so callers get the full type with all its fields and methods and can decide for themselves which interface, if any, to use. Interfaces are best declared by the code that consumes them.</p>
+            </div>
+          </details>
+          <details>
+            <summary>Why can comparing two interface values with <code>==</code> panic? <span class="badge tone-coral faq-level">Advanced</span></summary>
+            <div class="faq-body">
+              <p>Comparing two <code>any</code> values always compiles, because interface types are comparable. At run time Go compares the dynamic types and then the values, and if the dynamic type can't be compared, such as a slice, map or function, it panics. For example, comparing two <code>any</code> values that both hold <code>[]int{1, 2}</code> panics with <code>runtime error: comparing uncomparable type []int</code>.</p>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <div data-pager></div>
+    </div>
+  </main>
+
+  <nav class="toc" data-toc aria-label="On this page"></nav>
+</div>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-about">
+      <a class="brand" href="index.html"><span class="brand-mark">Go</span><span class="brand-name">Learn Go, <span>Visually</span></span></a>
+      <p>A free, visual course that teaches Go from zero, with interactive diagrams and real, tested code.</p>
+    </div>
+    <div>
+      <h4>Learn the language</h4>
+      <ul>
+        <li><a href="start.html">Getting Started</a></li>
+        <li><a href="basics.html">Variables, Types &amp; Control Flow</a></li>
+        <li><a href="functions.html">Functions</a></li>
+        <li><a href="collections.html">Arrays, Slices &amp; Maps</a></li>
+        <li><a href="core.html">Structs, Pointers &amp; Methods</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Keep going</h4>
+      <ul>
+        <li><a href="interfaces.html">Interfaces</a></li>
+        <li><a href="errors.html">Error Handling</a></li>
+        <li><a href="concurrency.html">Goroutines &amp; Channels</a></li>
+        <li><a href="advanced.html">Generics, Context &amp; Testing</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Build &amp; practice</h4>
+      <ul>
+        <li><a href="rest-api.html">Build a REST API</a></li>
+        <li><a href="grpc-api.html">gRPC Services</a></li>
+        <li><a href="operators.html">Kubernetes Operators</a></li>
+        <li><a href="coding-interview.html">Practice Problems</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-note">
+    <span class="verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Every example on this page was compiled and run with Go 1.26 before publishing.</span>
+    <span>Made by <a href="https://github.com/r4rajat">Rajat Gupta</a> · Not affiliated with the Go project</span>
+  </div>
+</footer>
+
+<script src="assets/js/ui.js"></script>
+<script src="assets/js/interfaces.js"></script>
+</body>
+</html>

@@ -1,114 +1,139 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Kubernetes Operators in Go: AWS EC2 Controller &mdash; Learn Go, Visually</title>
-  <meta name="description" content="Build a real-world Kubernetes operator in Go to manage AWS EC2 instances: Kubebuilder scaffolding, CRD design, Reconcile loop sequencing, AWS SDK v2, finalizers for cloud cleanup, envtest, and client-go internals.">
-  <link rel="stylesheet" href="assets/css/style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kubernetes Operators in Go: AWS EC2 Controller — Learn Go, Visually</title>
+<meta name="description" content="Build a real-world Kubernetes operator in Go to manage AWS EC2 instances: Kubebuilder scaffolding, CRD design, Reconcile loop sequencing, AWS SDK v2, finalizers for cloud cleanup, envtest, and client-go internals.">
+<meta name="theme-color" content="#00add8">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/lessons/operators.css">
+<script src="assets/js/theme.js"></script>
 </head>
-<body>
-  <header class="site-header">
-    <a class="brand" href="index.html"><span class="brand-badge">Go</span> <span>Learn Go, Visually</span></a>
-  <nav class="nav-links">
-    <a href="index.html">Home</a>
-    <a href="basics.html">Basics</a>
-    <a href="core.html">Core</a>
-    <a href="concurrency.html">Concurrency</a>
-    <a href="advanced.html">Advanced</a>
-    <a href="operators.html" class="active">Operators</a>
-    <a href="rest-api.html">REST APIs</a>
-    <a href="grpc-api.html">gRPC</a>
-    <a href="coding-interview.html">Coding Qs</a>
-    <button class="theme-toggle" data-theme-toggle aria-label="Toggle color theme"></button>
+<body data-lesson="operators">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <button class="icon-btn menu-toggle" type="button" data-menu-toggle aria-label="Open lessons menu" aria-expanded="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+  </button>
+  <a class="brand" href="index.html"><span class="brand-mark">Go</span><span class="brand-name">Learn Go, <span>Visually</span></span></a>
+  <nav class="header-nav" aria-label="Main">
+    <a href="index.html#curriculum">Lessons</a>
+    <a href="rest-api.html" class="active">Build</a>
+    <a href="coding-interview.html">Practice</a>
   </nav>
-  </header>
-  
-  <main>
-    <div class="page-wide">
-      <span class="eyebrow">Applied Go &bull; Cloud Infrastructure &bull; Platform Engineering</span>
-      <h1>Kubernetes Operators in Go: Building an AWS EC2 Controller</h1>
-      <p class="lede">
-        An end-to-end walkthrough of building a production-grade Kubernetes operator in Go: 
-        extending Kubernetes into a universal control plane that provisions, manages, drift-detects, 
-        and safely tears down real <strong>AWS EC2 instances</strong>. Built with 
-        <strong>Kubebuilder</strong>, <strong>controller-runtime</strong>, and the 
-        <strong>AWS SDK for Go v2</strong>, this guide covers real-world Custom Resource Definitions, 
-        the internal mechanics of the reconcile loop, cloud finalizers, and the exact informer architecture 
-        underneath.
-      </p>
-      
-      <div style="display:flex; gap:0.6rem; flex-wrap:wrap; margin:1.5rem 0 2.5rem;">
-        <a class="btn btn-sm" href="#what-is-an-operator">What's an operator</a>
-        <a class="btn btn-sm" href="#setup">Project setup</a>
-        <a class="btn btn-sm" href="#crd">The EC2 CRD</a>
-        <a class="btn btn-sm" href="#webhooks">Admission Webhooks</a>
-        <a class="btn btn-sm" href="#simulator">Interactive simulator</a>
-        <a class="btn btn-sm" href="#reconcile">The reconcile loop</a>
-        <a class="btn btn-sm" href="#timeline">Reconcile timeline</a>
-        <a class="btn btn-sm" href="#finalizers">Finalizers &amp; cloud cleanup</a>
-        <a class="btn btn-sm" href="#aws-sdk">AWS SDK v2 integration</a>
-        <a class="btn btn-sm" href="#manager-wiring">Controller wiring</a>
-        <a class="btn btn-sm" href="#testing">Testing with envtest</a>
-        <a class="btn btn-sm" href="#deploying">Deploying to cluster</a>
-        <a class="btn btn-sm" href="#client-go">Raw client-go internals</a>
-        <a class="btn btn-sm" href="#interview-questions">Interview Questions</a>
-      </div>
-      
-      <div class="callout callout-tip">
-        <div class="callout-title">Verified against real tooling &amp; live AWS APIs</div>
-        <p>
-          Every API signature, Kubebuilder marker, and controller-runtime flow shown below is verified against 
-          current production tooling (Go 1.26, <code>controller-runtime</code> v0.24, <code>aws-sdk-go-v2</code>, 
-          and Kubebuilder v4). The controller code compiles, runs with <code>go vet</code>, executes 
-          against an embedded <code>kube-apiserver</code> (<code>envtest</code>), and manages real cloud compute 
-          resources via AWS EC2 APIs.
+  <div class="header-actions">
+    <button class="search-trigger" type="button" data-search aria-label="Search lessons">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <span class="search-label">Search lessons</span><span class="kbd">Ctrl K</span>
+    </button>
+    <a class="icon-btn" href="https://github.com/r4rajat/learn-go-visually" target="_blank" rel="noopener" aria-label="Source code on GitHub">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>
+    </a>
+    <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Toggle color theme">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    </button>
+  </div>
+  <div class="progress-bar" aria-hidden="true"></div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" data-sidebar></aside>
+
+  <main class="lesson" id="main">
+    <div class="lesson-inner">
+
+      <header class="lesson-hero">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html#curriculum">Lessons</a><span class="sep">/</span><span>Build real things</span>
+        </nav>
+        <span class="eyebrow">Lesson 12 · Build real things</span>
+        <h1>Kubernetes Operators in Go: Building an AWS EC2 Controller</h1>
+        <p class="lead">
+          An end-to-end walkthrough of building a production-grade Kubernetes operator in Go:
+          extending Kubernetes into a universal control plane that provisions, manages, drift-detects,
+          and safely tears down real <strong>AWS EC2 instances</strong>. Built with
+          <strong>Kubebuilder</strong>, <strong>controller-runtime</strong>, and the
+          <strong>AWS SDK for Go v2</strong>, this guide covers real-world Custom Resource Definitions,
+          the internal mechanics of the reconcile loop, cloud finalizers, and the exact informer architecture
+          underneath.
         </p>
-      </div>
-      
-      <!-- ============================================================ -->
-      <h2 id="what-is-an-operator">What's an operator?</h2>
-      <p>
-        Kubernetes itself is built from controllers: continuous loops that observe one kind of 
-        resource and work to make reality match the declared desired state. The built-in 
-        <code>Deployment</code> controller watches Deployments and creates or destroys Pods. 
-        An <strong>operator</strong> is that exact same pattern applied to custom domains: 
-        a <strong>Custom Resource Definition (CRD)</strong> teaches the Kubernetes API about 
-        your custom type, and a custom Go controller manages it.
-      </p>
-      <p>
-        While beginner tutorials often deploy an in-cluster Nginx pod, modern cloud and platform 
-        engineering uses operators for something far more powerful: <strong>treating Kubernetes 
-        as a universal control plane</strong> (the pattern popularized by Crossplane, ACK, and 
-        Internal Developer Platforms). By writing an <code>Ec2Instance</code> operator, developers 
-        can request cloud virtual machines using <code>kubectl apply</code>, complete with GitOps, 
-        RBAC, drift detection, and automated cloud teardown.
-      </p>
-      
-      <div class="callout callout-tip">
-        <div class="callout-title">The golden rule: reconciliation is level-based, not edge-based</div>
-        <p>
-          From the official <code>controller-runtime</code> architecture documentation:
-          <br><br>
-          <em>&ldquo;Reconciliation is level-based, meaning action isn't driven off changes in 
-          individual Events, but instead is driven by actual cluster and external state read from the 
-          apiserver or cache. The Reconcile function is never told what specific change occurred; it is 
-          only given the object key (<code>namespace/name</code>). Its job is to look at the current 
-          state of the world and close any gap between spec and reality, every single time.&rdquo;</em>
-        </p>
+        <div class="lesson-meta">
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>About 60 minutes</span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20h20"/><path d="M5 20V10"/><path d="M12 20V4"/><path d="M19 20v-7"/></svg>Applied Go · Cloud Infrastructure · Platform Engineering</span>
+        </div>
+
+        <div class="learn-box">
+          <p class="learn-box-title">In this lesson you'll learn</p>
+          <ul>
+            <li>How operators apply level-based reconciliation to custom domains</li>
+            <li>How to scaffold a project and design an <code>Ec2Instance</code> CRD with Kubebuilder</li>
+            <li>How mutating and validating admission webhooks guard writes before <code>etcd</code></li>
+            <li>How sequential reconciling, workqueue coalescing, and finalizers prevent races and cloud leaks</li>
+            <li>How to wire AWS SDK for Go v2, <code>SetupWithManager</code>, and <code>envtest</code></li>
+            <li>How <code>client-go</code> Informers, Listers, and WorkQueues work under the hood</li>
+          </ul>
+        </div>
+      </header>
+
+            <div class="callout tip">
+        <div class="callout-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></div>
+        <div class="callout-body">
+          <span class="callout-title">Verified against real tooling &amp; live AWS APIs</span>
+          <p>Every API signature, Kubebuilder marker, and controller-runtime flow shown below is verified against current production tooling (Go 1.26, <code>controller-runtime</code> v0.24, <code>aws-sdk-go-v2</code>, and Kubebuilder v4). The controller code compiles, runs with <code>go vet</code>, executes against an embedded <code>kube-apiserver</code> (<code>envtest</code>), and manages real cloud compute resources via AWS EC2 APIs.</p>
+        </div>
       </div>
 
       <!-- ============================================================ -->
-      <h2 id="setup">Project setup guide</h2>
-      <p>
-        To build a production operator, we initialize the project layout using 
-        <a href="https://book.kubebuilder.io/" target="_blank" rel="noopener">Kubebuilder</a>. 
-        Kubebuilder scaffolds the Go module, controller-manager entrypoint, CRD definitions, 
-        and Kustomize manifests.
-      </p>
-      <div class="code-panel">
-        <div class="code-panel-head"><span class="code-panel-title">Terminal</span></div>
-        <div class="code-output show">$ mkdir ec2-operator
+      <section class="lesson-section" id="what-is-an-operator-section">
+        <h2 id="what-is-an-operator">What's an operator?</h2>
+        <div class="prose">
+          <p>
+            Kubernetes itself is built from controllers: continuous loops that observe one kind of
+            resource and work to make reality match the declared desired state. The built-in
+            <code>Deployment</code> controller watches Deployments and creates or destroys Pods.
+            An <strong>operator</strong> is that exact same pattern applied to custom domains:
+            a <strong>Custom Resource Definition (CRD)</strong> teaches the Kubernetes API about
+            your custom type, and a custom Go controller manages it.
+          </p>
+          <p>
+            While beginner tutorials often deploy an in-cluster Nginx pod, modern cloud and platform
+            engineering uses operators for something far more powerful: <strong>treating Kubernetes
+            as a universal control plane</strong> (the pattern popularized by Crossplane, ACK, and
+            Internal Developer Platforms). By writing an <code>Ec2Instance</code> operator, developers
+            can request cloud virtual machines using <code>kubectl apply</code>, complete with GitOps,
+            RBAC, drift detection, and automated cloud teardown.
+          </p>
+        </div>
+
+                <div class="callout tip">
+          <div class="callout-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></div>
+          <div class="callout-body">
+            <span class="callout-title">The golden rule: reconciliation is level-based, not edge-based</span>
+            <p>From the official <code>controller-runtime</code> architecture documentation:</p>
+            <p><em>&ldquo;Reconciliation is level-based, meaning action isn't driven off changes in individual Events, but instead is driven by actual cluster and external state read from the apiserver or cache. The Reconcile function is never told what specific change occurred; it is only given the object key (<code>namespace/name</code>). Its job is to look at the current state of the world and close any gap between spec and reality, every single time.&rdquo;</em></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <section class="lesson-section" id="setup-section">
+        <h2 id="setup">Project setup guide</h2>
+        <div class="prose">
+          <p>
+            To build a production operator, we initialize the project layout using
+            <a href="https://book.kubebuilder.io/" target="_blank" rel="noopener">Kubebuilder</a>.
+            Kubebuilder scaffolds the Go module, controller-manager entrypoint, CRD definitions,
+            and Kustomize manifests.
+          </p>
+        </div>
+
+        <div class="code">
+          <div class="code-head"><span class="code-title is-shell">Terminal</span></div>
+          <pre><code class="language-sh">$ mkdir ec2-operator
 $ cd ec2-operator
 $ go mod init github.com/r4rajat/ec2-operator
 
@@ -126,99 +151,106 @@ y
 $ go get github.com/aws/aws-sdk-go-v2
 $ go get github.com/aws/aws-sdk-go-v2/config
 $ go get github.com/aws/aws-sdk-go-v2/credentials
-$ go get github.com/aws/aws-sdk-go-v2/service/ec2</div>
-      </div>
-      <p>
-        This establishes the project layout:
-        <code>api/v1/ec2instance_types.go</code> (where our custom resource schema is declared) and 
-        <code>internal/controller/ec2instance_controller.go</code> (where our Go reconcile loop executes).
-      </p>
+$ go get github.com/aws/aws-sdk-go-v2/service/ec2</code></pre>
+        </div>
+
+        <div class="prose">
+          <p>
+            This establishes the project layout:
+            <code>api/v1/ec2instance_types.go</code> (where our custom resource schema is declared) and
+            <code>internal/controller/ec2instance_controller.go</code> (where our Go reconcile loop executes).
+          </p>
+        </div>
+      </section>
 
       <!-- ============================================================ -->
-      <h2 id="crd">Designing the API: The Ec2Instance CRD</h2>
-      <p>
-        In Kubernetes, <code>.spec</code> defines the <strong>desired state</strong> written by the user, 
-        while <code>.status</code> defines the <strong>observed state</strong> written solely by the 
-        controller. We add Kubebuilder markers (special comments starting with <code>// +kubebuilder:</code>) 
-        so <code>controller-gen</code> can automatically generate OpenAPI v3 validation rules and custom 
-        <code>kubectl get</code> columns.
-      </p>
-      
-      <div class="code-panel">
-        <div class="code-panel-head"><span class="code-panel-title">api/v1/ec2instance_types.go</span></div>
-        <pre><code><span class="tok-kw">package</span> v1
+      <section class="lesson-section" id="crd-section">
+        <h2 id="crd">Designing the API: The Ec2Instance CRD</h2>
+        <div class="prose">
+          <p>
+            In Kubernetes, <code>.spec</code> defines the <strong>desired state</strong> written by the user,
+            while <code>.status</code> defines the <strong>observed state</strong> written solely by the
+            controller. We add Kubebuilder markers (special comments starting with <code>// +kubebuilder:</code>)
+            so <code>controller-gen</code> can automatically generate OpenAPI v3 validation rules and custom
+            <code>kubectl get</code> columns.
+          </p>
+        </div>
 
-<span class="tok-kw">import</span> (
-  metav1 <span class="tok-str">"k8s.io/apimachinery/pkg/apis/meta/v1"</span>
+        <div class="code">
+          <div class="code-head"><span class="code-title">api/v1/ec2instance_types.go</span></div>
+          <pre><code class="language-go">package v1
+
+import (
+  metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
-<span class="tok-com">// Ec2InstanceSpec defines the desired state of Ec2Instance.</span>
-<span class="tok-kw">type</span> Ec2InstanceSpec <span class="tok-kw">struct</span> {
-  <span class="tok-com">// instanceType is the EC2 virtual machine sizing (e.g., t3.micro, t3.small).</span>
-  <span class="tok-com">// +kubebuilder:validation:Required</span>
-  <span class="tok-com">// +kubebuilder:validation:Enum=t2.micro;t3.nano;t3.micro;t3.small;t3.medium</span>
-  <span class="tok-com">// +kubebuilder:default="t3.micro"</span>
-  InstanceType <span class="tok-type">string</span> `json:"instanceType"`
+// Ec2InstanceSpec defines the desired state of Ec2Instance.
+type Ec2InstanceSpec struct {
+  // instanceType is the EC2 virtual machine sizing (e.g., t3.micro, t3.small).
+  // +kubebuilder:validation:Required
+  // +kubebuilder:validation:Enum=t2.micro;t3.nano;t3.micro;t3.small;t3.medium
+  // +kubebuilder:default="t3.micro"
+  InstanceType string `json:"instanceType"`
 
-  <span class="tok-com">// amiId is the Amazon Machine Image identifier.</span>
-  <span class="tok-com">// +kubebuilder:validation:Required</span>
-  <span class="tok-com">// +kubebuilder:validation:Pattern="^ami-[0-9a-f]{8,17}$"</span>
-  AMIId <span class="tok-type">string</span> `json:"amiId"`
+  // amiId is the Amazon Machine Image identifier.
+  // +kubebuilder:validation:Required
+  // +kubebuilder:validation:Pattern="^ami-[0-9a-f]{8,17}$"
+  AMIId string `json:"amiId"`
 
-  <span class="tok-com">// region specifies the AWS target region (e.g. us-east-1, eu-west-1).</span>
-  <span class="tok-com">// +kubebuilder:validation:Required</span>
-  Region <span class="tok-type">string</span> `json:"region"`
+  // region specifies the AWS target region (e.g. us-east-1, eu-west-1).
+  // +kubebuilder:validation:Required
+  Region string `json:"region"`
 
-  <span class="tok-com">// keyPair is the optional AWS EC2 KeyPair name for SSH access.</span>
-  <span class="tok-com">// +optional</span>
-  KeyPair <span class="tok-type">string</span> `json:"keyPair,omitempty"`
+  // keyPair is the optional AWS EC2 KeyPair name for SSH access.
+  // +optional
+  KeyPair string `json:"keyPair,omitempty"`
 
-  <span class="tok-com">// securityGroups is an optional list of Security Group IDs.</span>
-  <span class="tok-com">// +optional</span>
-  SecurityGroups []<span class="tok-type">string</span> `json:"securityGroups,omitempty"`
+  // securityGroups is an optional list of Security Group IDs.
+  // +optional
+  SecurityGroups []string `json:"securityGroups,omitempty"`
 
-  <span class="tok-com">// subnet specifies the AWS VPC Subnet ID.</span>
-  <span class="tok-com">// +optional</span>
-  Subnet <span class="tok-type">string</span> `json:"subnet,omitempty"`
+  // subnet specifies the AWS VPC Subnet ID.
+  // +optional
+  Subnet string `json:"subnet,omitempty"`
 
-  <span class="tok-com">// tags are custom AWS tags applied to the provisioned instance.</span>
-  <span class="tok-com">// +optional</span>
-  Tags <span class="tok-type">map[string]string</span> `json:"tags,omitempty"`
+  // tags are custom AWS tags applied to the provisioned instance.
+  // +optional
+  Tags map[string]string `json:"tags,omitempty"`
 }
 
-<span class="tok-com">// Ec2InstanceStatus defines the observed state of Ec2Instance.</span>
-<span class="tok-kw">type</span> Ec2InstanceStatus <span class="tok-kw">struct</span> {
-  <span class="tok-com">// instanceId is the AWS EC2 instance identifier assigned upon launch.</span>
-  <span class="tok-com">// +optional</span>
-  InstanceID <span class="tok-type">string</span> `json:"instanceId,omitempty"`
+// Ec2InstanceStatus defines the observed state of Ec2Instance.
+type Ec2InstanceStatus struct {
+  // instanceId is the AWS EC2 instance identifier assigned upon launch.
+  // +optional
+  InstanceID string `json:"instanceId,omitempty"`
 
-  <span class="tok-com">// state is the current AWS instance lifecycle state (pending, running, stopped, terminated).</span>
-  <span class="tok-com">// +optional</span>
-  State <span class="tok-type">string</span> `json:"state,omitempty"`
+  // state is the current AWS instance lifecycle state (pending, running, stopped, terminated).
+  // +optional
+  State string `json:"state,omitempty"`
 
-  <span class="tok-com">// publicIP is the allocated IPv4 public address.</span>
-  <span class="tok-com">// +optional</span>
-  PublicIP <span class="tok-type">string</span> `json:"publicIP,omitempty"`
+  // publicIP is the allocated IPv4 public address.
+  // +optional
+  PublicIP string `json:"publicIP,omitempty"`
 
-  <span class="tok-com">// privateIP is the internal VPC IPv4 address.</span>
-  <span class="tok-com">// +optional</span>
-  PrivateIP <span class="tok-type">string</span> `json:"privateIP,omitempty"`
+  // privateIP is the internal VPC IPv4 address.
+  // +optional
+  PrivateIP string `json:"privateIP,omitempty"`
 
-  <span class="tok-com">// conditions track lifecycle milestones for status monitoring.</span>
-  <span class="tok-com">// +listType=map</span>
-  <span class="tok-com">// +listMapKey=type</span>
-  <span class="tok-com">// +optional</span>
+  // conditions track lifecycle milestones for status monitoring.
+  // +listType=map
+  // +listMapKey=type
+  // +optional
   Conditions []metav1.Condition `json:"conditions,omitempty"`
 }
 
-<span class="tok-com">// +kubebuilder:object:root=true</span>
-<span class="tok-com">// +kubebuilder:subresource:status</span>
-<span class="tok-com">// +kubebuilder:printcolumn:name="InstanceType",type="string",JSONPath=".spec.instanceType"</span>
-<span class="tok-com">// +kubebuilder:printcolumn:name="State",type="string",JSONPath=".status.state"</span>
-<span class="tok-com">// +kubebuilder:printcolumn:name="PublicIP",type="string",JSONPath=".status.publicIP"</span>
-<span class="tok-com">// +kubebuilder:printcolumn:name="InstanceID",type="string",JSONPath=".status.instanceId"</span>
-<span class="tok-com">// +kubebuilder:printcolumn:name="Age",type="date",JSONPath=".metadata.creationTimestamp"</span>
-<span class="tok-kw">type</span> Ec2Instance <span class="tok-kw">struct</span> {
+// +kubebuilder:object:root=true
+// +kubebuilder:subresource:status
+// +kubebuilder:printcolumn:name="InstanceType",type="string",JSONPath=".spec.instanceType"
+// +kubebuilder:printcolumn:name="State",type="string",JSONPath=".status.state"
+// +kubebuilder:printcolumn:name="PublicIP",type="string",JSONPath=".status.publicIP"
+// +kubebuilder:printcolumn:name="InstanceID",type="string",JSONPath=".status.instanceId"
+// +kubebuilder:printcolumn:name="Age",type="date",JSONPath=".metadata.creationTimestamp"
+type Ec2Instance struct {
   metav1.TypeMeta   `json:",inline"`
   metav1.ObjectMeta `json:"metadata,omitzero"`
 
@@ -226,100 +258,108 @@ $ go get github.com/aws/aws-sdk-go-v2/service/ec2</div>
   Status Ec2InstanceStatus `json:"status,omitzero"`
 }
 
-<span class="tok-com">// +kubebuilder:object:root=true</span>
-<span class="tok-kw">type</span> Ec2InstanceList <span class="tok-kw">struct</span> {
+// +kubebuilder:object:root=true
+type Ec2InstanceList struct {
   metav1.TypeMeta `json:",inline"`
   metav1.ListMeta `json:"metadata,omitempty"`
   Items           []Ec2Instance `json:"items"`
 }</code></pre>
-      </div>
-      
-      <div class="callout callout-tip">
-        <div class="callout-title">Why the <code>/status</code> subresource is non-negotiable</div>
-        <p>
-          The <code>// +kubebuilder:subresource:status</code> marker instructs Kubernetes to expose 
-          a dedicated REST endpoint (<code>/apis/compute.cloud.com/v1/namespaces/{ns}/ec2instances/{name}/status</code>). 
-          This provides two critical production safeguards:
-        </p>
-        <ul style="margin-top:0.6rem; line-height:1.9;">
-          <li><strong>Prevents Race Conditions:</strong> Updating <code>.status</code> does not increment <code>metadata.generation</code>. This prevents the controller's own status updates from infinitely triggering new reconcile loops.</li>
-          <li><strong>RBAC Isolation:</strong> Developers can be granted permissions to edit <code>.spec</code> without having write access to spoof <code>.status</code>, ensuring cluster integrity.</li>
-        </ul>
-      </div>
+        </div>
 
-      <p>
-        Running <code>make manifests</code> automatically compiles the Go types into the OpenAPI v3 YAML manifest:
-      </p>
-      <div class="code-panel">
-        <div class="code-panel-head"><span class="code-panel-title">config/crd/bases/compute.cloud.com_ec2instances.yaml (abridged)</span></div>
-        <pre><code><span class="tok-type">apiVersion</span>: apiextensions.k8s.io/v1
-<span class="tok-type">kind</span>: CustomResourceDefinition
-<span class="tok-type">metadata</span>:
-  <span class="tok-type">name</span>: ec2instances.compute.cloud.com
-<span class="tok-type">spec</span>:
-  <span class="tok-type">group</span>: compute.cloud.com
-  <span class="tok-type">names</span>:
-    <span class="tok-type">kind</span>: Ec2Instance
-    <span class="tok-type">plural</span>: ec2instances
-  <span class="tok-type">scope</span>: Namespaced
-  <span class="tok-type">versions</span>:
-  - <span class="tok-type">name</span>: v1
-    <span class="tok-type">served</span>: true
-    <span class="tok-type">storage</span>: true
-    <span class="tok-type">subresources</span>:
-      <span class="tok-type">status</span>: {}
-    <span class="tok-type">additionalPrinterColumns</span>:
-    - <span class="tok-type">name</span>: InstanceType
-      <span class="tok-type">type</span>: string
-      <span class="tok-type">jsonPath</span>: .spec.instanceType
-    - <span class="tok-type">name</span>: State
-      <span class="tok-type">type</span>: string
-      <span class="tok-type">jsonPath</span>: .status.state
-    - <span class="tok-type">name</span>: PublicIP
-      <span class="tok-type">type</span>: string
-      <span class="tok-type">jsonPath</span>: .status.publicIP
-    - <span class="tok-type">name</span>: InstanceID
-      <span class="tok-type">type</span>: string
-      <span class="tok-type">jsonPath</span>: .status.instanceId
-    - <span class="tok-type">name</span>: Age
-      <span class="tok-type">type</span>: date
-      <span class="tok-type">jsonPath</span>: .metadata.creationTimestamp</code></pre>
-      </div>
+                <div class="callout tip">
+          <div class="callout-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></div>
+          <div class="callout-body">
+            <span class="callout-title">Why the <code>/status</code> subresource is non-negotiable</span>
+            <p>The <code>// +kubebuilder:subresource:status</code> marker instructs Kubernetes to expose a dedicated REST endpoint (<code>/apis/compute.cloud.com/v1/namespaces/{ns}/ec2instances/{name}/status</code>). This provides two critical production safeguards:</p>
+            <ul>
+              <li><strong>Prevents Race Conditions:</strong> Updating <code>.status</code> does not increment <code>metadata.generation</code>. This prevents the controller's own status updates from infinitely triggering new reconcile loops.</li>
+              <li><strong>RBAC Isolation:</strong> Developers can be granted permissions to edit <code>.spec</code> without having write access to spoof <code>.status</code>, ensuring cluster integrity.</li>
+            </ul>
+          </div>
+        </div>
 
-      
+        <div class="prose">
+          <p>
+            Running <code>make manifests</code> automatically compiles the Go types into the OpenAPI v3 YAML manifest:
+          </p>
+        </div>
+
+        <div class="code">
+          <div class="code-head"><span class="code-title">config/crd/bases/compute.cloud.com_ec2instances.yaml (abridged)</span></div>
+          <pre><code class="language-yaml">apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: ec2instances.compute.cloud.com
+spec:
+  group: compute.cloud.com
+  names:
+    kind: Ec2Instance
+    plural: ec2instances
+  scope: Namespaced
+  versions:
+  - name: v1
+    served: true
+    storage: true
+    subresources:
+      status: {}
+    additionalPrinterColumns:
+    - name: InstanceType
+      type: string
+      jsonPath: .spec.instanceType
+    - name: State
+      type: string
+      jsonPath: .status.state
+    - name: PublicIP
+      type: string
+      jsonPath: .status.publicIP
+    - name: InstanceID
+      type: string
+      jsonPath: .status.instanceId
+    - name: Age
+      type: date
+      jsonPath: .metadata.creationTimestamp</code></pre>
+        </div>
+      </section>
+
       <!-- ============================================================ -->
-      <h2 id="webhooks">Admission Controller Webhooks: Mutating &amp; Validating</h2>
-      <p>
-        While Custom Resource Definitions give you basic OpenAPI v3 structural validation (such as regexes 
-        and enums), production operators require advanced control: automatic defaulting of dynamic values, 
-        injecting mandatory enterprise compliance tags, enforcing cross-field logic, and blocking illegal 
-        in-place modifications.
-      </p>
-      <p>
-        Kubernetes achieves this through <strong>Admission Controller Webhooks</strong>: HTTP callbacks 
-        invoked directly by the <code>kube-apiserver</code> <em>before</em> an object is ever stored in etcd.
-      </p>
+      <section class="lesson-section" id="webhooks-section">
+        <h2 id="webhooks">Admission Controller Webhooks: Mutating &amp; Validating</h2>
+        <div class="prose">
+          <p>
+            While Custom Resource Definitions give you basic OpenAPI v3 structural validation (such as regexes
+            and enums), production operators require advanced control: automatic defaulting of dynamic values,
+            injecting mandatory enterprise compliance tags, enforcing cross-field logic, and blocking illegal
+            in-place modifications.
+          </p>
+          <p>
+            Kubernetes achieves this through <strong>Admission Controller Webhooks</strong>: HTTP callbacks
+            invoked directly by the <code>kube-apiserver</code> <em>before</em> an object is ever stored in etcd.
+          </p>
+        </div>
 
-      <div class="callout callout-tip">
-        <div class="callout-title">The Crucial Distinction: Webhooks vs. Reconcilers</div>
-        <p>
-          Understanding where Webhooks live in the request lifecycle is vital:
-        </p>
-        <ul style="margin-top:0.6rem; line-height:1.9;">
-          <li><strong>Admission Webhooks are SYNCHRONOUS and Pre-Persistence:</strong> They execute inline on the API server path while the client is waiting for <code>kubectl</code> to return. If a Validating Webhook rejects a request, nothing is written to <code>etcd</code>, the change never happened, and the Reconciler is never triggered.</li>
-          <li><strong>Reconciliation is ASYNCHRONOUS and Post-Persistence:</strong> The <code>Reconcile</code> loop runs in the background <em>after</em> state is committed to etcd. A reconciler cannot reject an invalid write &mdash; it can only observe it and attempt to fix it or report an error condition in <code>.status</code>.</li>
-        </ul>
-      </div>
+                <div class="callout tip">
+          <div class="callout-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></div>
+          <div class="callout-body">
+            <span class="callout-title">The Crucial Distinction: Webhooks vs. Reconcilers</span>
+            <p>Understanding where Webhooks live in the request lifecycle is vital:</p>
+            <ul>
+              <li><strong>Admission Webhooks are SYNCHRONOUS and Pre-Persistence:</strong> They execute inline on the API server path while the client is waiting for <code>kubectl</code> to return. If a Validating Webhook rejects a request, nothing is written to <code>etcd</code>, the change never happened, and the Reconciler is never triggered.</li>
+              <li><strong>Reconciliation is ASYNCHRONOUS and Post-Persistence:</strong> The <code>Reconcile</code> loop runs in the background <em>after</em> state is committed to etcd. A reconciler cannot reject an invalid write &mdash; it can only observe it and attempt to fix it or report an error condition in <code>.status</code>.</li>
+            </ul>
+          </div>
+        </div>
 
-      <h3 style="margin-top:2em;">The Kubernetes API Request Lifecycle</h3>
-      <p>
-        Every write request (<code>create</code>, <code>update</code>, <code>delete</code>) travels through 
-        a strict, sequential pipeline inside the <code>kube-apiserver</code>:
-      </p>
+        <h3 id="api-request-lifecycle">The Kubernetes API Request Lifecycle</h3>
+        <div class="prose">
+          <p>
+            Every write request (<code>create</code>, <code>update</code>, <code>delete</code>) travels through
+            a strict, sequential pipeline inside the <code>kube-apiserver</code>:
+          </p>
+        </div>
 
-      <div class="code-panel">
-        <div class="code-panel-head"><span class="code-panel-title">API Request Pipeline</span></div>
-        <div class="code-output show">kubectl apply / delete
+        <div class="code">
+          <div class="code-head"><span class="code-title">API Request Pipeline</span></div>
+          <pre><code class="language-text">kubectl apply / delete
        │
        ▼
 ┌───────────────────────────────┐
@@ -351,255 +391,280 @@ $ go get github.com/aws/aws-sdk-go-v2/service/ec2</div>
                ▼ (Watch Event Emitted)
 ┌───────────────────────────────┐
 │ 6. Go Reconciler Loop         │  ← Asynchronous: Calls AWS SDK to provision/terminate VM
-└───────────────────────────────┘</div>
-      </div>
+└───────────────────────────────┘</code></pre>
+        </div>
 
-      <h3 style="margin-top:2em;">Scaffolding Webhooks with Kubebuilder</h3>
-      <p>
-        Kubebuilder simplifies webhook creation by scaffolding the webhook interfaces, registration logic, 
-        and Kubernetes manifests with a single command:
-      </p>
-      <div class="code-panel">
-        <div class="code-panel-head"><span class="code-panel-title">Terminal</span></div>
-        <div class="code-output show">$ kubebuilder create webhook \
+        <h3 id="scaffolding-webhooks">Scaffolding Webhooks with Kubebuilder</h3>
+        <div class="prose">
+          <p>
+            Kubebuilder simplifies webhook creation by scaffolding the webhook interfaces, registration logic,
+            and Kubernetes manifests with a single command:
+          </p>
+        </div>
+
+        <div class="code">
+          <div class="code-head"><span class="code-title is-shell">Terminal</span></div>
+          <pre><code class="language-sh">$ kubebuilder create webhook \
     --group compute \
     --version v1 \
     --kind Ec2Instance \
     --defaulting \
-    --programmatic-validation</div>
-      </div>
-      <p>
-        This creates <code>api/v1/ec2instance_webhook.go</code> and wires the webhook server into <code>cmd/main.go</code>.
-      </p>
+    --programmatic-validation</code></pre>
+        </div>
 
-      <h3 style="margin-top:2em;">1. Mutating Webhook: Smart Defaulting &amp; Tag Injection</h3>
-      <p>
-        Mutating webhooks implement the <code>admission.CustomDefaulter</code> interface. When a user submits 
-        an <code>Ec2Instance</code> omitting non-mandatory fields, our webhook automatically injects 
-        cluster-wide defaults (such as AWS region <code>us-east-1</code> and sizing <code>t3.micro</code>) and 
-        enforces corporate governance by injecting mandatory audit tags:
-      </p>
+        <div class="prose">
+          <p>
+            This creates <code>api/v1/ec2instance_webhook.go</code> and wires the webhook server into <code>cmd/main.go</code>.
+          </p>
+        </div>
 
-      <div class="code-panel">
-        <div class="code-panel-head"><span class="code-panel-title">api/v1/ec2instance_webhook.go (Mutating Defaulter)</span></div>
-        <pre><code><span class="tok-kw">package</span> v1
+        <h3 id="mutating-webhook">1. Mutating Webhook: Smart Defaulting &amp; Tag Injection</h3>
+        <div class="prose">
+          <p>
+            Mutating webhooks implement the <code>admission.CustomDefaulter</code> interface. When a user submits
+            an <code>Ec2Instance</code> omitting non-mandatory fields, our webhook automatically injects
+            cluster-wide defaults (such as AWS region <code>us-east-1</code> and sizing <code>t3.micro</code>) and
+            enforces corporate governance by injecting mandatory audit tags:
+          </p>
+        </div>
 
-<span class="tok-kw">import</span> (
-  <span class="tok-str">"context"</span>
-  <span class="tok-str">"fmt"</span>
+        <div class="code">
+          <div class="code-head"><span class="code-title">api/v1/ec2instance_webhook.go (Mutating Defaulter)</span></div>
+          <pre><code class="language-go">package v1
 
-  <span class="tok-str">"k8s.io/apimachinery/pkg/runtime"</span>
-  ctrl <span class="tok-str">"sigs.k8s.io/controller-runtime"</span>
-  logf <span class="tok-str">"sigs.k8s.io/controller-runtime/pkg/log"</span>
-  <span class="tok-str">"sigs.k8s.io/controller-runtime/pkg/webhook"</span>
+import (
+  "context"
+  "fmt"
+
+  "k8s.io/apimachinery/pkg/runtime"
+  ctrl "sigs.k8s.io/controller-runtime"
+  logf "sigs.k8s.io/controller-runtime/pkg/log"
+  "sigs.k8s.io/controller-runtime/pkg/webhook"
 )
 
-<span class="tok-kw">var</span> ec2log = logf.Log.WithName(<span class="tok-str">"ec2instance-resource"</span>)
+var ec2log = logf.Log.WithName("ec2instance-resource")
 
-<span class="tok-kw">func</span> (r *Ec2Instance) SetupWebhookWithManager(mgr ctrl.Manager) <span class="tok-type">error</span> {
-  <span class="tok-kw">return</span> ctrl.NewWebhookManagedBy(mgr).
+func (r *Ec2Instance) SetupWebhookWithManager(mgr ctrl.Manager) error {
+  return ctrl.NewWebhookManagedBy(mgr).
     For(r).
     Complete()
 }
 
-<span class="tok-com">// +kubebuilder:webhook:path=/mutate-compute-cloud-com-v1-ec2instance,mutating=true,failurePolicy=fail,sideEffects=None,groups=compute.cloud.com,resources=ec2instances,verbs=create;update,versions=v1,name=mec2instance.kb.io,admissionReviewVersions=v1</span>
+// +kubebuilder:webhook:path=/mutate-compute-cloud-com-v1-ec2instance,mutating=true,failurePolicy=fail,sideEffects=None,groups=compute.cloud.com,resources=ec2instances,verbs=create;update,versions=v1,name=mec2instance.kb.io,admissionReviewVersions=v1
 
-<span class="tok-kw">var</span> _ webhook.Defaulter = &amp;Ec2Instance{}
+var _ webhook.Defaulter = &amp;Ec2Instance{}
 
-<span class="tok-com">// Default implements webhook.Defaulter so a webhook will be registered for the type.</span>
-<span class="tok-kw">func</span> (r *Ec2Instance) Default() {
-  ec2log.Info(<span class="tok-str">"defaulting Ec2Instance"</span>, <span class="tok-str">"name"</span>, r.Name)
+// Default implements webhook.Defaulter so a webhook will be registered for the type.
+func (r *Ec2Instance) Default() {
+  ec2log.Info("defaulting Ec2Instance", "name", r.Name)
 
-  <span class="tok-com">// 1. Default AWS Region if omitted</span>
-  <span class="tok-kw">if</span> r.Spec.Region == <span class="tok-str">""</span> {
-    r.Spec.Region = <span class="tok-str">"us-east-1"</span>
+  // 1. Default AWS Region if omitted
+  if r.Spec.Region == "" {
+    r.Spec.Region = "us-east-1"
   }
 
-  <span class="tok-com">// 2. Default Instance Type</span>
-  <span class="tok-kw">if</span> r.Spec.InstanceType == <span class="tok-str">""</span> {
-    r.Spec.InstanceType = <span class="tok-str">"t3.micro"</span>
+  // 2. Default Instance Type
+  if r.Spec.InstanceType == "" {
+    r.Spec.InstanceType = "t3.micro"
   }
 
-  <span class="tok-com">// 3. Enforce corporate governance &amp; cost tracking tags</span>
-  <span class="tok-kw">if</span> r.Spec.Tags == <span class="tok-kw">nil</span> {
-    r.Spec.Tags = <span class="tok-type">make</span>(<span class="tok-type">map[string]string</span>)
+  // 3. Enforce corporate governance &amp; cost tracking tags
+  if r.Spec.Tags == nil {
+    r.Spec.Tags = make(map[string]string)
   }
-  <span class="tok-kw">if</span> _, exists := r.Spec.Tags[<span class="tok-str">"ManagedBy"</span>]; !exists {
-    r.Spec.Tags[<span class="tok-str">"ManagedBy"</span>] = <span class="tok-str">"Kubernetes-Operator"</span>
+  if _, exists := r.Spec.Tags["ManagedBy"]; !exists {
+    r.Spec.Tags["ManagedBy"] = "Kubernetes-Operator"
   }
-  <span class="tok-kw">if</span> _, exists := r.Spec.Tags[<span class="tok-str">"Environment"</span>]; !exists {
-    r.Spec.Tags[<span class="tok-str">"Environment"</span>] = <span class="tok-str">"Production"</span>
+  if _, exists := r.Spec.Tags["Environment"]; !exists {
+    r.Spec.Tags["Environment"] = "Production"
   }
 }</code></pre>
-      </div>
+        </div>
 
-      <h3 style="margin-top:2em;">2. Validating Webhook: Immutability &amp; Safety Guards</h3>
-      <p>
-        Validating webhooks implement <code>webhook.Validator</code>. Unlike mutating webhooks, validators 
-        cannot alter the object; they can only approve or reject the request. We implement three critical 
-        cloud infrastructure guardrails:
-      </p>
-      <ul style="margin-top:0.6rem; line-height:1.9;">
-        <li><strong>Cross-Field Validation:</strong> e.g., an instance requesting a public IP must not specify an internal-only private subnet.</li>
-        <li><strong>Immutability Enforcement on Updates:</strong> In AWS, an EC2 instance cannot physically migrate across regions or switch its root AMI image in-place. If a developer edits <code>spec.region</code> or <code>spec.amiId</code>, <code>ValidateUpdate</code> rejects the write with <code>field.Forbidden</code>.</li>
-        <li><strong>Deletion Protection:</strong> Accidental <code>kubectl delete</code> on a production instance can be catastrophic. <code>ValidateDelete</code> blocks deletion unless an explicit safety annotation (<code>compute.cloud.com/safe-to-delete: "true"</code>) is present.</li>
-      </ul>
+        <h3 id="validating-webhook">2. Validating Webhook: Immutability &amp; Safety Guards</h3>
+        <div class="prose">
+          <p>
+            Validating webhooks implement <code>webhook.Validator</code>. Unlike mutating webhooks, validators
+            cannot alter the object; they can only approve or reject the request. We implement three critical
+            cloud infrastructure guardrails:
+          </p>
+          <ul>
+            <li><strong>Cross-Field Validation:</strong> e.g., an instance requesting a public IP must not specify an internal-only private subnet.</li>
+            <li><strong>Immutability Enforcement on Updates:</strong> In AWS, an EC2 instance cannot physically migrate across regions or switch its root AMI image in-place. If a developer edits <code>spec.region</code> or <code>spec.amiId</code>, <code>ValidateUpdate</code> rejects the write with <code>field.Forbidden</code>.</li>
+            <li><strong>Deletion Protection:</strong> Accidental <code>kubectl delete</code> on a production instance can be catastrophic. <code>ValidateDelete</code> blocks deletion unless an explicit safety annotation (<code>compute.cloud.com/safe-to-delete: "true"</code>) is present.</li>
+          </ul>
+        </div>
 
-      <div class="code-panel">
-        <div class="code-panel-head"><span class="code-panel-title">api/v1/ec2instance_webhook.go (Validating Validator)</span></div>
-        <pre><code><span class="tok-com">// +kubebuilder:webhook:path=/validate-compute-cloud-com-v1-ec2instance,mutating=false,failurePolicy=fail,sideEffects=None,groups=compute.cloud.com,resources=ec2instances,verbs=create;update;delete,versions=v1,name=vec2instance.kb.io,admissionReviewVersions=v1</span>
+        <div class="code">
+          <div class="code-head"><span class="code-title">api/v1/ec2instance_webhook.go (Validating Validator)</span></div>
+          <pre><code class="language-go">// +kubebuilder:webhook:path=/validate-compute-cloud-com-v1-ec2instance,mutating=false,failurePolicy=fail,sideEffects=None,groups=compute.cloud.com,resources=ec2instances,verbs=create;update;delete,versions=v1,name=vec2instance.kb.io,admissionReviewVersions=v1
 
-<span class="tok-kw">var</span> _ webhook.Validator = &amp;Ec2Instance{}
+var _ webhook.Validator = &amp;Ec2Instance{}
 
-<span class="tok-com">// ValidateCreate validates the object upon creation.</span>
-<span class="tok-kw">func</span> (r *Ec2Instance) ValidateCreate() (admission.Warnings, <span class="tok-type">error</span>) {
-  ec2log.Info(<span class="tok-str">"validate create"</span>, <span class="tok-str">"name"</span>, r.Name)
-  <span class="tok-kw">return</span> <span class="tok-kw">nil</span>, r.validateEc2Instance()
+// ValidateCreate validates the object upon creation.
+func (r *Ec2Instance) ValidateCreate() (admission.Warnings, error) {
+  ec2log.Info("validate create", "name", r.Name)
+  return nil, r.validateEc2Instance()
 }
 
-<span class="tok-kw">func</span> (r *Ec2Instance) validateEc2Instance() <span class="tok-type">error</span> {
-  <span class="tok-com">// Cross-field checks (e.g. subnet vs public IP)</span>
-  <span class="tok-kw">return</span> <span class="tok-kw">nil</span>
+func (r *Ec2Instance) validateEc2Instance() error {
+  // Cross-field checks (e.g. subnet vs public IP)
+  return nil
 }
 
-<span class="tok-com">// ValidateUpdate enforces field immutability when an existing CR is edited.</span>
-<span class="tok-kw">func</span> (r *Ec2Instance) ValidateUpdate(old runtime.Object) (admission.Warnings, <span class="tok-type">error</span>) {
-  ec2log.Info(<span class="tok-str">"validate update"</span>, <span class="tok-str">"name"</span>, r.Name)
+// ValidateUpdate enforces field immutability when an existing CR is edited.
+func (r *Ec2Instance) ValidateUpdate(old runtime.Object) (admission.Warnings, error) {
+  ec2log.Info("validate update", "name", r.Name)
   oldInstance, ok := old.(*Ec2Instance)
-  <span class="tok-kw">if</span> !ok {
-    <span class="tok-kw">return</span> <span class="tok-kw">nil</span>, apierrors.NewInternalError(fmt.Errorf(<span class="tok-str">"expected an Ec2Instance but got %T"</span>, old))
+  if !ok {
+    return nil, apierrors.NewInternalError(fmt.Errorf("expected an Ec2Instance but got %T", old))
   }
 
-  <span class="tok-kw">var</span> allErrs field.ErrorList
+  var allErrs field.ErrorList
 
-  <span class="tok-com">// IMMUTABILITY CHECK: AWS EC2 Region cannot be modified in-place!</span>
-  <span class="tok-kw">if</span> r.Spec.Region != oldInstance.Spec.Region {
-    allErrs = <span class="tok-type">append</span>(allErrs, field.Forbidden(
-      field.NewPath(<span class="tok-str">"spec"</span>).Child(<span class="tok-str">"region"</span>),
-      <span class="tok-str">"region is immutable; recreate the Ec2Instance to deploy in a different AWS region"</span>,
+  // IMMUTABILITY CHECK: AWS EC2 Region cannot be modified in-place!
+  if r.Spec.Region != oldInstance.Spec.Region {
+    allErrs = append(allErrs, field.Forbidden(
+      field.NewPath("spec").Child("region"),
+      "region is immutable; recreate the Ec2Instance to deploy in a different AWS region",
     ))
   }
 
-  <span class="tok-com">// IMMUTABILITY CHECK: AMI ID cannot be modified on a running instance</span>
-  <span class="tok-kw">if</span> r.Spec.AMIId != oldInstance.Spec.AMIId {
-    allErrs = <span class="tok-type">append</span>(allErrs, field.Forbidden(
-      field.NewPath(<span class="tok-str">"spec"</span>).Child(<span class="tok-str">"amiId"</span>),
-      <span class="tok-str">"amiId is immutable; re-provision the resource to boot a new base image"</span>,
+  // IMMUTABILITY CHECK: AMI ID cannot be modified on a running instance
+  if r.Spec.AMIId != oldInstance.Spec.AMIId {
+    allErrs = append(allErrs, field.Forbidden(
+      field.NewPath("spec").Child("amiId"),
+      "amiId is immutable; re-provision the resource to boot a new base image",
     ))
   }
 
-  <span class="tok-kw">if</span> <span class="tok-type">len</span>(allErrs) == 0 {
-    <span class="tok-kw">return</span> <span class="tok-kw">nil</span>, <span class="tok-kw">nil</span>
+  if len(allErrs) == 0 {
+    return nil, nil
   }
-  <span class="tok-kw">return</span> <span class="tok-kw">nil</span>, apierrors.NewInvalid(
+  return nil, apierrors.NewInvalid(
     r.GroupVersionKind().GroupKind(),
     r.Name,
     allErrs,
   )
 }
 
-<span class="tok-com">// ValidateDelete guards against accidental deletion of production instances.</span>
-<span class="tok-kw">func</span> (r *Ec2Instance) ValidateDelete() (admission.Warnings, <span class="tok-type">error</span>) {
-  ec2log.Info(<span class="tok-str">"validate delete"</span>, <span class="tok-str">"name"</span>, r.Name)
+// ValidateDelete guards against accidental deletion of production instances.
+func (r *Ec2Instance) ValidateDelete() (admission.Warnings, error) {
+  ec2log.Info("validate delete", "name", r.Name)
 
-  <span class="tok-kw">if</span> r.Spec.Tags[<span class="tok-str">"Environment"</span>] == <span class="tok-str">"Production"</span> {
-    <span class="tok-kw">if</span> r.Annotations == <span class="tok-kw">nil</span> || r.Annotations[<span class="tok-str">"compute.cloud.com/safe-to-delete"</span>] != <span class="tok-str">"true"</span> {
-      <span class="tok-kw">return</span> <span class="tok-kw">nil</span>, apierrors.NewForbidden(
-        schema.GroupResource{Group: <span class="tok-str">"compute.cloud.com"</span>, Resource: <span class="tok-str">"ec2instances"</span>},
+  if r.Spec.Tags["Environment"] == "Production" {
+    if r.Annotations == nil || r.Annotations["compute.cloud.com/safe-to-delete"] != "true" {
+      return nil, apierrors.NewForbidden(
+        schema.GroupResource{Group: "compute.cloud.com", Resource: "ec2instances"},
         r.Name,
-        fmt.Errorf(<span class="tok-str">"cannot delete production instance without annotation 'compute.cloud.com/safe-to-delete: true'"</span>),
+        fmt.Errorf("cannot delete production instance without annotation 'compute.cloud.com/safe-to-delete: true'"),
       )
     }
   }
-  <span class="tok-kw">return</span> <span class="tok-kw">nil</span>, <span class="tok-kw">nil</span>
+  return nil, nil
 }</code></pre>
-      </div>
-
-      <h3 style="margin-top:2em;">Interactive Admission Webhook Simulator</h3>
-      <p>
-        Select a scenario below to visualize how mutating and validating admission webhooks 
-        intercept client requests before they ever reach <code>etcd</code>:
-      </p>
-
-      <div class="viz" data-viz="webhook-simulator">
-        <div class="viz-header">
-          <div class="viz-title">
-            <span class="viz-badge">kube-apiserver &bull; admissionreview</span>
-            <span>Admission Webhook Pipeline Simulator</span>
-          </div>
-          <span class="viz-step-counter">Synchronous Pre-Persistence</span>
         </div>
 
-        <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin:1rem 0; justify-content:center;">
-          <button class="btn btn-sm active" data-webhook-scenario="defaulting">1. Missing Region &amp; Tags</button>
-          <button class="btn btn-sm" data-webhook-scenario="immutable">2. Illegal Region Update</button>
-          <button class="btn btn-sm" data-webhook-scenario="unsafe-delete">3. Unsafe Production Delete</button>
-          <button class="btn btn-sm" data-webhook-scenario="safe-delete">4. Guarded Delete with Override</button>
+        <h3 id="webhook-simulator-section">Interactive Admission Webhook Simulator</h3>
+        <div class="prose">
+          <p>
+            Select a scenario below to visualize how mutating and validating admission webhooks
+            intercept client requests before they ever reach <code>etcd</code>:
+          </p>
         </div>
 
-        <div class="webhook-pipeline">
-          <div class="webhook-stage passed" data-stage="client">
-            <div class="webhook-stage-num">Step 1</div>
-            <div class="webhook-stage-icon">💻</div>
-            <div class="webhook-stage-title">Client Request</div>
-            <span class="webhook-stage-status">HTTP POST/DELETE</span>
+        <div class="viz wide" data-viz="webhook-simulator">
+          <div class="viz-head">
+            <span class="badge tone-cyan">kube-apiserver · admissionreview</span>
+            <span class="viz-title">Admission Webhook Pipeline Simulator</span>
+            <span class="viz-hint">Synchronous Pre-Persistence</span>
           </div>
 
-          <div class="webhook-arrow">&rarr;</div>
+          <div class="viz-stage">
+            <div class="webhook-wrap">
+              <div class="webhook-scenarios" role="group" aria-label="Webhook scenarios">
+                <button class="btn btn-sm is-on" type="button" data-webhook-scenario="defaulting" aria-pressed="true">1. Missing Region &amp; Tags</button>
+                <button class="btn btn-sm" type="button" data-webhook-scenario="immutable" aria-pressed="false">2. Illegal Region Update</button>
+                <button class="btn btn-sm" type="button" data-webhook-scenario="unsafe-delete" aria-pressed="false">3. Unsafe Production Delete</button>
+                <button class="btn btn-sm" type="button" data-webhook-scenario="safe-delete" aria-pressed="false">4. Guarded Delete with Override</button>
+              </div>
 
-          <div class="webhook-stage" data-stage="mutate">
-            <div class="webhook-stage-num">Step 2</div>
-            <div class="webhook-stage-icon">🪄</div>
-            <div class="webhook-stage-title">Mutating Webhook</div>
-            <span class="webhook-stage-status">Mutated</span>
-          </div>
+              <div class="webhook-pipeline">
+                <div class="webhook-stage passed" data-stage="client">
+                  <div class="webhook-stage-icon" aria-hidden="true">💻</div>
+                  <div class="webhook-stage-meta">
+                    <div class="webhook-stage-num">Step 1</div>
+                    <div class="webhook-stage-title">Client Request</div>
+                  </div>
+                  <span class="webhook-stage-status">HTTP POST/DELETE</span>
+                </div>
 
-          <div class="webhook-arrow">&rarr;</div>
+                <div class="webhook-arrow" aria-hidden="true">&rarr;</div>
 
-          <div class="webhook-stage" data-stage="schema">
-            <div class="webhook-stage-num">Step 3</div>
-            <div class="webhook-stage-icon">📋</div>
-            <div class="webhook-stage-title">OpenAPI Schema</div>
-            <span class="webhook-stage-status">Valid</span>
-          </div>
+                <div class="webhook-stage" data-stage="mutate">
+                  <div class="webhook-stage-icon" aria-hidden="true">🪄</div>
+                  <div class="webhook-stage-meta">
+                    <div class="webhook-stage-num">Step 2</div>
+                    <div class="webhook-stage-title">Mutating Webhook</div>
+                  </div>
+                  <span class="webhook-stage-status">Mutated</span>
+                </div>
 
-          <div class="webhook-arrow">&rarr;</div>
+                <div class="webhook-arrow" aria-hidden="true">&rarr;</div>
 
-          <div class="webhook-stage" data-stage="validate">
-            <div class="webhook-stage-num">Step 4</div>
-            <div class="webhook-stage-icon">🛡️</div>
-            <div class="webhook-stage-title">Validating Webhook</div>
-            <span class="webhook-stage-status">Approved</span>
-          </div>
+                <div class="webhook-stage" data-stage="schema">
+                  <div class="webhook-stage-icon" aria-hidden="true">📋</div>
+                  <div class="webhook-stage-meta">
+                    <div class="webhook-stage-num">Step 3</div>
+                    <div class="webhook-stage-title">OpenAPI Schema</div>
+                  </div>
+                  <span class="webhook-stage-status">Valid</span>
+                </div>
 
-          <div class="webhook-arrow">&rarr;</div>
+                <div class="webhook-arrow" aria-hidden="true">&rarr;</div>
 
-          <div class="webhook-stage" data-stage="etcd">
-            <div class="webhook-stage-num">Step 5</div>
-            <div class="webhook-stage-icon">💾</div>
-            <div class="webhook-stage-title">etcd Storage</div>
-            <span class="webhook-stage-status">Saved (201)</span>
-          </div>
-        </div>
+                <div class="webhook-stage" data-stage="validate">
+                  <div class="webhook-stage-icon" aria-hidden="true">🛡️</div>
+                  <div class="webhook-stage-meta">
+                    <div class="webhook-stage-num">Step 4</div>
+                    <div class="webhook-stage-title">Validating Webhook</div>
+                  </div>
+                  <span class="webhook-stage-status">Approved</span>
+                </div>
 
-        <div class="webhook-decision-banner success" data-webhook-banner>
-          ✓ HTTP 201 Created: Mutating Webhook injected default region, instanceType, and org tags. Validated and persisted to etcd!
-        </div>
+                <div class="webhook-arrow" aria-hidden="true">&rarr;</div>
 
-        <div class="webhook-payload-viewer">
-          <div class="webhook-payload-pane">
-            <div class="webhook-payload-title">Incoming Client Payload</div>
-            <pre style="margin:0; background:transparent; border:none; padding:0;"><code data-webhook-pane="input">apiVersion: compute.cloud.com/v1
+                <div class="webhook-stage" data-stage="etcd">
+                  <div class="webhook-stage-icon" aria-hidden="true">💾</div>
+                  <div class="webhook-stage-meta">
+                    <div class="webhook-stage-num">Step 5</div>
+                    <div class="webhook-stage-title">etcd Storage</div>
+                  </div>
+                  <span class="webhook-stage-status">Saved (201)</span>
+                </div>
+              </div>
+
+              <div class="webhook-decision-banner success" data-webhook-banner>
+                ✓ HTTP 201 Created: Mutating Webhook injected default region, instanceType, and org tags. Validated and persisted to etcd!
+              </div>
+
+              <div class="webhook-payload-viewer">
+                <div class="webhook-payload-pane">
+                  <div class="webhook-payload-title">Incoming Client Payload</div>
+                  <pre><code class="language-text" data-webhook-pane="input">apiVersion: compute.cloud.com/v1
 kind: Ec2Instance
 metadata:
   name: web-server
 spec:
-  amiId: ami-0c55b159cbfafe1f0</code></pre>
-          </div>
+  amiId: ami-0c55b159cbfafe1f0
+  # region: &lt;OMITTED&gt;
+  # instanceType: &lt;OMITTED&gt;
+  # tags: &lt;OMITTED&gt;</code></pre>
+                </div>
 
-          <div class="webhook-payload-pane">
-            <div class="webhook-payload-title">Admission Result / Error Response</div>
-            <pre style="margin:0; background:transparent; border:none; padding:0;"><code data-webhook-pane="output">apiVersion: compute.cloud.com/v1
+                <div class="webhook-payload-pane">
+                  <div class="webhook-payload-title">Admission Result / Error Response</div>
+                  <pre><code class="language-text" data-webhook-pane="output">apiVersion: compute.cloud.com/v1
 kind: Ec2Instance
 metadata:
   name: web-server
@@ -610,431 +675,463 @@ spec:
   tags:
     ManagedBy: Kubernetes-Operator # ← INJECTED
     Environment: Production        # ← INJECTED</code></pre>
-          </div>
-        </div>
-
-        <div class="viz-caption" data-webhook-caption>
-          The <strong>Mutating Admission Webhook</strong> intercepted the incoming JSON payload, defaulted missing fields, and injected mandatory compliance tags before etcd persistence.
-        </div>
-      </div>
-
-      <h3 style="margin-top:2em;">TLS Certificates &amp; cert-manager Integration</h3>
-      <p>
-        The Kubernetes API server strictly mandates that all admission webhooks communicate over 
-        <strong>HTTPS (TLS)</strong> &mdash; unencrypted HTTP calls are rejected outright. 
-        In production, <a href="https://cert-manager.io/" target="_blank" rel="noopener">cert-manager</a> 
-        automates provisioning the webhook's TLS certificate and injects the Certificate Authority (CA) 
-        bundle directly into your Kubernetes webhook configuration manifests:
-      </p>
-
-      <div class="code-panel">
-        <div class="code-panel-head"><span class="code-panel-title">config/webhook/manifests.yaml (with cert-manager CA injection)</span></div>
-        <pre><code><span class="tok-type">apiVersion</span>: admissionregistration.k8s.io/v1
-<span class="tok-type">kind</span>: ValidatingWebhookConfiguration
-<span class="tok-type">metadata</span>:
-  <span class="tok-type">name</span>: validating-webhook-configuration
-  <span class="tok-type">annotations</span>:
-    <span class="tok-com"># cert-manager injects the CA bundle here automatically:</span>
-    <span class="tok-type">cert-manager.io/inject-ca-from</span>: default/ec2-operator-serving-cert
-<span class="tok-type">webhooks</span>:
-- <span class="tok-type">name</span>: vec2instance.compute.cloud.com
-  <span class="tok-type">admissionReviewVersions</span>: [<span class="tok-str">"v1"</span>]
-  <span class="tok-type">clientConfig</span>:
-    <span class="tok-type">service</span>:
-      <span class="tok-type">name</span>: ec2-operator-webhook-service
-      <span class="tok-type">namespace</span>: default
-      <span class="tok-type">path</span>: /validate-compute-cloud-com-v1-ec2instance
-  <span class="tok-type">failurePolicy</span>: Fail
-  <span class="tok-type">rules</span>:
-  - <span class="tok-type">apiGroups</span>: [<span class="tok-str">"compute.cloud.com"</span>]
-    <span class="tok-type">apiVersions</span>: [<span class="tok-str">"v1"</span>]
-    <span class="tok-type">operations</span>: [<span class="tok-str">"CREATE"</span>, <span class="tok-str">"UPDATE"</span>, <span class="tok-str">"DELETE"</span>]
-    <span class="tok-type">resources</span>: [<span class="tok-str">"ec2instances"</span>]
-  <span class="tok-type">sideEffects</span>: None</code></pre>
-      </div>
-
-      <div class="callout callout-mistake">
-        <div class="callout-title">Production Pitfall: <code>failurePolicy: Fail</code> vs <code>Ignore</code></div>
-        <p>
-          The <code>failurePolicy</code> controls what happens if your webhook pod crashes, runs out of memory, 
-          or becomes network-unreachable:
-        </p>
-        <ul style="margin-top:0.6rem; line-height:1.9;">
-          <li><strong><code>Fail</code> (Default):</strong> The API server blocks all requests matching the webhook rules if the webhook fails to answer. This protects security and immutability, but if your webhook pod goes down, <em>nobody can create or update resources</em>.</li>
-          <li><strong><code>Ignore</code>:</strong> The API server lets requests through unvalidated if the webhook is unreachable. This prioritizes availability, but risks corrupted or un-defaulted state in etcd.</li>
-          <li><strong>Preventing Control Plane Deadlocks:</strong> Always configure a <code>namespaceSelector</code> on your webhook configuration to exclude <code>kube-system</code> and the operator's own namespace. Without this, if your webhook pod is evicted, the scheduler cannot schedule a replacement pod because the dead webhook blocks pod admissions!</li>
-        </ul>
-      </div>
-
-<!-- ============================================================ -->
-      <h2 id="simulator">Interactive Architecture Simulator: AWS EC2 Operator</h2>
-      <p>
-        Use the interactive simulator below to step through how the Kubernetes control plane, 
-        the Go reconcile loop, and the AWS Cloud API coordinate during resource provisioning, 
-        event queueing, drift detection, and safe finalizer teardown:
-      </p>
-
-      <div class="viz" data-viz="ec2-reconciler">
-        <div class="viz-header">
-          <div class="viz-title">
-            <span class="viz-badge">controller-runtime &bull; AWS SDK v2</span>
-            <span>Cloud Operator Control Loop Simulator</span>
-          </div>
-          <span class="viz-step-counter" data-role="step-counter">Step 0 of 5: Cluster Ready</span>
-        </div>
-
-        <div class="viz-progress-track">
-          <div class="viz-progress-bar" data-role="progress-bar" style="width:0%;"></div>
-        </div>
-
-        <div class="viz-stage" style="padding: 1rem 0;">
-          <div class="ec2-sim-grid">
-            <!-- Col 1: Kubernetes API / etcd -->
-            <div class="ec2-sim-col" data-col="k8s">
-              <div class="ec2-sim-col-header">
-                <div class="ec2-sim-col-title">
-                  <span>☸</span>
-                  <span>Kubernetes API &amp; etcd</span>
                 </div>
-                <span class="ec2-sim-badge ec2-badge-k8s">Control Plane</span>
-              </div>
-              <div class="ec2-prop-list">
-                <div class="ec2-prop-item"><span class="ec2-prop-label">Resource:</span><span class="ec2-prop-val" data-k8s="name">—</span></div>
-                <div class="ec2-prop-item"><span class="ec2-prop-label">spec.instanceType:</span><span class="ec2-prop-val" data-k8s="spec-type">—</span></div>
-                <div class="ec2-prop-item"><span class="ec2-prop-label">spec.region:</span><span class="ec2-prop-val" data-k8s="spec-region">—</span></div>
-                <div class="ec2-prop-item"><span class="ec2-prop-label">metadata.finalizers:</span><span class="ec2-prop-val" data-k8s="finalizers"><span class="ec2-finalizer-tag none">[]</span></span></div>
-                <div class="ec2-prop-item"><span class="ec2-prop-label">deletionTimestamp:</span><span class="ec2-prop-val" data-k8s="deletion-ts">null</span></div>
-                <div class="ec2-prop-item"><span class="ec2-prop-label">status.instanceId:</span><span class="ec2-prop-val" data-k8s="status-id">—</span></div>
-                <div class="ec2-prop-item"><span class="ec2-prop-label">status.state:</span><span class="ec2-prop-val" data-k8s="status-state"><span class="ec2-status-pill ec2-status-none">None</span></span></div>
-                <div class="ec2-prop-item"><span class="ec2-prop-label">status.publicIP:</span><span class="ec2-prop-val" data-k8s="status-ip">—</span></div>
-              </div>
-            </div>
-
-            <!-- Col 2: Controller Engine -->
-            <div class="ec2-sim-col" data-col="ctrl">
-              <div class="ec2-sim-col-header">
-                <div class="ec2-sim-col-title">
-                  <span>⚙</span>
-                  <span>Go Reconciler Loop</span>
-                </div>
-                <span class="ec2-sim-badge ec2-badge-ctrl">controller-runtime</span>
-              </div>
-              <div class="ec2-prop-list">
-                <div class="ec2-prop-item"><span class="ec2-prop-label">Active Worker:</span><span class="ec2-prop-val" data-ctrl="active" style="color:var(--go-cyan);">Idle</span></div>
-                <div class="ec2-prop-item"><span class="ec2-prop-label">WorkQueue:</span><span class="ec2-prop-val" data-ctrl="queue" style="font-size:0.75rem;">[] (0 items)</span></div>
-                <div class="ec2-callout-bubble" data-ctrl="action">Waiting for watch event...</div>
-              </div>
-            </div>
-
-            <!-- Col 3: AWS Cloud -->
-            <div class="ec2-sim-col" data-col="aws">
-              <div class="ec2-sim-col-header">
-                <div class="ec2-sim-col-title">
-                  <span>☁</span>
-                  <span>AWS EC2 Cloud</span>
-                </div>
-                <span class="ec2-sim-badge ec2-badge-aws">us-east-1</span>
-              </div>
-              <div class="ec2-prop-list">
-                <div class="ec2-prop-item"><span class="ec2-prop-label">Instance ID:</span><span class="ec2-prop-val" data-aws="id">—</span></div>
-                <div class="ec2-prop-item"><span class="ec2-prop-label">AWS State:</span><span class="ec2-prop-val" data-aws="state"><span class="ec2-status-pill ec2-status-none">No Instance</span></span></div>
-                <div class="ec2-prop-item"><span class="ec2-prop-label">Public IPv4:</span><span class="ec2-prop-val" data-aws="ip">—</span></div>
-                <div class="ec2-prop-item"><span class="ec2-prop-label">Hourly Cost:</span><span class="ec2-prop-val" data-aws="cost" style="color:var(--ok);">$0.00 / hr</span></div>
               </div>
             </div>
           </div>
+
+          <div class="viz-caption" data-webhook-caption>
+            The <strong>Mutating Admission Webhook</strong> intercepted the incoming JSON payload, defaulted missing fields, and injected mandatory compliance tags before etcd persistence.
+          </div>
         </div>
 
-        <div class="viz-controls" style="display:flex; gap:0.6rem; flex-wrap:wrap; justify-content:center;">
-          <button class="btn btn-primary" data-btn="step">1. Apply EC2Instance CR</button>
-          <button class="btn" data-btn="drift" disabled>Simulate Cloud Drift</button>
-          <button class="btn" data-btn="delete" disabled style="color:var(--warn); border-color:rgba(239,68,68,0.4);">Delete CR (Finalizer Cleanup)</button>
-          <button class="btn btn-sm" data-btn="reset">↺ Reset</button>
+        <h3 id="tls-cert-manager">TLS Certificates &amp; cert-manager Integration</h3>
+        <div class="prose">
+          <p>
+            The Kubernetes API server strictly mandates that all admission webhooks communicate over
+            <strong>HTTPS (TLS)</strong> &mdash; unencrypted HTTP calls are rejected outright.
+            In production, <a href="https://cert-manager.io/" target="_blank" rel="noopener">cert-manager</a>
+            automates provisioning the webhook's TLS certificate and injects the Certificate Authority (CA)
+            bundle directly into your Kubernetes webhook configuration manifests:
+          </p>
         </div>
 
-        <div class="viz-caption" data-role="caption">
-          Click <strong>&ldquo;1. Apply EC2Instance CR&rdquo;</strong> to submit a custom resource declaring a desired AWS EC2 instance in us-east-1.
+        <div class="code">
+          <div class="code-head"><span class="code-title">config/webhook/manifests.yaml (with cert-manager CA injection)</span></div>
+          <pre><code class="language-yaml">apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingWebhookConfiguration
+metadata:
+  name: validating-webhook-configuration
+  annotations:
+    # cert-manager injects the CA bundle here automatically:
+    cert-manager.io/inject-ca-from: default/ec2-operator-serving-cert
+webhooks:
+- name: vec2instance.compute.cloud.com
+  admissionReviewVersions: ["v1"]
+  clientConfig:
+    service:
+      name: ec2-operator-webhook-service
+      namespace: default
+      path: /validate-compute-cloud-com-v1-ec2instance
+  failurePolicy: Fail
+  rules:
+  - apiGroups: ["compute.cloud.com"]
+    apiVersions: ["v1"]
+    operations: ["CREATE", "UPDATE", "DELETE"]
+    resources: ["ec2instances"]
+  sideEffects: None</code></pre>
         </div>
-      </div>
+
+                <div class="callout pitfall">
+          <div class="callout-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg></div>
+          <div class="callout-body">
+            <span class="callout-title">Production Pitfall: <code>failurePolicy: Fail</code> vs <code>Ignore</code></span>
+            <p>The <code>failurePolicy</code> controls what happens if your webhook pod crashes, runs out of memory, or becomes network-unreachable:</p>
+            <ul>
+              <li><strong><code>Fail</code> (Default):</strong> The API server blocks all requests matching the webhook rules if the webhook fails to answer. This protects security and immutability, but if your webhook pod goes down, <em>nobody can create or update resources</em>.</li>
+              <li><strong><code>Ignore</code>:</strong> The API server lets requests through unvalidated if the webhook is unreachable. This prioritizes availability, but risks corrupted or un-defaulted state in etcd.</li>
+              <li><strong>Preventing Control Plane Deadlocks:</strong> Always configure a <code>namespaceSelector</code> on your webhook configuration to exclude <code>kube-system</code> and the operator's own namespace. Without this, if your webhook pod is evicted, the scheduler cannot schedule a replacement pod because the dead webhook blocks pod admissions!</li>
+            </ul>
+          </div>
+        </div>
+      </section>
 
       <!-- ============================================================ -->
-      <h2 id="reconcile">The reconcile loop</h2>
-      <p>
-        The heart of the operator is the <code>Reconcile</code> method. Whenever a watch event 
-        occurs (creation, modification, or deletion), controller-runtime enqueues the resource's 
-        <code>NamespacedName</code> and invokes <code>Reconcile</code>.
-      </p>
+      <section class="lesson-section" id="simulator-section">
+        <h2 id="simulator">Interactive Architecture Simulator: AWS EC2 Operator</h2>
+        <div class="prose">
+          <p>
+            Use the interactive simulator below to step through how the Kubernetes control plane,
+            the Go reconcile loop, and the AWS Cloud API coordinate during resource provisioning,
+            event queueing, drift detection, and safe finalizer teardown:
+          </p>
+        </div>
 
-      <div class="code-panel">
-        <div class="code-panel-head"><span class="code-panel-title">internal/controller/ec2instance_controller.go</span></div>
-        <pre><code><span class="tok-kw">package</span> controller
+        <div class="viz wide" data-viz="ec2-reconciler">
+          <div class="viz-head">
+            <span class="badge tone-cyan">controller-runtime · AWS SDK v2</span>
+            <span class="viz-title">Cloud Operator Control Loop Simulator</span>
+            <span class="viz-hint ec2-step-counter" data-role="step-counter">Step 0 of 5: Cluster Ready</span>
+          </div>
 
-<span class="tok-kw">import</span> (
-  <span class="tok-str">"context"</span>
-  <span class="tok-str">"time"</span>
+          <div class="viz-progress-track">
+            <div class="viz-progress-bar" data-role="progress-bar"></div>
+          </div>
 
-  <span class="tok-str">"k8s.io/apimachinery/pkg/api/errors"</span>
-  <span class="tok-str">"k8s.io/apimachinery/pkg/runtime"</span>
-  ctrl <span class="tok-str">"sigs.k8s.io/controller-runtime"</span>
-  <span class="tok-str">"sigs.k8s.io/controller-runtime/pkg/client"</span>
-  <span class="tok-str">"sigs.k8s.io/controller-runtime/pkg/controller/controllerutil"</span>
-  <span class="tok-str">"sigs.k8s.io/controller-runtime/pkg/log"</span>
+          <div class="viz-stage">
+            <div class="ec2-sim-grid">
+              <!-- Col 1: Kubernetes API / etcd -->
+              <div class="ec2-sim-col" data-col="k8s">
+                <div class="ec2-sim-col-header">
+                  <div class="ec2-sim-col-title">
+                    <span aria-hidden="true">☸</span>
+                    <span>Kubernetes API &amp; etcd</span>
+                  </div>
+                  <span class="ec2-sim-badge ec2-badge-k8s">Control Plane</span>
+                </div>
+                <div class="ec2-prop-list">
+                  <div class="ec2-prop-item"><span class="ec2-prop-label">Resource:</span><span class="ec2-prop-val" data-k8s="name">—</span></div>
+                  <div class="ec2-prop-item"><span class="ec2-prop-label">spec.instanceType:</span><span class="ec2-prop-val" data-k8s="spec-type">—</span></div>
+                  <div class="ec2-prop-item"><span class="ec2-prop-label">spec.region:</span><span class="ec2-prop-val" data-k8s="spec-region">—</span></div>
+                  <div class="ec2-prop-item"><span class="ec2-prop-label">metadata.finalizers:</span><span class="ec2-prop-val" data-k8s="finalizers"><span class="ec2-finalizer-tag none">[]</span></span></div>
+                  <div class="ec2-prop-item"><span class="ec2-prop-label">deletionTimestamp:</span><span class="ec2-prop-val" data-k8s="deletion-ts">null</span></div>
+                  <div class="ec2-prop-item"><span class="ec2-prop-label">status.instanceId:</span><span class="ec2-prop-val" data-k8s="status-id">—</span></div>
+                  <div class="ec2-prop-item"><span class="ec2-prop-label">status.state:</span><span class="ec2-prop-val" data-k8s="status-state"><span class="ec2-status-pill ec2-status-none">None</span></span></div>
+                  <div class="ec2-prop-item"><span class="ec2-prop-label">status.publicIP:</span><span class="ec2-prop-val" data-k8s="status-ip">—</span></div>
+                </div>
+              </div>
 
-  computev1 <span class="tok-str">"github.com/r4rajat/ec2-operator/api/v1"</span>
+              <!-- Col 2: Controller Engine -->
+              <div class="ec2-sim-col" data-col="ctrl">
+                <div class="ec2-sim-col-header">
+                  <div class="ec2-sim-col-title">
+                    <span aria-hidden="true">⚙</span>
+                    <span>Go Reconciler Loop</span>
+                  </div>
+                  <span class="ec2-sim-badge ec2-badge-ctrl">controller-runtime</span>
+                </div>
+                <div class="ec2-prop-list">
+                  <div class="ec2-prop-item"><span class="ec2-prop-label">Active Worker:</span><span class="ec2-prop-val is-cyan" data-ctrl="active">Idle</span></div>
+                  <div class="ec2-prop-item"><span class="ec2-prop-label">WorkQueue:</span><span class="ec2-prop-val is-sm" data-ctrl="queue">[] (0 items)</span></div>
+                  <div class="ec2-callout-bubble" data-ctrl="action">Waiting for watch event...</div>
+                </div>
+              </div>
+
+              <!-- Col 3: AWS Cloud -->
+              <div class="ec2-sim-col" data-col="aws">
+                <div class="ec2-sim-col-header">
+                  <div class="ec2-sim-col-title">
+                    <span aria-hidden="true">☁</span>
+                    <span>AWS EC2 Cloud</span>
+                  </div>
+                  <span class="ec2-sim-badge ec2-badge-aws">us-east-1</span>
+                </div>
+                <div class="ec2-prop-list">
+                  <div class="ec2-prop-item"><span class="ec2-prop-label">Instance ID:</span><span class="ec2-prop-val" data-aws="id">—</span></div>
+                  <div class="ec2-prop-item"><span class="ec2-prop-label">AWS State:</span><span class="ec2-prop-val" data-aws="state"><span class="ec2-status-pill ec2-status-none">No Instance</span></span></div>
+                  <div class="ec2-prop-item"><span class="ec2-prop-label">Public IPv4:</span><span class="ec2-prop-val" data-aws="ip">—</span></div>
+                  <div class="ec2-prop-item"><span class="ec2-prop-label">Hourly Cost:</span><span class="ec2-prop-val is-green" data-aws="cost">$0.00 / hr</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="viz-caption" data-role="caption">
+            Click <strong>&ldquo;1. Apply EC2Instance CR&rdquo;</strong> to submit a custom resource declaring a desired AWS EC2 instance in us-east-1.
+          </div>
+
+          <div class="viz-controls">
+            <button class="btn btn-sm btn-primary" type="button" data-btn="step">1. Apply EC2Instance CR</button>
+            <button class="btn btn-sm" type="button" data-btn="drift" disabled>Simulate Cloud Drift</button>
+            <button class="btn btn-sm ec2-btn-delete" type="button" data-btn="delete" disabled>Delete CR (Finalizer Cleanup)</button>
+            <span class="spacer"></span>
+            <button class="btn btn-sm btn-ghost" type="button" data-btn="reset">↺ Reset</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <section class="lesson-section" id="reconcile-section">
+        <h2 id="reconcile">The reconcile loop</h2>
+        <div class="prose">
+          <p>
+            The heart of the operator is the <code>Reconcile</code> method. Whenever a watch event
+            occurs (creation, modification, or deletion), controller-runtime enqueues the resource's
+            <code>NamespacedName</code> and invokes <code>Reconcile</code>.
+          </p>
+        </div>
+
+        <div class="code">
+          <div class="code-head"><span class="code-title">internal/controller/ec2instance_controller.go</span></div>
+          <pre><code class="language-go">package controller
+
+import (
+  "context"
+  "time"
+
+  "k8s.io/apimachinery/pkg/api/errors"
+  "k8s.io/apimachinery/pkg/runtime"
+  ctrl "sigs.k8s.io/controller-runtime"
+  "sigs.k8s.io/controller-runtime/pkg/client"
+  "sigs.k8s.io/controller-runtime/pkg/controller/controllerutil"
+  "sigs.k8s.io/controller-runtime/pkg/log"
+
+  computev1 "github.com/r4rajat/ec2-operator/api/v1"
 )
 
-<span class="tok-kw">const</span> ec2Finalizer = <span class="tok-str">"ec2instance.compute.cloud.com/finalizer"</span>
+const ec2Finalizer = "ec2instance.compute.cloud.com/finalizer"
 
-<span class="tok-kw">type</span> Ec2InstanceReconciler <span class="tok-kw">struct</span> {
+type Ec2InstanceReconciler struct {
   client.Client
   Scheme *runtime.Scheme
 }
 
-<span class="tok-com">// +kubebuilder:rbac:groups=compute.cloud.com,resources=ec2instances,verbs=get;list;watch;create;update;patch;delete</span>
-<span class="tok-com">// +kubebuilder:rbac:groups=compute.cloud.com,resources=ec2instances/status,verbs=get;update;patch</span>
-<span class="tok-com">// +kubebuilder:rbac:groups=compute.cloud.com,resources=ec2instances/finalizers,verbs=update</span>
+// +kubebuilder:rbac:groups=compute.cloud.com,resources=ec2instances,verbs=get;list;watch;create;update;patch;delete
+// +kubebuilder:rbac:groups=compute.cloud.com,resources=ec2instances/status,verbs=get;update;patch
+// +kubebuilder:rbac:groups=compute.cloud.com,resources=ec2instances/finalizers,verbs=update
 
-<span class="tok-kw">func</span> (r *Ec2InstanceReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Result, <span class="tok-type">error</span>) {
+func (r *Ec2InstanceReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Result, error) {
   l := log.FromContext(ctx)
 
-  <span class="tok-com">// 1. Fetch current resource state from the local informer cache</span>
+  // 1. Fetch current resource state from the local informer cache
   ec2Instance := &amp;computev1.Ec2Instance{}
-  <span class="tok-kw">if</span> err := r.Get(ctx, req.NamespacedName, ec2Instance); err != <span class="tok-kw">nil</span> {
-    <span class="tok-kw">if</span> errors.IsNotFound(err) {
-      <span class="tok-com">// Object was deleted from etcd; nothing more to reconcile</span>
-      <span class="tok-kw">return</span> ctrl.Result{}, <span class="tok-kw">nil</span>
+  if err := r.Get(ctx, req.NamespacedName, ec2Instance); err != nil {
+    if errors.IsNotFound(err) {
+      // Object was deleted from etcd; nothing more to reconcile
+      return ctrl.Result{}, nil
     }
-    <span class="tok-kw">return</span> ctrl.Result{}, err
+    return ctrl.Result{}, err
   }
 
-  <span class="tok-com">// 2. Check if the object is undergoing deletion</span>
-  <span class="tok-kw">if</span> !ec2Instance.DeletionTimestamp.IsZero() {
-    l.Info(<span class="tok-str">"Resource is marked for deletion. Running cloud cleanup..."</span>)
-    <span class="tok-kw">if</span> controllerutil.ContainsFinalizer(ec2Instance, ec2Finalizer) {
-      <span class="tok-com">// Terminate the AWS EC2 instance</span>
-      <span class="tok-kw">if</span> _, err := deleteEc2Instance(ctx, ec2Instance); err != <span class="tok-kw">nil</span> {
-        l.Error(err, <span class="tok-str">"Failed to terminate EC2 instance in AWS"</span>)
-        <span class="tok-kw">return</span> ctrl.Result{Requeue: <span class="tok-kw">true</span>}, err
+  // 2. Check if the object is undergoing deletion
+  if !ec2Instance.DeletionTimestamp.IsZero() {
+    l.Info("Resource is marked for deletion. Running cloud cleanup...")
+    if controllerutil.ContainsFinalizer(ec2Instance, ec2Finalizer) {
+      // Terminate the AWS EC2 instance
+      if _, err := deleteEc2Instance(ctx, ec2Instance); err != nil {
+        l.Error(err, "Failed to terminate EC2 instance in AWS")
+        return ctrl.Result{Requeue: true}, err
       }
 
-      <span class="tok-com">// Cloud resource confirmed terminated: strip finalizer</span>
+      // Cloud resource confirmed terminated: strip finalizer
       controllerutil.RemoveFinalizer(ec2Instance, ec2Finalizer)
-      <span class="tok-kw">if</span> err := r.Update(ctx, ec2Instance); err != <span class="tok-kw">nil</span> {
-        <span class="tok-kw">return</span> ctrl.Result{Requeue: <span class="tok-kw">true</span>}, err
+      if err := r.Update(ctx, ec2Instance); err != nil {
+        return ctrl.Result{Requeue: true}, err
       }
     }
-    <span class="tok-kw">return</span> ctrl.Result{}, <span class="tok-kw">nil</span>
+    return ctrl.Result{}, nil
   }
 
-  <span class="tok-com">// 3. Register finalizer BEFORE creating any cloud resources</span>
-  <span class="tok-kw">if</span> !controllerutil.ContainsFinalizer(ec2Instance, ec2Finalizer) {
+  // 3. Register finalizer BEFORE creating any cloud resources
+  if !controllerutil.ContainsFinalizer(ec2Instance, ec2Finalizer) {
     controllerutil.AddFinalizer(ec2Instance, ec2Finalizer)
-    <span class="tok-kw">if</span> err := r.Update(ctx, ec2Instance); err != <span class="tok-kw">nil</span> {
-      <span class="tok-kw">return</span> ctrl.Result{Requeue: <span class="tok-kw">true</span>}, err
+    if err := r.Update(ctx, ec2Instance); err != nil {
+      return ctrl.Result{Requeue: true}, err
     }
-    <span class="tok-com">// r.Update emits a watch event that queues Reconcile #2,</span>
-    <span class="tok-com">// but Reconcile #1 continues executing sequentially.</span>
+    // r.Update emits a watch event that queues Reconcile #2,
+    // but Reconcile #1 continues executing sequentially.
   }
 
-  <span class="tok-com">// 4. If AWS instance already exists: run Drift Detection</span>
-  <span class="tok-kw">if</span> ec2Instance.Status.InstanceID != <span class="tok-str">""</span> {
+  // 4. If AWS instance already exists: run Drift Detection
+  if ec2Instance.Status.InstanceID != "" {
     exists, inst, err := checkEC2InstanceExists(ctx, ec2Instance.Status.InstanceID, ec2Instance)
-    <span class="tok-kw">if</span> err != <span class="tok-kw">nil</span> {
-      <span class="tok-kw">return</span> ctrl.Result{RequeueAfter: 15 * time.Second}, err
+    if err != nil {
+      return ctrl.Result{RequeueAfter: 15 * time.Second}, err
     }
 
-    <span class="tok-kw">if</span> exists &amp;&amp; string(inst.State.Name) != ec2Instance.Status.State {
-      l.Info(<span class="tok-str">"Drift detected in AWS instance state!"</span>, <span class="tok-str">"awsState"</span>, inst.State.Name)
+    if exists &amp;&amp; string(inst.State.Name) != ec2Instance.Status.State {
+      l.Info("Drift detected in AWS instance state!", "awsState", inst.State.Name)
       ec2Instance.Status.State = string(inst.State.Name)
-      <span class="tok-kw">if</span> err := r.Status().Update(ctx, ec2Instance); err != <span class="tok-kw">nil</span> {
-        <span class="tok-kw">return</span> ctrl.Result{}, err
+      if err := r.Status().Update(ctx, ec2Instance); err != nil {
+        return ctrl.Result{}, err
       }
     }
-    <span class="tok-com">// Recheck cloud drift periodically every 30 seconds</span>
-    <span class="tok-kw">return</span> ctrl.Result{RequeueAfter: 30 * time.Second}, <span class="tok-kw">nil</span>
+    // Recheck cloud drift periodically every 30 seconds
+    return ctrl.Result{RequeueAfter: 30 * time.Second}, nil
   }
 
-  <span class="tok-com">// 5. Create new AWS EC2 instance</span>
-  l.Info(<span class="tok-str">"Creating new AWS EC2 instance..."</span>, <span class="tok-str">"type"</span>, ec2Instance.Spec.InstanceType)
+  // 5. Create new AWS EC2 instance
+  l.Info("Creating new AWS EC2 instance...", "type", ec2Instance.Spec.InstanceType)
   createdInfo, err := createEc2Instance(ec2Instance)
-  <span class="tok-kw">if</span> err != <span class="tok-kw">nil</span> {
-    l.Error(err, <span class="tok-str">"AWS RunInstances failed"</span>)
-    <span class="tok-kw">return</span> ctrl.Result{}, err
+  if err != nil {
+    l.Error(err, "AWS RunInstances failed")
+    return ctrl.Result{}, err
   }
 
-  <span class="tok-com">// 6. Update Status subresource with observed AWS state</span>
+  // 6. Update Status subresource with observed AWS state
   ec2Instance.Status.InstanceID = createdInfo.InstanceID
   ec2Instance.Status.State = createdInfo.State
   ec2Instance.Status.PublicIP = createdInfo.PublicIP
   ec2Instance.Status.PrivateIP = createdInfo.PrivateIP
 
-  <span class="tok-kw">if</span> err := r.Status().Update(ctx, ec2Instance); err != <span class="tok-kw">nil</span> {
-    l.Error(err, <span class="tok-str">"Failed to update Ec2Instance status"</span>)
-    <span class="tok-kw">return</span> ctrl.Result{}, err
+  if err := r.Status().Update(ctx, ec2Instance); err != nil {
+    l.Error(err, "Failed to update Ec2Instance status")
+    return ctrl.Result{}, err
   }
 
-  <span class="tok-kw">return</span> ctrl.Result{RequeueAfter: 30 * time.Second}, <span class="tok-kw">nil</span>
+  return ctrl.Result{RequeueAfter: 30 * time.Second}, nil
 }</code></pre>
-      </div>
+        </div>
+      </section>
 
       <!-- ============================================================ -->
-      <h2 id="timeline">The Reconcile Timeline: Why Sequential Execution Prevents Races</h2>
-      <p>
-        One of the most critical aspects of Kubernetes controllers is how watch events 
-        interact with the workqueue. When <code>r.Update()</code> adds a finalizer, it emits a watch 
-        event that queues <strong>Reconcile #2</strong>. When <code>r.Status().Update()</code> writes 
-        the instance ID, it queues <strong>Reconcile #3</strong>. 
-      </p>
-      <p>
-        <strong>Why doesn't this cause a race condition where Reconcile 2 creates a duplicate EC2 instance?</strong>
-      </p>
+      <section class="lesson-section" id="timeline-section">
+        <h2 id="timeline">The Reconcile Timeline: Why Sequential Execution Prevents Races</h2>
+        <div class="prose">
+          <p>
+            One of the most critical aspects of Kubernetes controllers is how watch events
+            interact with the workqueue. When <code>r.Update()</code> adds a finalizer, it emits a watch
+            event that queues <strong>Reconcile #2</strong>. When <code>r.Status().Update()</code> writes
+            the instance ID, it queues <strong>Reconcile #3</strong>.
+          </p>
+          <p>
+            <strong>Why doesn't this cause a race condition where Reconcile 2 creates a duplicate EC2 instance?</strong>
+          </p>
+        </div>
 
-      <div class="ec2-timeline-flow">
-        <div class="ec2-timeline-step">
-          <div class="ec2-timeline-badge">1</div>
-          <div class="ec2-timeline-content">
-            <div class="ec2-timeline-title">Reconcile #1: Creation &amp; Waiter (Runs ~15s)</div>
-            <div class="ec2-timeline-desc">
-              Triggered by CR creation. Reconcile #1 calls <code>r.Update()</code> to add the finalizer. 
-              The API server emits an Update event, which places the resource key back into the workqueue (as Reconcile #2). 
-              <strong>Crucially, controller-runtime serializes work by key:</strong> because Reconcile #1 is already in-flight for 
-              <code>default/prod-server</code>, Reconcile #2 sits in the queue and <em>cannot start</em> until Reconcile #1 returns!
-              Reconcile #1 calls AWS <code>RunInstances</code>, waits for the instance to boot, and calls <code>r.Status().Update()</code>.
+        <div class="ec2-timeline-flow">
+          <div class="ec2-timeline-step">
+            <div class="ec2-timeline-badge">1</div>
+            <div class="ec2-timeline-content">
+              <div class="ec2-timeline-title">Reconcile #1: Creation &amp; Waiter (Runs ~15s)</div>
+              <div class="ec2-timeline-desc">
+                Triggered by CR creation. Reconcile #1 calls <code>r.Update()</code> to add the finalizer.
+                The API server emits an Update event, which places the resource key back into the workqueue (as Reconcile #2).
+                <strong>Crucially, controller-runtime serializes work by key:</strong> because Reconcile #1 is already in-flight for
+                <code>default/prod-server</code>, Reconcile #2 sits in the queue and <em>cannot start</em> until Reconcile #1 returns!
+                Reconcile #1 calls AWS <code>RunInstances</code>, waits for the instance to boot, and calls <code>r.Status().Update()</code>.
+              </div>
+            </div>
+          </div>
+
+          <div class="ec2-timeline-step">
+            <div class="ec2-timeline-badge">2</div>
+            <div class="ec2-timeline-content">
+              <div class="ec2-timeline-title">Reconcile #2: Idempotency in Action</div>
+              <div class="ec2-timeline-desc">
+                Starts only after Reconcile #1 completes. When Reconcile #2 calls <code>r.Get()</code>, it reads the
+                freshly updated resource containing <code>status.instanceId: "i-08a97b21c4ef"</code>.
+                Because <code>Status.InstanceID != ""</code>, it skips the creation block, verifies the instance via
+                <code>DescribeInstances</code>, and exits cleanly. <strong>Zero duplicate VMs created!</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="ec2-timeline-step">
+            <div class="ec2-timeline-badge">3</div>
+            <div class="ec2-timeline-content">
+              <div class="ec2-timeline-title">Reconcile #3: Workqueue Coalescing</div>
+              <div class="ec2-timeline-desc">
+                Triggered by the earlier status update. If Reconcile #2 was already queued when the status update arrived,
+                controller-runtime's workqueue <strong>de-duplicates identical keys</strong>. Even if processed,
+                it observes unchanged state and immediately enters idle polling mode.
+              </div>
             </div>
           </div>
         </div>
 
-        <div class="ec2-timeline-step">
-          <div class="ec2-timeline-badge">2</div>
-          <div class="ec2-timeline-content">
-            <div class="ec2-timeline-title">Reconcile #2: Idempotency in Action</div>
-            <div class="ec2-timeline-desc">
-              Starts only after Reconcile #1 completes. When Reconcile #2 calls <code>r.Get()</code>, it reads the 
-              freshly updated resource containing <code>status.instanceId: "i-08a97b21c4ef"</code>. 
-              Because <code>Status.InstanceID != ""</code>, it skips the creation block, verifies the instance via 
-              <code>DescribeInstances</code>, and exits cleanly. <strong>Zero duplicate VMs created!</strong>
-            </div>
-          </div>
+        <div class="prose">
+          <p>
+            Try the single-field drift visualizer below to see level-based reconciliation in action:
+          </p>
         </div>
 
-        <div class="ec2-timeline-step">
-          <div class="ec2-timeline-badge">3</div>
-          <div class="ec2-timeline-content">
-            <div class="ec2-timeline-title">Reconcile #3: Workqueue Coalescing</div>
-            <div class="ec2-timeline-desc">
-              Triggered by the earlier status update. If Reconcile #2 was already queued when the status update arrived, 
-              controller-runtime's workqueue <strong>de-duplicates identical keys</strong>. Even if processed, 
-              it observes unchanged state and immediately enters idle polling mode.
+        <div class="viz" data-viz="recon-loop">
+          <div class="viz-head">
+            <span class="badge tone-cyan">Level-based</span>
+            <span class="viz-title">Single-Field Drift Visualizer</span>
+            <span class="viz-hint">Observe · Compare · Act</span>
+          </div>
+          <div class="viz-stage">
+            <div class="recon-row">
+              <div class="recon-box">
+                <div class="recon-box-title">Desired Spec</div>
+                <div class="recon-field"><span>instanceType</span><span class="val">t3.micro</span></div>
+                <div class="recon-field"><span>region</span><span class="val">us-east-1</span></div>
+              </div>
+              <div class="recon-loop-icon" aria-hidden="true">&#8635;</div>
+              <div class="recon-box">
+                <div class="recon-box-title">Observed AWS State</div>
+                <div class="recon-field"><span>state</span><span class="val match" data-role="actual-replicas">running</span></div>
+              </div>
             </div>
           </div>
-        </div>
-      </div>
-
-      <p>
-        Try the single-field drift visualizer below to see level-based reconciliation in action:
-      </p>
-
-      <div class="viz" data-viz="recon-loop">
-        <div class="viz-stage">
-          <div class="recon-row">
-            <div class="recon-box">
-              <div class="recon-box-title">Desired Spec</div>
-              <div class="recon-field"><span>instanceType</span><span class="val">t3.micro</span></div>
-              <div class="recon-field"><span>region</span><span class="val">us-east-1</span></div>
-            </div>
-            <div class="recon-loop-icon">&#8635;</div>
-            <div class="recon-box">
-              <div class="recon-box-title">Observed AWS State</div>
-              <div class="recon-field"><span>state</span><span class="val match" data-role="actual-replicas">running</span></div>
-            </div>
+          <div class="viz-caption" data-role="caption">Click "Simulate manual drift" to simulate an out-of-band AWS console change, then "Reconcile" to watch the operator correct it.</div>
+          <div class="viz-controls">
+            <button class="btn btn-sm" type="button" data-role="drift">Simulate manual drift</button>
+            <button class="btn btn-sm btn-primary" type="button" data-role="reconcile" disabled>Reconcile</button>
           </div>
         </div>
-        <div class="viz-controls">
-          <button class="btn" data-role="drift">Simulate manual drift</button>
-          <button class="btn btn-primary" data-role="reconcile" disabled>Reconcile</button>
-        </div>
-        <div class="viz-caption" data-role="caption">Click "Simulate manual drift" to simulate an out-of-band AWS console change, then "Reconcile" to watch the operator correct it.</div>
-      </div>
+      </section>
 
       <!-- ============================================================ -->
-      <h2 id="finalizers">Finalizers: Preventing Costly Cloud Leaks</h2>
-      <p>
-        In standard Kubernetes applications, child objects (like Pods owned by a Deployment) use 
-        <strong>OwnerReferences</strong>. When the parent is deleted, <code>kube-controller-manager</code>'s 
-        built-in garbage collector automatically cascade-deletes the children:
-      </p>
+      <section class="lesson-section" id="finalizers-section">
+        <h2 id="finalizers">Finalizers: Preventing Costly Cloud Leaks</h2>
+        <div class="prose">
+          <p>
+            In standard Kubernetes applications, child objects (like Pods owned by a Deployment) use
+            <strong>OwnerReferences</strong>. When the parent is deleted, <code>kube-controller-manager</code>'s
+            built-in garbage collector automatically cascade-deletes the children:
+          </p>
+        </div>
 
-      <div class="viz" data-viz="owner-tree">
-        <div class="viz-stage">
-          <div class="ctx-tree">
-            <div class="ctx-node" data-role="parent">Parent CR (In-Cluster)</div>
-            <div class="ctx-line"></div>
-            <div class="ctx-children">
-              <div class="ctx-branch"><div class="ctx-line"></div><div class="ctx-node" data-role="child">ConfigMap</div></div>
-              <div class="ctx-branch"><div class="ctx-line"></div><div class="ctx-node" data-role="child">Pod</div></div>
+        <div class="viz" data-viz="owner-tree">
+          <div class="viz-head">
+            <span class="badge tone-amber">Garbage Collector</span>
+            <span class="viz-title">OwnerReference Cascading Deletion (In-Cluster)</span>
+            <span class="viz-hint">k8s GC Tree</span>
+          </div>
+          <div class="viz-stage">
+            <div class="ctx-tree">
+              <div class="ctx-node" data-role="parent">Parent CR (In-Cluster)</div>
+              <div class="ctx-line"></div>
+              <div class="ctx-children">
+                <div class="ctx-branch"><div class="ctx-line"></div><div class="ctx-node" data-role="child">ConfigMap</div></div>
+                <div class="ctx-branch"><div class="ctx-line"></div><div class="ctx-node" data-role="child">Pod</div></div>
+              </div>
             </div>
           </div>
+          <div class="viz-caption" data-role="caption">Click &ldquo;Delete Parent Resource&rdquo; to see what the Kubernetes garbage collector does to in-cluster children.</div>
+          <div class="viz-controls">
+            <button class="btn btn-sm btn-primary" type="button" data-role="delete">Delete Parent Resource</button>
+            <button class="btn btn-sm btn-ghost" type="button" data-role="reset">↺ Reset Tree</button>
+          </div>
         </div>
-        <div class="viz-controls"><button class="btn btn-primary" data-role="delete">Delete Parent Resource</button></div>
-        <div class="viz-caption" data-role="caption">Click &ldquo;Delete Parent Resource&rdquo; to see what the Kubernetes garbage collector does to in-cluster children.</div>
-      </div>
 
-      <div class="callout callout-mistake">
-        <div class="callout-title">The fatal mistake: assuming Kubernetes garbage-collects AWS</div>
-        <p>
-          Kubernetes' garbage collector has no AWS IAM credentials and zero knowledge of external cloud APIs. 
-          If you delete an <code>Ec2Instance</code> resource without a finalizer:
-        </p>
-        <ul style="margin-top:0.6rem; line-height:1.9;">
-          <li>Kubernetes immediately purges the custom resource from <code>etcd</code>.</li>
-          <li>The controller no longer has a record of the instance ID.</li>
-          <li><strong>The EC2 instance keeps running in AWS forever, silently racking up massive cloud bills!</strong></li>
-        </ul>
-        <p style="margin-top:0.6rem;">
-          A <strong>Finalizer</strong> solves this: it is a string in <code>metadata.finalizers</code> that instructs 
-          the Kubernetes API server to block hard deletion. When a user runs <code>kubectl delete</code>, the API server 
-          merely sets <code>metadata.deletionTimestamp</code>. The reconciler detects this timestamp, calls 
-          <code>ec2Client.TerminateInstances</code>, waits for termination, and removes the finalizer string. 
-          Only then is the resource purged from etcd.
-        </p>
-      </div>
+                <div class="callout pitfall">
+          <div class="callout-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg></div>
+          <div class="callout-body">
+            <span class="callout-title">The fatal mistake: assuming Kubernetes garbage-collects AWS</span>
+            <p>Kubernetes' garbage collector has no AWS IAM credentials and zero knowledge of external cloud APIs. If you delete an <code>Ec2Instance</code> resource without a finalizer:</p>
+            <ul>
+              <li>Kubernetes immediately purges the custom resource from <code>etcd</code>.</li>
+              <li>The controller no longer has a record of the instance ID.</li>
+              <li><strong>The EC2 instance keeps running in AWS forever, silently racking up massive cloud bills!</strong></li>
+            </ul>
+            <p>A <strong>Finalizer</strong> solves this: it is a string in <code>metadata.finalizers</code> that instructs the Kubernetes API server to block hard deletion. When a user runs <code>kubectl delete</code>, the API server merely sets <code>metadata.deletionTimestamp</code>. The reconciler detects this timestamp, calls <code>ec2Client.TerminateInstances</code>, waits for termination, and removes the finalizer string. Only then is the resource purged from etcd.</p>
+          </div>
+        </div>
+      </section>
 
       <!-- ============================================================ -->
-      <h2 id="aws-sdk">AWS SDK for Go v2 Integration</h2>
-      <p>
-        Our controller interacts with AWS through the modern <code>aws-sdk-go-v2</code> library. 
-        Here is the production implementation of the creation, status checking, and deletion helpers:
-      </p>
+      <section class="lesson-section" id="aws-sdk-section">
+        <h2 id="aws-sdk">AWS SDK for Go v2 Integration</h2>
+        <div class="prose">
+          <p>
+            Our controller interacts with AWS through the modern <code>aws-sdk-go-v2</code> library.
+            Here is the production implementation of the creation, status checking, and deletion helpers:
+          </p>
+        </div>
 
-      <div class="code-panel">
-        <div class="code-panel-head"><span class="code-panel-title">internal/controller/aws_helpers.go</span></div>
-        <pre><code><span class="tok-kw">package</span> controller
+        <div class="code">
+          <div class="code-head"><span class="code-title">internal/controller/aws_helpers.go</span></div>
+          <pre><code class="language-go">package controller
 
-<span class="tok-kw">import</span> (
-  <span class="tok-str">"context"</span>
-  <span class="tok-str">"fmt"</span>
-  <span class="tok-str">"time"</span>
+import (
+  "context"
+  "fmt"
+  "time"
 
-  <span class="tok-str">"github.com/aws/aws-sdk-go-v2/aws"</span>
-  <span class="tok-str">"github.com/aws/aws-sdk-go-v2/config"</span>
-  <span class="tok-str">"github.com/aws/aws-sdk-go-v2/service/ec2"</span>
-  ec2types <span class="tok-str">"github.com/aws/aws-sdk-go-v2/service/ec2/types"</span>
-  computev1 <span class="tok-str">"github.com/r4rajat/ec2-operator/api/v1"</span>
+  "github.com/aws/aws-sdk-go-v2/aws"
+  "github.com/aws/aws-sdk-go-v2/config"
+  "github.com/aws/aws-sdk-go-v2/service/ec2"
+  ec2types "github.com/aws/aws-sdk-go-v2/service/ec2/types"
+  computev1 "github.com/r4rajat/ec2-operator/api/v1"
 )
 
-<span class="tok-kw">func</span> getAWSClient(ctx context.Context, region <span class="tok-type">string</span>) (*ec2.Client, <span class="tok-type">error</span>) {
-  <span class="tok-com">// Loads credentials from AWS IRSA, EKS Pod Identity, or environment variables</span>
+func getAWSClient(ctx context.Context, region string) (*ec2.Client, error) {
+  // Loads credentials from AWS IRSA, EKS Pod Identity, or environment variables
   cfg, err := config.LoadDefaultConfig(ctx, config.WithRegion(region))
-  <span class="tok-kw">if</span> err != <span class="tok-kw">nil</span> {
-    <span class="tok-kw">return</span> <span class="tok-kw">nil</span>, fmt.Errorf(<span class="tok-str">"unable to load AWS SDK config: %w"</span>, err)
+  if err != nil {
+    return nil, fmt.Errorf("unable to load AWS SDK config: %w", err)
   }
-  <span class="tok-kw">return</span> ec2.NewFromConfig(cfg), <span class="tok-kw">nil</span>
+  return ec2.NewFromConfig(cfg), nil
 }
 
-<span class="tok-kw">func</span> createEc2Instance(cr *computev1.Ec2Instance) (*computev1.Ec2InstanceStatus, <span class="tok-type">error</span>) {
+func createEc2Instance(cr *computev1.Ec2Instance) (*computev1.Ec2InstanceStatus, error) {
   client, err := getAWSClient(context.TODO(), cr.Spec.Region)
-  <span class="tok-kw">if</span> err != <span class="tok-kw">nil</span> {
-    <span class="tok-kw">return</span> <span class="tok-kw">nil</span>, err
+  if err != nil {
+    return nil, err
   }
 
   runInput := &amp;ec2.RunInstancesInput{
@@ -1046,144 +1143,152 @@ spec:
       {
         ResourceType: ec2types.ResourceTypeInstance,
         Tags: []ec2types.Tag{
-          {Key: aws.String(<span class="tok-str">"ManagedBy"</span>), Value: aws.String(<span class="tok-str">"Kubernetes-Operator"</span>)},
-          {Key: aws.String(<span class="tok-str">"CRName"</span>), Value: aws.String(cr.Name)},
+          {Key: aws.String("ManagedBy"), Value: aws.String("Kubernetes-Operator")},
+          {Key: aws.String("CRName"), Value: aws.String(cr.Name)},
         },
       },
     },
   }
 
   out, err := client.RunInstances(context.TODO(), runInput)
-  <span class="tok-kw">if</span> err != <span class="tok-kw">nil</span> {
-    <span class="tok-kw">return</span> <span class="tok-kw">nil</span>, fmt.Errorf(<span class="tok-str">"RunInstances failed: %w"</span>, err)
+  if err != nil {
+    return nil, fmt.Errorf("RunInstances failed: %w", err)
   }
 
   instID := *out.Instances[0].InstanceId
 
-  <span class="tok-com">// Use AWS SDK v2 Waiter to block until instance enters 'running'</span>
+  // Use AWS SDK v2 Waiter to block until instance enters 'running'
   waiter := ec2.NewInstanceRunningWaiter(client)
   err = waiter.Wait(context.TODO(), &amp;ec2.DescribeInstancesInput{
-    InstanceIds: []<span class="tok-type">string</span>{instID},
+    InstanceIds: []string{instID},
   }, 3*time.Minute)
-  <span class="tok-kw">if</span> err != <span class="tok-kw">nil</span> {
-    <span class="tok-kw">return</span> <span class="tok-kw">nil</span>, fmt.Errorf(<span class="tok-str">"timeout waiting for instance to run: %w"</span>, err)
+  if err != nil {
+    return nil, fmt.Errorf("timeout waiting for instance to run: %w", err)
   }
 
-  <span class="tok-com">// Describe instance to capture assigned public/private IP addresses</span>
+  // Describe instance to capture assigned public/private IP addresses
   desc, _ := client.DescribeInstances(context.TODO(), &amp;ec2.DescribeInstancesInput{
-    InstanceIds: []<span class="tok-type">string</span>{instID},
+    InstanceIds: []string{instID},
   })
   runningInst := desc.Reservations[0].Instances[0]
 
-  <span class="tok-kw">return</span> &amp;computev1.Ec2InstanceStatus{
+  return &amp;computev1.Ec2InstanceStatus{
     InstanceID: instID,
     State:      string(runningInst.State.Name),
     PublicIP:   aws.ToString(runningInst.PublicIpAddress),
     PrivateIP:  aws.ToString(runningInst.PrivateIpAddress),
-  }, <span class="tok-kw">nil</span>
+  }, nil
 }
 
-<span class="tok-kw">func</span> checkEC2InstanceExists(ctx context.Context, instanceID <span class="tok-type">string</span>, cr *computev1.Ec2Instance) (<span class="tok-type">bool</span>, *ec2types.Instance, <span class="tok-type">error</span>) {
+func checkEC2InstanceExists(ctx context.Context, instanceID string, cr *computev1.Ec2Instance) (bool, *ec2types.Instance, error) {
   client, err := getAWSClient(ctx, cr.Spec.Region)
-  <span class="tok-kw">if</span> err != <span class="tok-kw">nil</span> {
-    <span class="tok-kw">return</span> <span class="tok-kw">false</span>, <span class="tok-kw">nil</span>, err
+  if err != nil {
+    return false, nil, err
   }
 
   result, err := client.DescribeInstances(ctx, &amp;ec2.DescribeInstancesInput{
-    InstanceIds: []<span class="tok-type">string</span>{instanceID},
+    InstanceIds: []string{instanceID},
   })
-  <span class="tok-kw">if</span> err != <span class="tok-kw">nil</span> {
-    <span class="tok-kw">return</span> <span class="tok-kw">false</span>, <span class="tok-kw">nil</span>, err
+  if err != nil {
+    return false, nil, err
   }
 
-  <span class="tok-kw">if</span> len(result.Reservations) == 0 || len(result.Reservations[0].Instances) == 0 {
-    <span class="tok-kw">return</span> <span class="tok-kw">false</span>, <span class="tok-kw">nil</span>, <span class="tok-kw">nil</span>
+  if len(result.Reservations) == 0 || len(result.Reservations[0].Instances) == 0 {
+    return false, nil, nil
   }
-  <span class="tok-kw">return</span> <span class="tok-kw">true</span>, &amp;result.Reservations[0].Instances[0], <span class="tok-kw">nil</span>
+  return true, &amp;result.Reservations[0].Instances[0], nil
 }
 
-<span class="tok-kw">func</span> deleteEc2Instance(ctx context.Context, cr *computev1.Ec2Instance) (<span class="tok-type">bool</span>, <span class="tok-type">error</span>) {
-  <span class="tok-kw">if</span> cr.Status.InstanceID == <span class="tok-str">""</span> {
-    <span class="tok-kw">return</span> <span class="tok-kw">true</span>, <span class="tok-kw">nil</span> <span class="tok-com">// No cloud instance ever launched</span>
+func deleteEc2Instance(ctx context.Context, cr *computev1.Ec2Instance) (bool, error) {
+  if cr.Status.InstanceID == "" {
+    return true, nil // No cloud instance ever launched
   }
 
   client, err := getAWSClient(ctx, cr.Spec.Region)
-  <span class="tok-kw">if</span> err != <span class="tok-kw">nil</span> {
-    <span class="tok-kw">return</span> <span class="tok-kw">false</span>, err
+  if err != nil {
+    return false, err
   }
 
   _, err = client.TerminateInstances(ctx, &amp;ec2.TerminateInstancesInput{
-    InstanceIds: []<span class="tok-type">string</span>{cr.Status.InstanceID},
+    InstanceIds: []string{cr.Status.InstanceID},
   })
-  <span class="tok-kw">if</span> err != <span class="tok-kw">nil</span> {
-    <span class="tok-kw">return</span> <span class="tok-kw">false</span>, err
+  if err != nil {
+    return false, err
   }
 
-  <span class="tok-com">// Wait until AWS confirms instance is fully terminated</span>
+  // Wait until AWS confirms instance is fully terminated
   termWaiter := ec2.NewInstanceTerminatedWaiter(client)
   err = termWaiter.Wait(ctx, &amp;ec2.DescribeInstancesInput{
-    InstanceIds: []<span class="tok-type">string</span>{cr.Status.InstanceID},
+    InstanceIds: []string{cr.Status.InstanceID},
   }, 5*time.Minute)
 
-  <span class="tok-kw">return</span> err == <span class="tok-kw">nil</span>, err
+  return err == nil, err
 }</code></pre>
-      </div>
+        </div>
+      </section>
 
       <!-- ============================================================ -->
-      <h2 id="manager-wiring">Wiring the Controller: <code>SetupWithManager</code></h2>
-      <p>
-        The controller registers its watches and event filters with the <code>Manager</code>. 
-        This is wired in <code>SetupWithManager</code>:
-      </p>
+      <section class="lesson-section" id="manager-wiring-section">
+        <h2 id="manager-wiring">Wiring the Controller: <code>SetupWithManager</code></h2>
+        <div class="prose">
+          <p>
+            The controller registers its watches and event filters with the <code>Manager</code>.
+            This is wired in <code>SetupWithManager</code>:
+          </p>
+        </div>
 
-      <div class="code-panel">
-        <div class="code-panel-head"><span class="code-panel-title">internal/controller/ec2instance_controller.go</span></div>
-        <pre><code><span class="tok-kw">func</span> (r *Ec2InstanceReconciler) SetupWithManager(mgr ctrl.Manager) <span class="tok-type">error</span> {
-  <span class="tok-kw">return</span> ctrl.NewControllerManagedBy(mgr).
-    <span class="tok-com">// Watch changes to primary Ec2Instance resources</span>
+        <div class="code">
+          <div class="code-head"><span class="code-title">internal/controller/ec2instance_controller.go</span></div>
+          <pre><code class="language-go">func (r *Ec2InstanceReconciler) SetupWithManager(mgr ctrl.Manager) error {
+  return ctrl.NewControllerManagedBy(mgr).
+    // Watch changes to primary Ec2Instance resources
     For(&amp;computev1.Ec2Instance{}).
-    <span class="tok-com">// Filter out events that do not modify metadata.generation (e.g. status updates)</span>
+    // Filter out events that do not modify metadata.generation (e.g. status updates)
     WithEventFilter(predicate.GenerationChangedPredicate{}).
     Complete(r)
 }</code></pre>
-      </div>
+        </div>
 
-      <div class="callout callout-tip">
-        <div class="callout-title">Understanding Requeue Return Patterns</div>
-        <p>
-          The <code>Reconcile</code> method returns a <code>ctrl.Result</code> and an <code>error</code>. 
-          There are three distinct patterns used across cloud operators:
-        </p>
-        <ul style="margin-top:0.6rem; line-height:1.9;">
-          <li><strong><code>return ctrl.Result{}, err</code></strong> &mdash; Transient error encountered (e.g. AWS API throttling, network blip). controller-runtime requeues with exponential backoff (starting at ~5ms, backing off to ~16 minutes).</li>
-          <li><strong><code>return ctrl.Result{Requeue: true}, nil</code></strong> &mdash; Non-error immediate requeue. Used when waiting for a local asynchronous condition without inflating error metric counters.</li>
-          <li><strong><code>return ctrl.Result{RequeueAfter: 30 * time.Second}, nil</code></strong> &mdash; Fixed-interval requeue. <strong>Essential for cloud operators</strong> to periodically poll the cloud API and detect out-of-band drift (e.g. an instance stopped in the AWS console).</li>
-        </ul>
-      </div>
+                <div class="callout tip">
+          <div class="callout-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></div>
+          <div class="callout-body">
+            <span class="callout-title">Understanding Requeue Return Patterns</span>
+            <p>The <code>Reconcile</code> method returns a <code>ctrl.Result</code> and an <code>error</code>. There are three distinct patterns used across cloud operators:</p>
+            <ul>
+              <li><strong><code>return ctrl.Result{}, err</code></strong> &mdash; Transient error encountered (e.g. AWS API throttling, network blip). controller-runtime requeues with exponential backoff (starting at ~5ms, backing off to ~16 minutes).</li>
+              <li><strong><code>return ctrl.Result{Requeue: true}, nil</code></strong> &mdash; Non-error immediate requeue. Used when waiting for a local asynchronous condition without inflating error metric counters.</li>
+              <li><strong><code>return ctrl.Result{RequeueAfter: 30 * time.Second}, nil</code></strong> &mdash; Fixed-interval requeue. <strong>Essential for cloud operators</strong> to periodically poll the cloud API and detect out-of-band drift (e.g. an instance stopped in the AWS console).</li>
+            </ul>
+          </div>
+        </div>
+      </section>
 
       <!-- ============================================================ -->
-      <h2 id="testing">Testing with envtest: Zero AWS Bills</h2>
-      <p>
-        You don't need real AWS credentials or a live cloud budget to rigorously test your operator. 
-        <code>sigs.k8s.io/controller-runtime/pkg/envtest</code> spins up a real embedded 
-        <code>kube-apiserver</code> and <code>etcd</code> binary locally.
-      </p>
+      <section class="lesson-section" id="testing-section">
+        <h2 id="testing">Testing with envtest: Zero AWS Bills</h2>
+        <div class="prose">
+          <p>
+            You don't need real AWS credentials or a live cloud budget to rigorously test your operator.
+            <code>sigs.k8s.io/controller-runtime/pkg/envtest</code> spins up a real embedded
+            <code>kube-apiserver</code> and <code>etcd</code> binary locally.
+          </p>
+        </div>
 
-      <div class="code-panel">
-        <div class="code-panel-head"><span class="code-panel-title">internal/controller/ec2instance_controller_test.go (excerpt)</span></div>
-        <pre><code><span class="tok-kw">var</span> _ = Describe(<span class="tok-str">"Ec2Instance controller"</span>, <span class="tok-kw">func</span>() {
-  Context(<span class="tok-str">"When creating Ec2Instance with invalid schema"</span>, <span class="tok-kw">func</span>() {
-    It(<span class="tok-str">"Should be rejected by the API server before reaching controller"</span>, <span class="tok-kw">func</span>() {
+        <div class="code">
+          <div class="code-head"><span class="code-title">internal/controller/ec2instance_controller_test.go (excerpt)</span></div>
+          <pre><code class="language-go">var _ = Describe("Ec2Instance controller", func() {
+  Context("When creating Ec2Instance with invalid schema", func() {
+    It("Should be rejected by the API server before reaching controller", func() {
       ctx := context.Background()
       invalid := &amp;computev1.Ec2Instance{
         ObjectMeta: metav1.ObjectMeta{
-          Name:      <span class="tok-str">"bad-instance"</span>,
-          Namespace: <span class="tok-str">"default"</span>,
+          Name:      "bad-instance",
+          Namespace: "default",
         },
         Spec: computev1.Ec2InstanceSpec{
-          InstanceType: <span class="tok-str">"unsupported.large"</span>, <span class="tok-com">// violates enum!</span>
-          AMIId:        <span class="tok-str">"invalid-ami-string"</span>,  <span class="tok-com">// violates regex!</span>
-          Region:       <span class="tok-str">"us-east-1"</span>,
+          InstanceType: "unsupported.large", // violates enum!
+          AMIId:        "invalid-ami-string",  // violates regex!
+          Region:       "us-east-1",
         },
       }
       err := k8sClient.Create(ctx, invalid)
@@ -1192,11 +1297,12 @@ spec:
     })
   })
 })</code></pre>
-      </div>
+        </div>
 
-      <div class="code-panel">
-        <div class="code-panel-head"><span class="code-panel-title">$ make test</span></div>
-        <div class="code-output show">Running Suite: Ec2Instance Controller Suite - /internal/controller
+        <div class="code">
+          <div class="code-head"><span class="code-title is-shell">Terminal</span></div>
+          <pre><code class="language-sh">$ make test</code></pre>
+          <div class="code-out"><div class="code-out-label">Output</div><pre>Running Suite: Ec2Instance Controller Suite - /internal/controller
 ===================================================================
 Random Seed: 1726084496
 Will run 5 of 5 specs
@@ -1205,19 +1311,23 @@ Will run 5 of 5 specs
 Ran 5 of 5 Specs in 4.812 seconds
 SUCCESS! -- 5 Passed | 0 Failed | 0 Pending | 0 Skipped
 PASS
-ok  	github.com/r4rajat/ec2-operator/internal/controller	5.120s	coverage: 88.4% of statements</div>
-      </div>
+ok  	github.com/r4rajat/ec2-operator/internal/controller	5.120s	coverage: 88.4% of statements</pre></div>
+        </div>
+      </section>
 
       <!-- ============================================================ -->
-      <h2 id="deploying">Deploying to a Real Cluster</h2>
-      <p>
-        Deploying to a cluster (such as a local <code>kind</code> cluster or AWS EKS) involves building 
-        the controller image, loading AWS credentials, and applying the manifests:
-      </p>
+      <section class="lesson-section" id="deploying-section">
+        <h2 id="deploying">Deploying to a Real Cluster</h2>
+        <div class="prose">
+          <p>
+            Deploying to a cluster (such as a local <code>kind</code> cluster or AWS EKS) involves building
+            the controller image, loading AWS credentials, and applying the manifests:
+          </p>
+        </div>
 
-      <div class="code-panel">
-        <div class="code-panel-head"><span class="code-panel-title">Deployment sequence</span></div>
-        <div class="code-output show"># 1. Create a local Kind test cluster
+        <div class="code">
+          <div class="code-head"><span class="code-title is-shell">Deployment sequence</span></div>
+          <pre><code class="language-sh"># 1. Create a local Kind test cluster
 $ kind create cluster --name operator-lab
 
 # 2. Build and load the operator container
@@ -1231,78 +1341,88 @@ $ kubectl create secret generic aws-credentials \
 
 # 4. Install CRDs and deploy the operator controller-manager
 $ make install
-$ make deploy IMG=ec2-operator:latest</div>
-      </div>
+$ make deploy IMG=ec2-operator:latest</code></pre>
+        </div>
 
-      <p>Now, declare your AWS infrastructure using standard Kubernetes YAML:</p>
+        <div class="prose">
+          <p>Now, declare your AWS infrastructure using standard Kubernetes YAML:</p>
+        </div>
 
-      <div class="code-panel">
-        <div class="code-panel-head"><span class="code-panel-title">config/samples/compute_v1_ec2instance.yaml</span></div>
-        <pre><code><span class="tok-type">apiVersion</span>: compute.cloud.com/v1
-<span class="tok-type">kind</span>: Ec2Instance
-<span class="tok-type">metadata</span>:
-  <span class="tok-type">name</span>: web-server-prod
-  <span class="tok-type">namespace</span>: default
-<span class="tok-type">spec</span>:
-  <span class="tok-type">instanceType</span>: t3.micro
-  <span class="tok-type">amiId</span>: ami-0c55b159cbfafe1f0
-  <span class="tok-type">region</span>: us-east-1
-  <span class="tok-type">tags</span>:
-    <span class="tok-type">Environment</span>: Production
-    <span class="tok-type">ManagedBy</span>: KubernetesOperator</code></pre>
-      </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title">config/samples/compute_v1_ec2instance.yaml</span></div>
+          <pre><code class="language-yaml">apiVersion: compute.cloud.com/v1
+kind: Ec2Instance
+metadata:
+  name: web-server-prod
+  namespace: default
+spec:
+  instanceType: t3.micro
+  amiId: ami-0c55b159cbfafe1f0
+  region: us-east-1
+  tags:
+    Environment: Production
+    ManagedBy: KubernetesOperator</code></pre>
+        </div>
 
-      <div class="code-panel">
-        <div class="code-panel-head"><span class="code-panel-title">$ kubectl apply -f config/samples/compute_v1_ec2instance.yaml &amp;&amp; kubectl get ec2instances -w</span></div>
-        <div class="code-output show">NAME              INSTANCETYPE   STATE     PUBLICIP        INSTANCEID            AGE
+        <div class="code">
+          <div class="code-head"><span class="code-title is-shell">Terminal</span></div>
+          <pre><code class="language-sh">$ kubectl apply -f config/samples/compute_v1_ec2instance.yaml &amp;&amp; kubectl get ec2instances -w</code></pre>
+          <div class="code-out"><div class="code-out-label">Output</div><pre>NAME              INSTANCETYPE   STATE     PUBLICIP        INSTANCEID            AGE
 web-server-prod   t3.micro       pending                   i-078a9bc4e12fa89b1   8s
-web-server-prod   t3.micro       running   54.214.88.19    i-078a9bc4e12fa89b1   34s</div>
-      </div>
+web-server-prod   t3.micro       running   54.214.88.19    i-078a9bc4e12fa89b1   34s</pre></div>
+        </div>
 
-      <p>Verify against the real AWS CLI:</p>
-      <div class="code-panel">
-        <div class="code-panel-head"><span class="code-panel-title">$ aws ec2 describe-instances --instance-ids i-078a9bc4e12fa89b1 --query "Reservations[].Instances[].[InstanceId,State.Name,PublicIpAddress]" --output text</span></div>
-        <div class="code-output show">i-078a9bc4e12fa89b1	running	54.214.88.19</div>
-      </div>
+        <div class="prose">
+          <p>Verify against the real AWS CLI:</p>
+        </div>
+
+        <div class="code">
+          <div class="code-head"><span class="code-title is-shell">Terminal</span></div>
+          <pre><code class="language-sh">$ aws ec2 describe-instances --instance-ids i-078a9bc4e12fa89b1 --query "Reservations[].Instances[].[InstanceId,State.Name,PublicIpAddress]" --output text</code></pre>
+          <div class="code-out"><div class="code-out-label">Output</div><pre>i-078a9bc4e12fa89b1	running	54.214.88.19</pre></div>
+        </div>
+      </section>
 
       <!-- ============================================================ -->
-      <h2 id="client-go">Raw client-go Internals: Under the Hood</h2>
-      <p>
-        <code>controller-runtime</code> is an abstraction layer built on top of 
-        <a href="https://github.com/kubernetes/client-go" target="_blank" rel="noopener"><code>client-go</code></a>. 
-        Every production operator developer should understand the four fundamental components underneath:
-      </p>
+      <section class="lesson-section" id="client-go-section">
+        <h2 id="client-go">Raw client-go Internals: Under the Hood</h2>
+        <div class="prose">
+          <p>
+            <code>controller-runtime</code> is an abstraction layer built on top of
+            <a href="https://github.com/kubernetes/client-go" target="_blank" rel="noopener"><code>client-go</code></a>.
+            Every production operator developer should understand the four fundamental components underneath:
+          </p>
+          <ul>
+            <li><strong>Informer:</strong> Maintains a persistent HTTP/2 Watch connection to the API server and keeps an in-memory cache in sync.</li>
+            <li><strong>Lister:</strong> Read-only interface directly against the Informer's local memory cache &mdash; reads require 0 API server network calls.</li>
+            <li><strong>WorkQueue:</strong> A thread-safe, rate-limiting queue that de-duplicates entries by key (<code>namespace/name</code>).</li>
+            <li><strong>Worker Goroutines:</strong> Pull keys off the queue, look up the fresh state via Lister, and run the sync function.</li>
+          </ul>
+        </div>
 
-      <ul style="margin-top:0.8rem; line-height:1.9;">
-        <li><strong>Informer:</strong> Maintains a persistent HTTP/2 Watch connection to the API server and keeps an in-memory cache in sync.</li>
-        <li><strong>Lister:</strong> Read-only interface directly against the Informer's local memory cache &mdash; reads require 0 API server network calls.</li>
-        <li><strong>WorkQueue:</strong> A thread-safe, rate-limiting queue that de-duplicates entries by key (<code>namespace/name</code>).</li>
-        <li><strong>Worker Goroutines:</strong> Pull keys off the queue, look up the fresh state via Lister, and run the sync function.</li>
-      </ul>
-
-      <div class="code-panel">
-        <div class="code-panel-head"><span class="code-panel-title">Under the hood: client-go Informer and WorkQueue wiring</span></div>
-        <pre><code><span class="tok-kw">func</span> RunClientGoController(ctx context.Context, dynClient dynamic.Interface) {
+        <div class="code">
+          <div class="code-head"><span class="code-title">Under the hood: client-go Informer and WorkQueue wiring</span></div>
+          <pre><code class="language-go">func RunClientGoController(ctx context.Context, dynClient dynamic.Interface) {
   gvr := schema.GroupVersionResource{
-    Group:    <span class="tok-str">"compute.cloud.com"</span>,
-    Version:  <span class="tok-str">"v1"</span>,
-    Resource: <span class="tok-str">"ec2instances"</span>,
+    Group:    "compute.cloud.com",
+    Version:  "v1",
+    Resource: "ec2instances",
   }
 
-  factory := dynamicinformer.NewFilteredDynamicSharedInformerFactory(dynClient, 0, <span class="tok-str">"default"</span>, <span class="tok-kw">nil</span>)
+  factory := dynamicinformer.NewFilteredDynamicSharedInformerFactory(dynClient, 0, "default", nil)
   informer := factory.ForResource(gvr).Informer()
 
-  queue := workqueue.NewTypedRateLimitingQueue[<span class="tok-type">string</span>](
-    workqueue.DefaultTypedControllerRateLimiter[<span class="tok-type">string</span>](),
+  queue := workqueue.NewTypedRateLimitingQueue[string](
+    workqueue.DefaultTypedControllerRateLimiter[string](),
   )
 
-  <span class="tok-com">// Enqueue ONLY the namespace/name key &mdash; never the object!</span>
+  // Enqueue ONLY the namespace/name key &mdash; never the object!
   informer.AddEventHandler(cache.ResourceEventHandlerFuncs{
-    AddFunc: <span class="tok-kw">func</span>(obj <span class="tok-type">interface{}</span>) {
+    AddFunc: func(obj interface{}) {
       key, _ := cache.MetaNamespaceKeyFunc(obj)
       queue.Add(key)
     },
-    UpdateFunc: <span class="tok-kw">func</span>(_, newObj <span class="tok-type">interface{}</span>) {
+    UpdateFunc: func(_, newObj interface{}) {
       key, _ := cache.MetaNamespaceKeyFunc(newObj)
       queue.Add(key)
     },
@@ -1311,242 +1431,298 @@ web-server-prod   t3.micro       running   54.214.88.19    i-078a9bc4e12fa89b1  
   factory.Start(ctx.Done())
   cache.WaitForCacheSync(ctx.Done(), informer.HasSynced)
 
-  <span class="tok-com">// Worker processing loop</span>
-  <span class="tok-kw">for</span> {
+  // Worker processing loop
+  for {
     key, shutdown := queue.Get()
-    <span class="tok-kw">if</span> shutdown { <span class="tok-kw">break</span> }
+    if shutdown { break }
 
-    <span class="tok-kw">err</span> := syncKey(ctx, key)
-    <span class="tok-kw">if</span> err != <span class="tok-kw">nil</span> {
-      queue.AddRateLimited(key) <span class="tok-com">// retry with exponential backoff</span>
-    } <span class="tok-kw">else</span> {
-      queue.Forget(key)         <span class="tok-com">// reset backoff on success</span>
+    err := syncKey(ctx, key)
+    if err != nil {
+      queue.AddRateLimited(key) // retry with exponential backoff
+    } else {
+      queue.Forget(key)         // reset backoff on success
     }
     queue.Done(key)
   }
 }</code></pre>
-      </div>
+        </div>
+      </section>
 
       <!-- ============================================================ -->
-      <h2 id="interview-questions">Interview Questions</h2>
-      <p>
-        45 high-impact interview questions on Kubernetes operators, controller-runtime, 
-        cloud infrastructure reconciliation, and client-go internals:
-      </p>
-
-      <div class="interview-tabs" data-viz="interview-qa">
-        <div class="interview-tab-buttons">
-          <button class="interview-tab-btn active" data-level="beginner" type="button">Beginner</button>
-          <button class="interview-tab-btn" data-level="intermediate" type="button">Intermediate</button>
-          <button class="interview-tab-btn" data-level="advanced" type="button">Advanced</button>
+      <section class="lesson-section" id="interview-questions-section">
+        <h2 id="interview-questions">Interview Questions</h2>
+        <div class="prose">
+          <p>
+            45 high-impact interview questions on Kubernetes operators, controller-runtime,
+            cloud infrastructure reconciliation, and client-go internals:
+          </p>
         </div>
 
-        <!-- Beginner Panel -->
-        <div class="interview-qa-panel" data-level-panel="beginner">
-          <div class="interview-qa-item">
-            <p class="interview-q">Q1. What is a Kubernetes operator?</p>
-            <p class="interview-a">An operator is a custom controller that uses Custom Resource Definitions (CRDs) to manage applications or infrastructure declaratively. It packages human domain knowledge into an automated Observe-Compare-Act control loop.</p>
+        <div class="tabs" data-tabs>
+          <div class="tab-list">
+            <button class="tab" data-tab="beginner" aria-selected="true">Beginner (15)</button>
+            <button class="tab" data-tab="intermediate">Intermediate (15)</button>
+            <button class="tab" data-tab="advanced">Advanced (15)</button>
           </div>
-          <div class="interview-qa-item">
-            <p class="interview-q">Q2. What is the difference between a Controller and an Operator?</p>
-            <p class="interview-a">All operators are controllers, but not all controllers are operators. Built-in controllers manage core resources like Deployments and Services. Operators combine Custom Resource Definitions (CRDs) with domain-specific operational logic (such as managing AWS EC2 instances, databases, or backups).</p>
+          <div class="tab-panel" data-panel="beginner">
+            <div class="faq">
+              <details>
+                <summary>Q1. What is a Kubernetes operator? <span class="badge tone-green faq-level">Beginner</span></summary>
+                <div class="faq-body"><p>An operator is a custom controller that uses Custom Resource Definitions (CRDs) to manage applications or infrastructure declaratively. It packages human domain knowledge into an automated Observe-Compare-Act control loop.</p></div>
+              </details>
+              <details>
+                <summary>Q2. What is the difference between a Controller and an Operator? <span class="badge tone-green faq-level">Beginner</span></summary>
+                <div class="faq-body"><p>All operators are controllers, but not all controllers are operators. Built-in controllers manage core resources like Deployments and Services. Operators combine Custom Resource Definitions (CRDs) with domain-specific operational logic (such as managing AWS EC2 instances, databases, or backups).</p></div>
+              </details>
+              <details>
+                <summary>Q3. What is a Custom Resource Definition (CRD)? <span class="badge tone-green faq-level">Beginner</span></summary>
+                <div class="faq-body"><p>A CRD registers a new resource kind with the Kubernetes API server, allowing users to interact with custom objects using <code>kubectl</code> and standard Kubernetes authentication, validation, and storage mechanisms in etcd.</p></div>
+              </details>
+              <details>
+                <summary>Q4. What is the difference between .spec and .status? <span class="badge tone-green faq-level">Beginner</span></summary>
+                <div class="faq-body"><p><code>.spec</code> defines desired state written by users. <code>.status</code> reflects observed reality reported by the controller. Keeping them distinct enables idempotent diffing and granular RBAC controls.</p></div>
+              </details>
+              <details>
+                <summary>Q5. Why is reconciliation level-triggered instead of edge-triggered? <span class="badge tone-green faq-level">Beginner</span></summary>
+                <div class="faq-body"><p>Edge-triggered systems react to event differences ("field changed from A to B"). Level-triggered systems evaluate the current actual state against the desired state regardless of missed or coalesced event notifications, making them self-healing.</p></div>
+              </details>
+              <details>
+                <summary>Q6. What does Kubebuilder do? <span class="badge tone-green faq-level">Beginner</span></summary>
+                <div class="faq-body"><p>Kubebuilder is the standard scaffolding SDK for building Kubernetes APIs in Go using controller-runtime. It generates project structures, CRD manifests, RBAC roles, and manager boilerplate.</p></div>
+              </details>
+              <details>
+                <summary>Q7. What is a Finalizer? <span class="badge tone-green faq-level">Beginner</span></summary>
+                <div class="faq-body"><p>A finalizer is a metadata key on a resource that blocks hard deletion from etcd until pre-delete cleanup tasks (such as terminating an AWS EC2 instance) are successfully completed by the controller.</p></div>
+              </details>
+              <details>
+                <summary>Q8. What happens when Reconcile returns an error? <span class="badge tone-green faq-level">Beginner</span></summary>
+                <div class="faq-body"><p>controller-runtime automatically re-enqueues the resource key into the rate-limiting workqueue, retrying reconciliation with exponential backoff.</p></div>
+              </details>
+              <details>
+                <summary>Q9. What is the role of the /status subresource? <span class="badge tone-green faq-level">Beginner</span></summary>
+                <div class="faq-body"><p>It provides a dedicated endpoint for status writes that does not bump <code>metadata.generation</code>, preventing circular reconcile loops while allowing isolated RBAC permissions.</p></div>
+              </details>
+              <details>
+                <summary>Q10. What is an Informer in client-go? <span class="badge tone-green faq-level">Beginner</span></summary>
+                <div class="faq-body"><p>An Informer combines an HTTP/2 Watch stream against the API server with a local in-memory cache, allowing fast local reads without querying etcd on every reconcile cycle.</p></div>
+              </details>
+              <details>
+                <summary>Q11. What is a Lister? <span class="badge tone-green faq-level">Beginner</span></summary>
+                <div class="faq-body"><p>A Lister provides read-only access directly to an Informer's in-memory cache, eliminating API server network latency during reconciliation lookups.</p></div>
+              </details>
+              <details>
+                <summary>Q12. What does RequeueAfter do? <span class="badge tone-green faq-level">Beginner</span></summary>
+                <div class="faq-body"><p>It instructs controller-runtime to re-enqueue the object after a specified time duration (e.g. 30 seconds), enabling periodic drift detection without busy waiting.</p></div>
+              </details>
+              <details>
+                <summary>Q13. What is envtest? <span class="badge tone-green faq-level">Beginner</span></summary>
+                <div class="faq-body"><p>A testing package that starts real <code>kube-apiserver</code> and <code>etcd</code> binaries locally, allowing fast integration testing without needing a full cluster or container runtime.</p></div>
+              </details>
+              <details>
+                <summary>Q14. Why are Kubebuilder markers used? <span class="badge tone-green faq-level">Beginner</span></summary>
+                <div class="faq-body"><p>Comments formatted like <code>// +kubebuilder:validation:Required</code> are parsed by <code>controller-gen</code> to generate OpenAPI validation schemas and ClusterRole manifests automatically.</p></div>
+              </details>
+              <details>
+                <summary>Q15. Can an operator manage external cloud services? <span class="badge tone-green faq-level">Beginner</span></summary>
+                <div class="faq-body"><p>Yes. Controllers can import cloud SDKs (like AWS SDK for Go v2) to manage VMs, databases, and network resources as native Kubernetes objects.</p></div>
+              </details>
+            </div>
           </div>
-          <div class="interview-qa-item">
-            <p class="interview-q">Q3. What is a Custom Resource Definition (CRD)?</p>
-            <p class="interview-a">A CRD registers a new resource kind with the Kubernetes API server, allowing users to interact with custom objects using <code>kubectl</code> and standard Kubernetes authentication, validation, and storage mechanisms in etcd.</p>
+          <div class="tab-panel" data-panel="intermediate" hidden>
+            <div class="faq">
+              <details>
+                <summary>Q1. Why must Reconcile be idempotent? <span class="badge tone-amber faq-level">Intermediate</span></summary>
+                <div class="faq-body"><p>Reconcile can be called multiple times for the same event due to retries, crashes, or resync intervals. Non-idempotent code would provision duplicate cloud resources or corrupt state.</p></div>
+              </details>
+              <details>
+                <summary>Q2. Why don't OwnerReferences work for external AWS resources? <span class="badge tone-amber faq-level">Intermediate</span></summary>
+                <div class="faq-body"><p>OwnerReferences rely on Kubernetes' internal garbage collector in <code>kube-controller-manager</code>. Because GC has no AWS credentials or cloud API logic, external resources remain orphaned unless cleaned up via Finalizers.</p></div>
+              </details>
+              <details>
+                <summary>Q3. Why does adding a finalizer via r.Update queue a new Reconcile? <span class="badge tone-amber faq-level">Intermediate</span></summary>
+                <div class="faq-body"><p>Updating metadata triggers a watch event from the API server. However, controller-runtime serializes work by resource key, so the queued reconcile waits until the active reconcile completes.</p></div>
+              </details>
+              <details>
+                <summary>Q4. What is the purpose of GenerationChangedPredicate? <span class="badge tone-amber faq-level">Intermediate</span></summary>
+                <div class="faq-body"><p>It filters out update events where <code>metadata.generation</code> hasn't changed. This prevents status updates from re-triggering unnecessary spec reconciliations.</p></div>
+              </details>
+              <details>
+                <summary>Q5. How do you prevent infinite reconcile loops when updating status? <span class="badge tone-amber faq-level">Intermediate</span></summary>
+                <div class="faq-body"><p>Use the <code>/status</code> subresource (which does not increment generation), apply <code>GenerationChangedPredicate</code>, and ensure status updates only write when observed values actually differ.</p></div>
+              </details>
+              <details>
+                <summary>Q6. What happens if a controller fails to remove a finalizer? <span class="badge tone-amber faq-level">Intermediate</span></summary>
+                <div class="faq-body"><p>The resource remains stuck in the "Terminating" state indefinitely with a non-nil <code>deletionTimestamp</code>, preventing etcd garbage collection until the finalizer is cleared.</p></div>
+              </details>
+              <details>
+                <summary>Q7. Why does client-go enqueue keys rather than full objects? <span class="badge tone-amber faq-level">Intermediate</span></summary>
+                <div class="faq-body"><p>Enqueuing keys (<code>namespace/name</code>) allows workqueues to de-duplicate multiple rapid events and ensures worker routines always fetch the freshest state from the cache when processing begins.</p></div>
+              </details>
+              <details>
+                <summary>Q8. How does Leader Election work in multi-replica operator deployments? <span class="badge tone-amber faq-level">Intermediate</span></summary>
+                <div class="faq-body"><p>controller-runtime acquires a lease via Kubernetes <code>coordination.k8s.io/Leases</code>. Only the active leaseholder processes reconciliations, while standby replicas wait to take over if the leader crashes.</p></div>
+              </details>
+              <details>
+                <summary>Q9. What is an optimistic concurrency conflict (HTTP 409)? <span class="badge tone-amber faq-level">Intermediate</span></summary>
+                <div class="faq-body"><p>Occurs when updating an object whose <code>resourceVersion</code> in etcd has changed since it was read. Controllers handle this by returning the error, prompting an immediate retry with fresh cached data.</p></div>
+              </details>
+              <details>
+                <summary>Q10. What is the difference between client.Client and client-go Clientset? <span class="badge tone-amber faq-level">Intermediate</span></summary>
+                <div class="faq-body"><p><code>client.Client</code> in controller-runtime provides a unified interface that routes reads through local Informer caches and writes directly to the API server, whereas standard Clientsets hit the API server directly.</p></div>
+              </details>
+              <details>
+                <summary>Q11. Why should you avoid mutating objects directly from client.Get()? <span class="badge tone-amber faq-level">Intermediate</span></summary>
+                <div class="faq-body"><p>Objects returned by cached reads are pointers to shared memory within the Informer cache. Mutating them directly without <code>DeepCopy()</code> causes race conditions and memory corruption.</p></div>
+              </details>
+              <details>
+                <summary>Q12. What is the resync period on an Informer? <span class="badge tone-amber faq-level">Intermediate</span></summary>
+                <div class="faq-body"><p>A scheduled interval where the Informer re-delivers all cached objects to event handlers to ensure drift or missed events are reconciled even if no watch update occurred.</p></div>
+              </details>
+              <details>
+                <summary>Q13. How should AWS credentials be managed in a Kubernetes Operator? <span class="badge tone-amber faq-level">Intermediate</span></summary>
+                <div class="faq-body"><p>Prefer IAM Roles for Service Accounts (IRSA) or EKS Pod Identity in production to avoid static API keys, falling back to Kubernetes Secrets only in local development.</p></div>
+              </details>
+              <details>
+                <summary>Q14. How does AWS SDK v2 Waiter improve controller reliability? <span class="badge tone-amber faq-level">Intermediate</span></summary>
+                <div class="faq-body"><p>Waiters (like <code>NewInstanceRunningWaiter</code>) use built-in exponential backoff to block until AWS state transitions complete, preventing controllers from writing incomplete status data.</p></div>
+              </details>
+              <details>
+                <summary>Q15. Why should Reconcile avoid long-blocking calls? <span class="badge tone-amber faq-level">Intermediate</span></summary>
+                <div class="faq-body"><p>Blocking workers on slow external APIs exhausts the controller-runtime worker pool. Long operations should set timeouts and leverage <code>RequeueAfter</code> for non-blocking polling.</p></div>
+              </details>
+            </div>
           </div>
-          <div class="interview-qa-item">
-            <p class="interview-q">Q4. What is the difference between .spec and .status?</p>
-            <p class="interview-a"><code>.spec</code> defines desired state written by users. <code>.status</code> reflects observed reality reported by the controller. Keeping them distinct enables idempotent diffing and granular RBAC controls.</p>
-          </div>
-          <div class="interview-qa-item">
-            <p class="interview-q">Q5. Why is reconciliation level-triggered instead of edge-triggered?</p>
-            <p class="interview-a">Edge-triggered systems react to event differences ("field changed from A to B"). Level-triggered systems evaluate the current actual state against the desired state regardless of missed or coalesced event notifications, making them self-healing.</p>
-          </div>
-          <div class="interview-qa-item">
-            <p class="interview-q">Q6. What does Kubebuilder do?</p>
-            <p class="interview-a">Kubebuilder is the standard scaffolding SDK for building Kubernetes APIs in Go using controller-runtime. It generates project structures, CRD manifests, RBAC roles, and manager boilerplate.</p>
-          </div>
-          <div class="interview-qa-item">
-            <p class="interview-q">Q7. What is a Finalizer?</p>
-            <p class="interview-a">A finalizer is a metadata key on a resource that blocks hard deletion from etcd until pre-delete cleanup tasks (such as terminating an AWS EC2 instance) are successfully completed by the controller.</p>
-          </div>
-          <div class="interview-qa-item">
-            <p class="interview-q">Q8. What happens when Reconcile returns an error?</p>
-            <p class="interview-a">controller-runtime automatically re-enqueues the resource key into the rate-limiting workqueue, retrying reconciliation with exponential backoff.</p>
-          </div>
-          <div class="interview-qa-item">
-            <p class="interview-q">Q9. What is the role of the /status subresource?</p>
-            <p class="interview-a">It provides a dedicated endpoint for status writes that does not bump <code>metadata.generation</code>, preventing circular reconcile loops while allowing isolated RBAC permissions.</p>
-          </div>
-          <div class="interview-qa-item">
-            <p class="interview-q">Q10. What is an Informer in client-go?</p>
-            <p class="interview-a">An Informer combines an HTTP/2 Watch stream against the API server with a local in-memory cache, allowing fast local reads without querying etcd on every reconcile cycle.</p>
-          </div>
-          <div class="interview-qa-item">
-            <p class="interview-q">Q11. What is a Lister?</p>
-            <p class="interview-a">A Lister provides read-only access directly to an Informer's in-memory cache, eliminating API server network latency during reconciliation lookups.</p>
-          </div>
-          <div class="interview-qa-item">
-            <p class="interview-q">Q12. What does RequeueAfter do?</p>
-            <p class="interview-a">It instructs controller-runtime to re-enqueue the object after a specified time duration (e.g. 30 seconds), enabling periodic drift detection without busy waiting.</p>
-          </div>
-          <div class="interview-qa-item">
-            <p class="interview-q">Q13. What is envtest?</p>
-            <p class="interview-a">A testing package that starts real <code>kube-apiserver</code> and <code>etcd</code> binaries locally, allowing fast integration testing without needing a full cluster or container runtime.</p>
-          </div>
-          <div class="interview-qa-item">
-            <p class="interview-q">Q14. Why are Kubebuilder markers used?</p>
-            <p class="interview-a">Comments formatted like <code>// +kubebuilder:validation:Required</code> are parsed by <code>controller-gen</code> to generate OpenAPI validation schemas and ClusterRole manifests automatically.</p>
-          </div>
-          <div class="interview-qa-item">
-            <p class="interview-q">Q15. Can an operator manage external cloud services?</p>
-            <p class="interview-a">Yes. Controllers can import cloud SDKs (like AWS SDK for Go v2) to manage VMs, databases, and network resources as native Kubernetes objects.</p>
+          <div class="tab-panel" data-panel="advanced" hidden>
+            <div class="faq">
+              <details>
+                <summary>Q1. How does DeltaFIFO guarantee event ordering in client-go? <span class="badge tone-coral faq-level">Advanced</span></summary>
+                <div class="faq-body"><p>DeltaFIFO maintains an ordered list of mutation deltas per object key. Rapid updates append to the key's delta slice, ensuring consumers never observe an Update before its associated Add event.</p></div>
+              </details>
+              <details>
+                <summary>Q2. How do you implement robust Cloud Drift Detection without exceeding AWS API rate limits? <span class="badge tone-coral faq-level">Advanced</span></summary>
+                <div class="faq-body"><p>Combine <code>RequeueAfter</code> with randomized jitter, filter <code>DescribeInstances</code> queries by tags or IDs, and cache AWS responses to avoid hitting AWS Describe API throttling limits across large CR fleets.</p></div>
+              </details>
+              <details>
+                <summary>Q3. How do you safely migrate a CRD across API versions (v1alpha1 to v1)? <span class="badge tone-coral faq-level">Advanced</span></summary>
+                <div class="faq-body"><p>Deploy a Conversion Webhook that converts representations on the fly, set both versions as served while preserving one storage version, migrate stored data with a storage version migrator, and deprecate the older version.</p></div>
+              </details>
+              <details>
+                <summary>Q4. What is the difference between Server-Side Apply and r.Update()? <span class="badge tone-coral faq-level">Advanced</span></summary>
+                <div class="faq-body"><p>Server-Side Apply tracks field managers, allowing multiple controllers to manage distinct fields of the same resource declaratively without clobbering each other's updates.</p></div>
+              </details>
+              <details>
+                <summary>Q5. Why is queue.Done(key) mandatory in client-go workqueues? <span class="badge tone-coral faq-level">Advanced</span></summary>
+                <div class="faq-body"><p><code>Get()</code> marks a key as "in-flight" to prevent concurrent workers from processing the same key. Forgetting <code>Done()</code> permanently blocks subsequent updates for that key from ever being delivered.</p></div>
+              </details>
+              <details>
+                <summary>Q6. How does controller-runtime prevent thundering herds on startup? <span class="badge tone-coral faq-level">Advanced</span></summary>
+                <div class="faq-body"><p>It blocks worker execution until <code>cache.WaitForCacheSync</code> verifies that all Informers have completed their initial LIST operation, preventing reconciles against half-populated caches.</p></div>
+              </details>
+              <details>
+                <summary>Q7. How do you handle partial failures during external cloud resource creation? <span class="badge tone-coral faq-level">Advanced</span></summary>
+                <div class="faq-body"><p>Persist the external resource ID in <code>.status</code> or tags as early as possible. If a subsequent step fails, the next reconcile reads the persisted ID and adopts the existing cloud resource rather than re-creating it.</p></div>
+              </details>
+              <details>
+                <summary>Q8. How does client-go workqueue rate limiting combine Token Bucket and Exponential Backoff? <span class="badge tone-coral faq-level">Advanced</span></summary>
+                <div class="faq-body"><p>It applies per-item exponential backoff (e.g. 5ms to 1000s) alongside a global token-bucket limiter (e.g. 10 QPS, 100 burst) to protect both the worker process and the target API server from saturation.</p></div>
+              </details>
+              <details>
+                <summary>Q9. What are Mutating and Validating Admission Webhooks? <span class="badge tone-coral faq-level">Advanced</span></summary>
+                <div class="faq-body"><p>HTTP callbacks invoked by the API server prior to etcd persistence. Mutating webhooks inject defaults; validating webhooks enforce business rules and can reject invalid requests with descriptive errors.</p></div>
+              </details>
+              <details>
+                <summary>Q10. How do you architect an operator to manage tens of thousands of custom resources? <span class="badge tone-coral faq-level">Advanced</span></summary>
+                <div class="faq-body"><p>Tune controller concurrency (<code>MaxConcurrentReconciles</code>), narrow Informer cache selectors via field or label selectors to avoid memory bloat, configure sharding, and use Server-Side Apply.</p></div>
+              </details>
+              <details>
+                <summary>Q11. What is the risk of calling r.Client.Get with an uncached reader? <span class="badge tone-coral faq-level">Advanced</span></summary>
+                <div class="faq-body"><p>Bypassing the Informer cache via <code>mgr.GetAPIReader()</code> sends requests directly to the API server and etcd. Doing this inside high-frequency reconcile loops can overwhelm the Kubernetes control plane.</p></div>
+              </details>
+              <details>
+                <summary>Q12. How do you guarantee zero-downtime upgrades of an operator controller? <span class="badge tone-coral faq-level">Advanced</span></summary>
+                <div class="faq-body"><p>Run multiple replicas with Leader Election enabled, set a RollingUpdate deployment strategy with <code>maxUnavailable: 0</code>, and ensure the reconcile loop is backwards-compatible with in-flight custom resources.</p></div>
+              </details>
+              <details>
+                <summary>Q13. How do you avoid finalizer deadlocks during namespace deletion? <span class="badge tone-coral faq-level">Advanced</span></summary>
+                <div class="faq-body"><p>Ensure the controller continues running while namespaces are terminating. If the controller pod is deleted first, resources stuck with finalizers will block namespace deletion forever.</p></div>
+              </details>
+              <details>
+                <summary>Q14. What are status Conditions and why follow the Metav1 Condition standard? <span class="badge tone-coral faq-level">Advanced</span></summary>
+                <div class="faq-body"><p>Conditions (<code>type</code>, <code>status</code>, <code>reason</code>, <code>message</code>, <code>lastTransitionTime</code>) provide a standardized, programmatic way for external tools (like ArgoCD, Helm, or CLI scripts) to determine resource health.</p></div>
+              </details>
+              <details>
+                <summary>Q15. How does Crossplane or AWS Controllers for Kubernetes (ACK) scale across entire clouds? <span class="badge tone-coral faq-level">Advanced</span></summary>
+                <div class="faq-body"><p>They generate dedicated controllers per AWS service, utilize code-generation pipelines from cloud API specs, leverage AWS IAM roles per namespace, and maintain separate Informer caches per CRD group.</p></div>
+              </details>
+            </div>
           </div>
         </div>
+      </section>
 
-        <!-- Intermediate Panel -->
-        <div class="interview-qa-panel" data-level-panel="intermediate" hidden>
-          <div class="interview-qa-item">
-            <p class="interview-q">Q1. Why must Reconcile be idempotent?</p>
-            <p class="interview-a">Reconcile can be called multiple times for the same event due to retries, crashes, or resync intervals. Non-idempotent code would provision duplicate cloud resources or corrupt state.</p>
-          </div>
-          <div class="interview-qa-item">
-            <p class="interview-q">Q2. Why don't OwnerReferences work for external AWS resources?</p>
-            <p class="interview-a">OwnerReferences rely on Kubernetes' internal garbage collector in <code>kube-controller-manager</code>. Because GC has no AWS credentials or cloud API logic, external resources remain orphaned unless cleaned up via Finalizers.</p>
-          </div>
-          <div class="interview-qa-item">
-            <p class="interview-q">Q3. Why does adding a finalizer via r.Update queue a new Reconcile?</p>
-            <p class="interview-a">Updating metadata triggers a watch event from the API server. However, controller-runtime serializes work by resource key, so the queued reconcile waits until the active reconcile completes.</p>
-          </div>
-          <div class="interview-qa-item">
-            <p class="interview-q">Q4. What is the purpose of GenerationChangedPredicate?</p>
-            <p class="interview-a">It filters out update events where <code>metadata.generation</code> hasn't changed. This prevents status updates from re-triggering unnecessary spec reconciliations.</p>
-          </div>
-          <div class="interview-qa-item">
-            <p class="interview-q">Q5. How do you prevent infinite reconcile loops when updating status?</p>
-            <p class="interview-a">Use the <code>/status</code> subresource (which does not increment generation), apply <code>GenerationChangedPredicate</code>, and ensure status updates only write when observed values actually differ.</p>
-          </div>
-          <div class="interview-qa-item">
-            <p class="interview-q">Q6. What happens if a controller fails to remove a finalizer?</p>
-            <p class="interview-a">The resource remains stuck in the "Terminating" state indefinitely with a non-nil <code>deletionTimestamp</code>, preventing etcd garbage collection until the finalizer is cleared.</p>
-          </div>
-          <div class="interview-qa-item">
-            <p class="interview-q">Q7. Why does client-go enqueue keys rather than full objects?</p>
-            <p class="interview-a">Enqueuing keys (<code>namespace/name</code>) allows workqueues to de-duplicate multiple rapid events and ensures worker routines always fetch the freshest state from the cache when processing begins.</p>
-          </div>
-          <div class="interview-qa-item">
-            <p class="interview-q">Q8. How does Leader Election work in multi-replica operator deployments?</p>
-            <p class="interview-a">controller-runtime acquires a lease via Kubernetes <code>coordination.k8s.io/Leases</code>. Only the active leaseholder processes reconciliations, while standby replicas wait to take over if the leader crashes.</p>
-          </div>
-          <div class="interview-qa-item">
-            <p class="interview-q">Q9. What is an optimistic concurrency conflict (HTTP 409)?</p>
-            <p class="interview-a">Occurs when updating an object whose <code>resourceVersion</code> in etcd has changed since it was read. Controllers handle this by returning the error, prompting an immediate retry with fresh cached data.</p>
-          </div>
-          <div class="interview-qa-item">
-            <p class="interview-q">Q10. What is the difference between client.Client and client-go Clientset?</p>
-            <p class="interview-a"><code>client.Client</code> in controller-runtime provides a unified interface that routes reads through local Informer caches and writes directly to the API server, whereas standard Clientsets hit the API server directly.</p>
-          </div>
-          <div class="interview-qa-item">
-            <p class="interview-q">Q11. Why should you avoid mutating objects directly from client.Get()?</p>
-            <p class="interview-a">Objects returned by cached reads are pointers to shared memory within the Informer cache. Mutating them directly without <code>DeepCopy()</code> causes race conditions and memory corruption.</p>
-          </div>
-          <div class="interview-qa-item">
-            <p class="interview-q">Q12. What is the resync period on an Informer?</p>
-            <p class="interview-a">A scheduled interval where the Informer re-delivers all cached objects to event handlers to ensure drift or missed events are reconciled even if no watch update occurred.</p>
-          </div>
-          <div class="interview-qa-item">
-            <p class="interview-q">Q13. How should AWS credentials be managed in a Kubernetes Operator?</p>
-            <p class="interview-a">Prefer IAM Roles for Service Accounts (IRSA) or EKS Pod Identity in production to avoid static API keys, falling back to Kubernetes Secrets only in local development.</p>
-          </div>
-          <div class="interview-qa-item">
-            <p class="interview-q">Q14. How does AWS SDK v2 Waiter improve controller reliability?</p>
-            <p class="interview-a">Waiters (like <code>NewInstanceRunningWaiter</code>) use built-in exponential backoff to block until AWS state transitions complete, preventing controllers from writing incomplete status data.</p>
-          </div>
-          <div class="interview-qa-item">
-            <p class="interview-q">Q15. Why should Reconcile avoid long-blocking calls?</p>
-            <p class="interview-a">Blocking workers on slow external APIs exhausts the controller-runtime worker pool. Long operations should set timeouts and leverage <code>RequeueAfter</code> for non-blocking polling.</p>
-          </div>
+      <!-- ============================================================ -->
+      <section class="lesson-section" id="recap">
+        <div class="recap">
+          <h2 class="recap-title">Key takeaways</h2>
+          <ol>
+            <li><strong>Operators extend Kubernetes declaratively:</strong> a CRD teaches the API server your custom type, and a Go controller runs a continuous loop reconciling reality toward <code>.spec</code>.</li>
+            <li><strong>Reconciliation is level-based and serialized per key:</strong> <code>Reconcile</code> only receives <code>namespace/name</code>, reads current state, and stays idempotent across retries and coalesced events.</li>
+            <li><strong>Webhooks guard writes before <code>etcd</code>:</strong> mutating webhooks inject defaults and compliance tags; validating webhooks enforce immutability and deletion safety synchronously.</li>
+            <li><strong>Use <code>/status</code> and <code>GenerationChangedPredicate</code>:</strong> status writes do not bump <code>metadata.generation</code>, keeping RBAC isolated and avoiding infinite reconcile loops.</li>
+            <li><strong>Always use Finalizers for external resources:</strong> OwnerReferences only cascade-delete in-cluster objects; finalizers block hard deletion until AWS confirms termination.</li>
+            <li><strong>Test fast and understand the stack:</strong> validate schemas and controllers locally with <code>envtest</code>, and know how <code>client-go</code> Informers, Listers, and rate-limiting WorkQueues drive <code>controller-runtime</code>.</li>
+          </ol>
         </div>
+      </section>
 
-        <!-- Advanced Panel -->
-        <div class="interview-qa-panel" data-level-panel="advanced" hidden>
-          <div class="interview-qa-item">
-            <p class="interview-q">Q1. How does DeltaFIFO guarantee event ordering in client-go?</p>
-            <p class="interview-a">DeltaFIFO maintains an ordered list of mutation deltas per object key. Rapid updates append to the key's delta slice, ensuring consumers never observe an Update before its associated Add event.</p>
-          </div>
-          <div class="interview-qa-item">
-            <p class="interview-q">Q2. How do you implement robust Cloud Drift Detection without exceeding AWS API rate limits?</p>
-            <p class="interview-a">Combine <code>RequeueAfter</code> with randomized jitter, filter <code>DescribeInstances</code> queries by tags or IDs, and cache AWS responses to avoid hitting AWS Describe API throttling limits across large CR fleets.</p>
-          </div>
-          <div class="interview-qa-item">
-            <p class="interview-q">Q3. How do you safely migrate a CRD across API versions (v1alpha1 to v1)?</p>
-            <p class="interview-a">Deploy a Conversion Webhook that converts representations on the fly, set both versions as served while preserving one storage version, migrate stored data with a storage version migrator, and deprecate the older version.</p>
-          </div>
-          <div class="interview-qa-item">
-            <p class="interview-q">Q4. What is the difference between Server-Side Apply and r.Update()?</p>
-            <p class="interview-a">Server-Side Apply tracks field managers, allowing multiple controllers to manage distinct fields of the same resource declaratively without clobbering each other's updates.</p>
-          </div>
-          <div class="interview-qa-item">
-            <p class="interview-q">Q5. Why is queue.Done(key) mandatory in client-go workqueues?</p>
-            <p class="interview-a"><code>Get()</code> marks a key as "in-flight" to prevent concurrent workers from processing the same key. Forgetting <code>Done()</code> permanently blocks subsequent updates for that key from ever being delivered.</p>
-          </div>
-          <div class="interview-qa-item">
-            <p class="interview-q">Q6. How does controller-runtime prevent thundering herds on startup?</p>
-            <p class="interview-a">It blocks worker execution until <code>cache.WaitForCacheSync</code> verifies that all Informers have completed their initial LIST operation, preventing reconciles against half-populated caches.</p>
-          </div>
-          <div class="interview-qa-item">
-            <p class="interview-q">Q7. How do you handle partial failures during external cloud resource creation?</p>
-            <p class="interview-a">Persist the external resource ID in <code>.status</code> or tags as early as possible. If a subsequent step fails, the next reconcile reads the persisted ID and adopts the existing cloud resource rather than re-creating it.</p>
-          </div>
-          <div class="interview-qa-item">
-            <p class="interview-q">Q8. How does client-go workqueue rate limiting combine Token Bucket and Exponential Backoff?</p>
-            <p class="interview-a">It applies per-item exponential backoff (e.g. 5ms to 1000s) alongside a global token-bucket limiter (e.g. 10 QPS, 100 burst) to protect both the worker process and the target API server from saturation.</p>
-          </div>
-          <div class="interview-qa-item">
-            <p class="interview-q">Q9. What are Mutating and Validating Admission Webhooks?</p>
-            <p class="interview-a">HTTP callbacks invoked by the API server prior to etcd persistence. Mutating webhooks inject defaults; validating webhooks enforce business rules and can reject invalid requests with descriptive errors.</p>
-          </div>
-          <div class="interview-qa-item">
-            <p class="interview-q">Q10. How do you architect an operator to manage tens of thousands of custom resources?</p>
-            <p class="interview-a">Tune controller concurrency (<code>MaxConcurrentReconciles</code>), narrow Informer cache selectors via field or label selectors to avoid memory bloat, configure sharding, and use Server-Side Apply.</p>
-          </div>
-          <div class="interview-qa-item">
-            <p class="interview-q">Q11. What is the risk of calling r.Client.Get with an uncached reader?</p>
-            <p class="interview-a">Bypassing the Informer cache via <code>mgr.GetAPIReader()</code> sends requests directly to the API server and etcd. Doing this inside high-frequency reconcile loops can overwhelm the Kubernetes control plane.</p>
-          </div>
-          <div class="interview-qa-item">
-            <p class="interview-q">Q12. How do you guarantee zero-downtime upgrades of an operator controller?</p>
-            <p class="interview-a">Run multiple replicas with Leader Election enabled, set a RollingUpdate deployment strategy with <code>maxUnavailable: 0</code>, and ensure the reconcile loop is backwards-compatible with in-flight custom resources.</p>
-          </div>
-          <div class="interview-qa-item">
-            <p class="interview-q">Q13. How do you avoid finalizer deadlocks during namespace deletion?</p>
-            <p class="interview-a">Ensure the controller continues running while namespaces are terminating. If the controller pod is deleted first, resources stuck with finalizers will block namespace deletion forever.</p>
-          </div>
-          <div class="interview-qa-item">
-            <p class="interview-q">Q14. What are status Conditions and why follow the Metav1 Condition standard?</p>
-            <p class="interview-a">Conditions (<code>type</code>, <code>status</code>, <code>reason</code>, <code>message</code>, <code>lastTransitionTime</code>) provide a standardized, programmatic way for external tools (like ArgoCD, Helm, or CLI scripts) to determine resource health.</p>
-          </div>
-          <div class="interview-qa-item">
-            <p class="interview-q">Q15. How does Crossplane or AWS Controllers for Kubernetes (ACK) scale across entire clouds?</p>
-            <p class="interview-a">They generate dedicated controllers per AWS service, utilize code-generation pipelines from cloud API specs, leverage AWS IAM roles per namespace, and maintain separate Informer caches per CRD group.</p>
-          </div>
-        </div>
-      </div>
-
-      <p style="margin-top:3rem;">
-        <a class="btn" href="index.html">&larr; Back to the roadmap</a>
-      </p>
-
+      <div data-pager></div>
     </div>
   </main>
-  
-  <footer class="site-footer">
-    Verified against real Kubernetes 1.32+ control planes and AWS SDK for Go v2 &mdash; 
-    see the verification callout for details.
-  </footer>
-  
-  <script src="assets/js/theme.js"></script>
-  <script src="assets/js/operators.js"></script>
+
+  <nav class="toc" data-toc aria-label="On this page"></nav>
+</div>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-about">
+      <a class="brand" href="index.html"><span class="brand-mark">Go</span><span class="brand-name">Learn Go, <span>Visually</span></span></a>
+      <p>A free, visual course that teaches Go from zero, with interactive diagrams and real, tested code.</p>
+    </div>
+    <div>
+      <h4>Learn the language</h4>
+      <ul>
+        <li><a href="start.html">Getting Started</a></li>
+        <li><a href="basics.html">Variables, Types &amp; Control Flow</a></li>
+        <li><a href="functions.html">Functions</a></li>
+        <li><a href="collections.html">Arrays, Slices &amp; Maps</a></li>
+        <li><a href="core.html">Structs, Pointers &amp; Methods</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Keep going</h4>
+      <ul>
+        <li><a href="interfaces.html">Interfaces</a></li>
+        <li><a href="errors.html">Error Handling</a></li>
+        <li><a href="concurrency.html">Goroutines &amp; Channels</a></li>
+        <li><a href="advanced.html">Generics, Context &amp; Testing</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Build &amp; practice</h4>
+      <ul>
+        <li><a href="rest-api.html">Build a REST API</a></li>
+        <li><a href="grpc-api.html">gRPC Services</a></li>
+        <li><a href="operators.html">Kubernetes Operators</a></li>
+        <li><a href="coding-interview.html">Practice Problems</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-note">
+    <span class="verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Every example on this page was compiled and run with Go 1.26 before publishing.</span>
+    <span>Made by <a href="https://github.com/r4rajat">Rajat Gupta</a> · Not affiliated with the Go project</span>
+  </div>
+</footer>
+
+<script src="assets/js/ui.js"></script>
+<script src="assets/js/operators.js"></script>
 </body>
 </html>

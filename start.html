@@ -1,0 +1,881 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting Started with Go — Learn Go, Visually</title>
+<meta name="description" content="Install Go, then write, run and build your first Go program. Learn what every line does, how packages and modules work, and how go fmt and go vet help you.">
+<meta name="theme-color" content="#00add8">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/lessons/start.css">
+<script src="assets/js/theme.js"></script>
+</head>
+<body data-lesson="start">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <button class="icon-btn menu-toggle" type="button" data-menu-toggle aria-label="Open lessons menu" aria-expanded="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+  </button>
+  <a class="brand" href="index.html"><span class="brand-mark">Go</span><span class="brand-name">Learn Go, <span>Visually</span></span></a>
+  <nav class="header-nav" aria-label="Main">
+    <a href="index.html#curriculum" class="active">Lessons</a>
+    <a href="rest-api.html">Build</a>
+    <a href="coding-interview.html">Practice</a>
+  </nav>
+  <div class="header-actions">
+    <button class="search-trigger" type="button" data-search aria-label="Search lessons">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <span class="search-label">Search lessons</span><span class="kbd">Ctrl K</span>
+    </button>
+    <a class="icon-btn" href="https://github.com/r4rajat/learn-go-visually" target="_blank" rel="noopener" aria-label="Source code on GitHub">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>
+    </a>
+    <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Toggle color theme">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    </button>
+  </div>
+  <div class="progress-bar" aria-hidden="true"></div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" data-sidebar></aside>
+
+  <main class="lesson" id="main">
+    <div class="lesson-inner">
+
+      <header class="lesson-hero">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html#curriculum">Lessons</a><span class="sep">/</span><span>Learn the language</span>
+        </nav>
+        <span class="eyebrow">Lesson 1 · Learn the language</span>
+        <h1>Getting Started with Go</h1>
+        <p class="lead">
+          By the end of this lesson you'll have Go installed, and you'll have written, run and built
+          your first program. You'll also know what every line of it does.
+        </p>
+        <div class="lesson-meta">
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>About 15 minutes</span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20h20"/><path d="M5 20V10"/><path d="M12 20V4"/><path d="M19 20v-7"/></svg>Beginner — no experience needed</span>
+        </div>
+
+        <div class="learn-box">
+          <p class="learn-box-title">In this lesson you'll learn</p>
+          <ul>
+            <li>What Go is and what people build with it</li>
+            <li>How to install Go and check that it works</li>
+            <li>What each line of a Go program does</li>
+            <li>The difference between <code>go run</code> and <code>go build</code></li>
+            <li>How packages, imports and modules fit together</li>
+            <li>How <code>go fmt</code> and <code>go vet</code> catch mistakes for you</li>
+          </ul>
+        </div>
+      </header>
+
+      <!-- ============================================================ -->
+      <section class="lesson-section" id="what-is-go">
+        <h2>What is Go?</h2>
+        <div class="prose">
+          <p>
+            <strong>Go</strong> is a programming language created at Google and released as open
+            source in 2009. People often call it <em>Golang</em>, after its original website,
+            golang.org. It was designed to be <strong>simple to read</strong>,
+            <strong>quick to compile</strong>, and <strong>good at doing many things at once</strong>.
+          </p>
+          <p>
+            A lot of the software that runs the modern internet is written in Go. Docker, Kubernetes and
+            Terraform are all Go programs. So are countless web servers, command-line tools and
+            cloud services.
+          </p>
+        </div>
+
+        <div class="grid-3">
+          <div class="card tone-cyan">
+            <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h10M4 18h7"/></svg></div>
+            <h3>Small and readable</h3>
+            <p>Go has only 25 keywords. Code written by different people tends to look the same, so it's easy to pick up and read.</p>
+          </div>
+          <div class="card tone-amber">
+            <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg></div>
+            <h3>Fast to build and run</h3>
+            <p>Go compiles to a single program file for your computer. You can copy that file to another machine and run it — no Go install needed there.</p>
+          </div>
+          <div class="card tone-violet">
+            <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="8" cy="7" r="1.5" fill="currentColor"/><circle cx="15" cy="12" r="1.5" fill="currentColor"/><circle cx="11" cy="17" r="1.5" fill="currentColor"/></svg></div>
+            <h3>Built for doing many things at once</h3>
+            <p>Goroutines and channels make it easy to write servers that handle thousands of requests at the same time.</p>
+          </div>
+        </div>
+
+        <div class="prose">
+          <p>
+            Go is a <strong>compiled</strong> language. Before your program runs, a tool called the
+            <span class="term" tabindex="0" data-def="A program that translates the code you write into machine code your computer's processor can run directly.">compiler</span>
+            reads all of your code, checks it for mistakes, and translates it into machine code. Step
+            through the carousel below to see how that works.
+          </p>
+        </div>
+
+        <div class="stepper" data-stepper data-title="From code to a running program">
+          <div class="step">
+            <div class="step-visual">
+              <div class="pipeline" data-pipe-step="0">
+                <div class="pipe-item tone-cyan is-hot"><span class="pipe-ico">.go</span><strong>Your code</strong><small>main.go</small></div>
+                <div class="pipe-arrow"></div>
+                <div class="pipe-item tone-violet"><span class="pipe-ico">⚙</span><strong>Compiler</strong><small>checks &amp; translates</small></div>
+                <div class="pipe-arrow"></div>
+                <div class="pipe-item tone-amber"><span class="pipe-ico">01</span><strong>Program</strong><small>machine code</small></div>
+                <div class="pipe-arrow"></div>
+                <div class="pipe-item tone-green"><span class="pipe-ico">▶</span><strong>Running</strong><small>Hello, Go!</small></div>
+              </div>
+            </div>
+            <div class="step-text">
+              <h4>1. You write code</h4>
+              <p>You write Go in plain text files that end in <code>.go</code>. They're just text, so any editor will do.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-visual">
+              <div class="pipeline">
+                <div class="pipe-item tone-cyan"><span class="pipe-ico">.go</span><strong>Your code</strong><small>main.go</small></div>
+                <div class="pipe-arrow is-hot"></div>
+                <div class="pipe-item tone-violet is-hot"><span class="pipe-ico">⚙</span><strong>Compiler</strong><small>checks &amp; translates</small></div>
+                <div class="pipe-arrow"></div>
+                <div class="pipe-item tone-amber"><span class="pipe-ico">01</span><strong>Program</strong><small>machine code</small></div>
+                <div class="pipe-arrow"></div>
+                <div class="pipe-item tone-green"><span class="pipe-ico">▶</span><strong>Running</strong><small>Hello, Go!</small></div>
+              </div>
+            </div>
+            <div class="step-text">
+              <h4>2. The compiler checks everything</h4>
+              <p>The compiler reads <em>all</em> your code before anything runs. Typos, values of the wrong type, and unused variables are reported straight away, so many bugs never make it into the program.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-visual">
+              <div class="pipeline">
+                <div class="pipe-item tone-cyan"><span class="pipe-ico">.go</span><strong>Your code</strong><small>main.go</small></div>
+                <div class="pipe-arrow"></div>
+                <div class="pipe-item tone-violet"><span class="pipe-ico">⚙</span><strong>Compiler</strong><small>checks &amp; translates</small></div>
+                <div class="pipe-arrow is-hot"></div>
+                <div class="pipe-item tone-amber is-hot"><span class="pipe-ico">01</span><strong>Program</strong><small>machine code</small></div>
+                <div class="pipe-arrow"></div>
+                <div class="pipe-item tone-green"><span class="pipe-ico">▶</span><strong>Running</strong><small>Hello, Go!</small></div>
+              </div>
+            </div>
+            <div class="step-text">
+              <h4>3. You get one program file</h4>
+              <p>If the code is correct, the compiler produces a single <strong>executable</strong>: a file of machine code your computer can run directly. Everything your program needs is packed inside it.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-visual">
+              <div class="pipeline">
+                <div class="pipe-item tone-cyan"><span class="pipe-ico">.go</span><strong>Your code</strong><small>main.go</small></div>
+                <div class="pipe-arrow"></div>
+                <div class="pipe-item tone-violet"><span class="pipe-ico">⚙</span><strong>Compiler</strong><small>checks &amp; translates</small></div>
+                <div class="pipe-arrow"></div>
+                <div class="pipe-item tone-amber"><span class="pipe-ico">01</span><strong>Program</strong><small>machine code</small></div>
+                <div class="pipe-arrow is-hot"></div>
+                <div class="pipe-item tone-green is-hot"><span class="pipe-ico">▶</span><strong>Running</strong><small>Hello, Go!</small></div>
+              </div>
+            </div>
+            <div class="step-text">
+              <h4>4. The program runs</h4>
+              <p>Running the executable starts your program. Nothing has to translate your code while it runs, which is one reason Go programs start fast.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <section class="lesson-section" id="install">
+        <h2>Install Go</h2>
+        <div class="prose">
+          <p>
+            Download Go from the official page, <a href="https://go.dev/dl/" target="_blank" rel="noopener">go.dev/dl</a>.
+            Pick the tab for your computer below. We've tried to select it for you already.
+          </p>
+        </div>
+
+        <div class="tabs" data-tabs data-tabs-sync="os">
+          <div class="tab-list">
+            <button class="tab" data-tab="macos" aria-selected="true">macOS</button>
+            <button class="tab" data-tab="windows">Windows</button>
+            <button class="tab" data-tab="linux">Linux</button>
+          </div>
+          <div class="tab-panel" data-panel="macos">
+            <div class="prose">
+              <ol>
+                <li>Download the macOS package (<code>.pkg</code>) from <a href="https://go.dev/dl/" target="_blank" rel="noopener">go.dev/dl</a> and open it.</li>
+                <li>Follow the installer. It puts Go in <code>/usr/local/go</code> and adds it to your <code>PATH</code>.</li>
+                <li>Close and reopen Terminal so it picks up the change.</li>
+              </ol>
+              <p>If you use Homebrew, <code>brew install go</code> works too.</p>
+            </div>
+          </div>
+          <div class="tab-panel" data-panel="windows" hidden>
+            <div class="prose">
+              <ol>
+                <li>Download the Windows installer (<code>.msi</code>) from <a href="https://go.dev/dl/" target="_blank" rel="noopener">go.dev/dl</a> and run it.</li>
+                <li>Follow the prompts. By default Go is installed under <code>Program Files</code>.</li>
+                <li>Close and reopen any Command Prompt or PowerShell windows so they pick up the change.</li>
+              </ol>
+            </div>
+          </div>
+          <div class="tab-panel" data-panel="linux" hidden>
+            <div class="prose">
+              <p>Download the <code>.tar.gz</code> archive for your machine from <a href="https://go.dev/dl/" target="_blank" rel="noopener">go.dev/dl</a>, then extract it into <code>/usr/local</code>. Use the file name you actually downloaded:</p>
+            </div>
+            <div class="code">
+              <div class="code-head"><span class="code-title is-shell">Terminal</span></div>
+              <pre><code class="language-sh">$ sudo rm -rf /usr/local/go &amp;&amp; sudo tar -C /usr/local -xzf go1.26.x.linux-amd64.tar.gz
+$ export PATH=$PATH:/usr/local/go/bin</code></pre>
+            </div>
+            <div class="prose">
+              <p>To make the <code>PATH</code> change permanent, add that <code>export</code> line to your <code>~/.profile</code> file.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="prose">
+          <p>Now check that it worked. Open a terminal and ask Go for its version:</p>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title is-shell">Terminal</span></div>
+          <pre><code class="language-sh">$ go version
+go version go1.26.8 linux/amd64</code></pre>
+        </div>
+        <div class="prose">
+          <p>Your output will show your own version number and operating system. Anything that starts with <code>go version go1.</code> means you're ready.</p>
+        </div>
+
+        <div class="callout tip">
+          <div class="callout-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></div>
+          <div class="callout-body">
+            <span class="callout-title">Can't install anything right now?</span>
+            <p>Every runnable example on this site has a <strong>Run in Playground</strong> button. It opens the code in the official <a href="https://go.dev/play/" target="_blank" rel="noopener">Go Playground</a>, where you can edit and run it in your browser.</p>
+          </div>
+        </div>
+
+        <div class="callout note">
+          <div class="callout-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><circle cx="12" cy="7.5" r=".6" fill="currentColor"/></svg></div>
+          <div class="callout-body">
+            <span class="callout-title">Pick an editor</span>
+            <p>Any text editor works. <strong>VS Code</strong> with the official <strong>Go extension</strong>, which is maintained by the Go team, is a popular free choice. It formats your code when you save, suggests completions, and underlines mistakes as you type.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <section class="lesson-section" id="first-program">
+        <h2>Your first program</h2>
+        <div class="prose">
+          <p>
+            Every Go project lives in its own folder. Make a folder called <code>hello</code>, move into it,
+            and tell Go this folder is a new project with <code>go mod init</code>:
+          </p>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title is-shell">Terminal</span></div>
+          <pre><code class="language-sh">$ mkdir hello
+$ cd hello
+$ go mod init hello
+go: creating new go.mod: module hello</code></pre>
+        </div>
+        <div class="prose">
+          <p>Now create a file called <code>main.go</code> in that folder and type this in:</p>
+        </div>
+        <div class="code">
+          <div class="code-head">
+            <span class="code-title">hello/main.go</span>
+            <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/-zLu-3wim_O" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+          </div>
+          <pre><code class="language-go">package main
+
+import "fmt"
+
+func main() {
+	fmt.Println("Hello, Go!")
+}</code></pre>
+        </div>
+        <div class="prose">
+          <p>Run it:</p>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title is-shell">Terminal</span></div>
+          <pre><code class="language-sh">$ go run .
+Hello, Go!</code></pre>
+        </div>
+        <div class="prose">
+          <p>
+            That's a complete Go program. The <code>.</code> in <code>go run .</code> means
+            "the package in this folder". It's only five lines of real code, but each line has a job.
+            Click through the parts below to see what each one does.
+          </p>
+        </div>
+
+        <div class="viz" data-annotate>
+          <div class="viz-head"><span class="viz-title">Anatomy of a Go program</span><span class="viz-hint">Click a numbered part</span></div>
+          <div class="annotated-body">
+            <pre class="annotated-code"><code class="language-go"><span class="anno" data-title="package main" data-note="Every Go file starts by naming the &lt;strong&gt;package&lt;/strong&gt; it belongs to. A package is a group of related code. The name &lt;code&gt;main&lt;/code&gt; is special: it tells Go this is a program you can run, not a library for other code to use.">package main</span>
+
+<span class="anno" data-title="import &quot;fmt&quot;" data-note="Brings in the &lt;code&gt;fmt&lt;/code&gt; package (short for &lt;em&gt;format&lt;/em&gt;) from Go's standard library. It has the functions for printing text. You can only use packages that you import.">import "fmt"</span>
+
+<span class="anno" data-title="func main() {" data-note="Declares a &lt;strong&gt;function&lt;/strong&gt; named &lt;code&gt;main&lt;/code&gt;. When you run the program, Go starts here. The &lt;code&gt;{&lt;/code&gt; opens the function's body and must stay on the same line.">func main() {</span>
+	<span class="anno" data-title="fmt.Println(&quot;Hello, Go!&quot;)" data-note="Calls the &lt;code&gt;Println&lt;/code&gt; function from the &lt;code&gt;fmt&lt;/code&gt; package. It prints the text in quotes, then moves to a new line. Text inside double quotes is called a &lt;strong&gt;string&lt;/strong&gt;.">fmt.Println("Hello, Go!")</span>
+<span class="anno" data-title="}" data-note="The closing brace ends &lt;code&gt;main&lt;/code&gt;. When &lt;code&gt;main&lt;/code&gt; finishes, the whole program exits.">}</span></code></pre>
+            <div class="annotated-note"></div>
+          </div>
+        </div>
+
+        <div class="callout pitfall">
+          <div class="callout-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg></div>
+          <div class="callout-body">
+            <span class="callout-title">The opening brace must stay on the same line</span>
+            <p>In some languages you can put <code>{</code> on its own line. In Go that's a compile error, because Go automatically ends a statement at the end of a line.</p>
+            <div class="code">
+              <div class="code-head"><span class="code-title is-error">main.go — does not compile</span>
+                <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/9nQAvxKjKux" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+              </div>
+              <pre data-hl-bad="5-6"><code class="language-go">package main
+
+import "fmt"
+
+func main()
+{
+	fmt.Println("Hello, Go!")
+}</code></pre>
+              <div class="code-out is-error"><div class="code-out-label">Compiler error</div><pre>./main.go:6:1: syntax error: unexpected semicolon or newline before {</pre></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <section class="lesson-section" id="run-vs-build">
+        <h2><code>go run</code> vs <code>go build</code></h2>
+        <div class="prose">
+          <p>
+            Go gives you two everyday ways to turn code into a running program. Both compile your code.
+            The difference is <strong>what happens to the program afterwards</strong>. Switch between
+            them and press <strong>Play</strong>.
+          </p>
+        </div>
+
+        <div class="viz" data-viz="run-build">
+          <div class="viz-head">
+            <div class="seg" role="group" aria-label="Command">
+              <button type="button" class="is-on" data-mode="run" aria-pressed="true">go run .</button>
+              <button type="button" data-mode="build" aria-pressed="false">go build</button>
+            </div>
+            <span class="viz-hint">Watch what appears in the folder</span>
+          </div>
+          <div class="viz-stage">
+            <div class="rb-wrap">
+              <div class="flow">
+                <div class="flow-node tone-cyan" data-n="0"><strong>main.go</strong><small>your code</small></div>
+                <div class="flow-link" data-l="0"></div>
+                <div class="flow-node tone-violet" data-n="1"><strong>Compile</strong><small>check &amp; translate</small></div>
+                <div class="flow-link" data-l="1"></div>
+                <div class="flow-node tone-amber" data-n="2"><strong>Program</strong><small data-role="where">kept out of sight</small></div>
+                <div class="flow-link" data-l="2"></div>
+                <div class="flow-node tone-green" data-n="3"><strong>Run</strong><small data-role="when">immediately</small></div>
+              </div>
+              <div class="rb-bottom">
+                <div class="filetree" aria-label="Project folder">
+                  <ul>
+                    <li><span class="ft">hello/</span>
+                      <ul>
+                        <li><span class="ft file">go.mod</span></li>
+                        <li><span class="ft file go" data-f="src">main.go</span></li>
+                        <li data-f="bin" hidden><span class="ft file bin">hello <small>← your program</small></span></li>
+                      </ul>
+                    </li>
+                  </ul>
+                </div>
+                <div class="terminal" aria-live="polite">
+                  <div class="terminal-line"><span class="tok-prompt">$</span> <span data-role="cmd">go run .</span></div>
+                  <div class="terminal-out" data-role="out"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="viz-caption" data-role="caption">Press <strong>Play</strong> to see what <code>go run .</code> does.</div>
+          <div class="viz-controls">
+            <button class="btn btn-sm btn-accent" type="button" data-act="play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>Play</button>
+            <button class="btn btn-sm btn-ghost" type="button" data-act="reset">Reset</button>
+          </div>
+        </div>
+
+        <div class="prose">
+          <p>Here's the same thing in a real terminal. After <code>go build</code>, a new file named <code>hello</code> appears in the folder (on Windows it's <code>hello.exe</code>), and you can run it whenever you like:</p>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title is-shell">Terminal</span></div>
+          <pre><code class="language-sh">$ go build
+$ ls
+go.mod
+hello
+main.go
+$ ./hello
+Hello, Go!</code></pre>
+        </div>
+
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>Command</th><th>What it does</th><th>Use it when…</th></tr></thead>
+            <tbody>
+              <tr><td><code>go run .</code></td><td>Compiles and runs straight away. No program file appears in your folder.</td><td>You're writing and trying out code.</td></tr>
+              <tr><td><code>go build</code></td><td>Compiles and saves the program as a file in your folder. Nothing runs yet.</td><td>You want to share, deploy or run the program later.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <section class="lesson-section" id="packages">
+        <h2>Packages and imports</h2>
+        <div class="prose">
+          <p>
+            Go code is organised into <strong>packages</strong>. A package is just a folder of
+            <code>.go</code> files that belong together, and every file starts by naming its package.
+            Go comes with a large <strong>standard library</strong> of ready-made packages:
+            <code>fmt</code> for printing, <code>strings</code> for working with text,
+            <code>math</code> for maths, <code>net/http</code> for web servers, and many more.
+          </p>
+          <p>To use more than one package, list them inside <code>import ( … )</code>:</p>
+        </div>
+        <div class="code">
+          <div class="code-head">
+            <span class="code-title">main.go</span>
+            <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/htr8bRLprNO" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+          </div>
+          <pre data-hl="3-7"><code class="language-go">package main
+
+import (
+	"fmt"
+	"math"
+	"strings"
+)
+
+func main() {
+	fmt.Println(strings.ToUpper("gopher"))
+	fmt.Println(math.Sqrt(16))
+}</code></pre>
+          <div class="code-out"><div class="code-out-label">Output</div><pre>GOPHER
+4</pre></div>
+        </div>
+        <div class="prose">
+          <p>
+            You use what's inside a package by writing the package name, a dot, and then the name you
+            want: <code>strings.ToUpper</code>, <code>math.Sqrt</code>. Notice that both of those
+            names start with a <strong>capital letter</strong>. That's not a style choice.
+          </p>
+        </div>
+
+        <h3 id="exported-names">Capital letters mean "public"</h3>
+        <div class="prose">
+          <p>
+            Go has no <code>public</code> or <code>private</code> keywords. Instead, a name that starts
+            with a capital letter is <strong>exported</strong>: code in other packages can use it.
+            A name that starts with a lowercase letter is <strong>unexported</strong>: it can only be used
+            inside its own package.
+          </p>
+        </div>
+        <div class="compare">
+          <div class="tone-green">
+            <span class="compare-label">✓ Exported — usable outside the package</span>
+            <div class="pill-row"><span class="pill"><code>fmt.Println</code></span><span class="pill"><code>strings.ToUpper</code></span><span class="pill"><code>math.Pi</code></span></div>
+          </div>
+          <div class="tone-coral">
+            <span class="compare-label">✗ Unexported — internal to the package</span>
+            <div class="pill-row"><span class="pill"><code>fmt.println</code></span><span class="pill"><code>greeting.shout</code></span></div>
+          </div>
+        </div>
+        <div class="prose">
+          <p>So if you type <code>println</code> with a small <code>p</code>, Go refuses to compile, and the error message even suggests the fix:</p>
+        </div>
+        <div class="code">
+          <div class="code-head">
+            <span class="code-title is-error">main.go — does not compile</span>
+            <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/bvPasjcIPr0" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+          </div>
+          <pre data-hl-bad="6"><code class="language-go">package main
+
+import "fmt"
+
+func main() {
+	fmt.println("Hello, Go!")
+}</code></pre>
+          <div class="code-out is-error"><div class="code-out-label">Compiler error</div><pre>./main.go:6:6: undefined: fmt.println (but have Println)</pre></div>
+        </div>
+
+        <h3 id="unused">Go doesn't allow clutter</h3>
+        <div class="prose">
+          <p>
+            Go is strict about tidiness. An import you don't use, or a variable you create and never use,
+            is a <strong>compile error</strong>, not just a warning. It can feel fussy at first, but it means
+            Go code never collects dead leftovers.
+          </p>
+        </div>
+        <div class="compare">
+          <div class="code">
+            <div class="code-head"><span class="code-title is-error">unused import</span>
+              <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/nYW9UZo6R1g" target="_blank" rel="noopener" aria-label="Run unused import example in Playground"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run</span></a></div>
+            </div>
+            <pre data-hl-bad="5"><code class="language-go">package main
+
+import (
+	"fmt"
+	"os"
+)
+
+func main() {
+	fmt.Println("hi")
+}</code></pre>
+            <div class="code-out is-error"><div class="code-out-label">Compiler error</div><pre>./main.go:5:2: "os" imported and not used</pre></div>
+          </div>
+          <div class="code">
+            <div class="code-head"><span class="code-title is-error">unused variable</span>
+              <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/RX916sTD4cr" target="_blank" rel="noopener" aria-label="Run unused variable example in Playground"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run</span></a></div>
+            </div>
+            <pre data-hl-bad="4"><code class="language-go">package main
+
+func main() {
+	name := "Gopher"
+}</code></pre>
+            <div class="code-out is-error"><div class="code-out-label">Compiler error</div><pre>./main.go:4:2: declared and not used: name</pre></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <section class="lesson-section" id="modules">
+        <h2>Modules: your project's home</h2>
+        <div class="prose">
+          <p>
+            When you ran <code>go mod init hello</code>, Go created a small file called
+            <code>go.mod</code>. That file turns the folder into a <strong>module</strong>: one project,
+            with a name and a Go version. Here is the whole file:
+          </p>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title">hello/go.mod</span></div>
+          <pre><code class="language-text">module hello
+
+go 1.26.8</code></pre>
+        </div>
+        <div class="prose">
+          <p>
+            As a project grows, you split it into several packages, one per folder. The module name becomes
+            the start of every package's <strong>import path</strong>. Here's a project with its own
+            <code>greeting</code> package:
+          </p>
+        </div>
+
+        <div class="module-map">
+          <div class="filetree" aria-label="greet project folder">
+            <ul>
+              <li><span class="ft">greet/</span>
+                <ul>
+                  <li><span class="ft file">go.mod <small>module example.com/greet</small></span></li>
+                  <li><span class="ft file go">main.go <small>package main</small></span></li>
+                  <li><span class="ft">greeting/</span>
+                    <ul><li><span class="ft file go">greeting.go <small>package greeting</small></span></li></ul>
+                  </li>
+                </ul>
+              </li>
+            </ul>
+          </div>
+          <div class="module-arrow" aria-hidden="true">
+            <span>import path</span>
+            <code>example.com/greet/greeting</code>
+            <small>module name + folder</small>
+          </div>
+        </div>
+
+        <div class="tabs" data-tabs>
+          <div class="tab-list">
+            <button class="tab" data-tab="g1" aria-selected="true">greeting/greeting.go</button>
+            <button class="tab" data-tab="g2">main.go</button>
+          </div>
+          <div class="tab-panel" data-panel="g1">
+            <div class="code">
+              <div class="code-head"><span class="code-title">greet/greeting/greeting.go</span>
+                <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/9XBzfinuAiM" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+              </div>
+              <pre><code class="language-go">package greeting
+
+// Hello is exported: it starts with a capital letter,
+// so code in other packages can call it.
+func Hello(name string) string {
+	return "Hello, " + name + "!"
+}
+
+// shout is unexported: only code inside package greeting can use it.
+func shout(s string) string {
+	return s + "!!!"
+}</code></pre>
+            </div>
+          </div>
+          <div class="tab-panel" data-panel="g2" hidden>
+            <div class="code">
+              <div class="code-head"><span class="code-title">greet/main.go</span>
+                <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/9XBzfinuAiM" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+              </div>
+              <pre data-hl="6"><code class="language-go">package main
+
+import (
+	"fmt"
+
+	"example.com/greet/greeting"
+)
+
+func main() {
+	fmt.Println(greeting.Hello("Gopher"))
+}</code></pre>
+              <div class="code-out"><div class="code-out-label">Output</div><pre>Hello, Gopher!</pre></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="prose">
+          <p>If <code>main.go</code> tries to call the lowercase <code>greeting.shout</code> instead, the compiler stops it, because <code>shout</code> is private to the <code>greeting</code> package:</p>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title is-shell">Terminal</span></div>
+          <pre><code class="language-sh">$ go run .
+# example.com/greet
+./main.go:10:23: undefined: greeting.shout</code></pre>
+        </div>
+
+        <details class="deep-dive">
+          <summary><span class="dd-tag">Deep dive</span>Using other people's packages</summary>
+          <div class="deep-dive-body prose">
+            <p>
+              Module names usually look like web addresses, such as <code>github.com/you/project</code>.
+              That's how Go finds code that isn't in the standard library. To use a third-party package,
+              import it by its path and run <code>go mod tidy</code> (or <code>go get &lt;path&gt;</code>).
+              Go downloads it and records the dependency and its version in <code>go.mod</code>.
+            </p>
+            <p>
+              Go also writes a <code>go.sum</code> file next to <code>go.mod</code>. It stores checksums of
+              every dependency, so if a downloaded package ever changes unexpectedly, Go notices.
+              Commit both files to version control.
+            </p>
+          </div>
+        </details>
+      </section>
+
+      <!-- ============================================================ -->
+      <section class="lesson-section" id="tools">
+        <h2>Built-in helpers: <code>go fmt</code> and <code>go vet</code></h2>
+        <div class="prose">
+          <p>
+            The <code>go</code> command comes with tools that clean up and check your code. You'll use
+            two of them constantly.
+          </p>
+        </div>
+
+        <h3 id="go-fmt"><code>go fmt</code> formats your code</h3>
+        <div class="prose">
+          <p>
+            Go has one official layout for code, and <code>go fmt</code> rewrites your files to match it:
+            indentation, spacing, where braces go. Nobody on a Go team argues about formatting, because the
+            tool decides. Most editors run it every time you save.
+          </p>
+        </div>
+        <div class="tabs" data-tabs>
+          <div class="tab-list">
+            <button class="tab" data-tab="before" aria-selected="true">Before</button>
+            <button class="tab" data-tab="after">After <code>go fmt</code></button>
+          </div>
+          <div class="tab-panel" data-panel="before">
+            <div class="code" data-no-copy>
+              <div class="code-head"><span class="code-title">main.go — messy</span></div>
+              <pre><code class="language-go">package main
+import "fmt"
+func main(){
+fmt.Println("tidy")
+    }</code></pre>
+            </div>
+          </div>
+          <div class="tab-panel" data-panel="after" hidden>
+            <div class="code">
+              <div class="code-head"><span class="code-title">main.go — after go fmt</span></div>
+              <pre><code class="language-go">package main
+
+import "fmt"
+
+func main() {
+	fmt.Println("tidy")
+}</code></pre>
+            </div>
+          </div>
+        </div>
+
+        <h3 id="go-vet"><code>go vet</code> spots likely bugs</h3>
+        <div class="prose">
+          <p>
+            Some code compiles fine but is almost certainly wrong. <code>go vet</code> looks for those
+            mistakes. Before you reveal the answer, what do you think this program prints?
+          </p>
+        </div>
+        <div class="code predict" data-predict>
+          <div class="code-head"><span class="code-title">main.go</span>
+            <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/OCowZ0bPNNf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+          </div>
+          <pre data-hl="7"><code class="language-go">package main
+
+import "fmt"
+
+func main() {
+	name := "Gopher"
+	fmt.Printf("Hello, %d\n", name)
+}</code></pre>
+          <div class="predict-actions"><span>Make a guess, then check.</span><button class="btn" data-reveal>Show output</button></div>
+          <div class="code-out"><div class="code-out-label">Output</div><pre>Hello, %!d(string=Gopher)</pre></div>
+        </div>
+        <div class="prose">
+          <p>
+            <code>%d</code> means "print a whole number here", but <code>name</code> holds text. The
+            program still runs, but it prints garbage. <code>go vet</code> catches the mistake before you
+            ship it:
+          </p>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title is-shell">Terminal</span></div>
+          <pre><code class="language-sh">$ go vet
+main.go:7:21: fmt.Printf format %d has arg name of wrong type string</code></pre>
+        </div>
+        <div class="callout tip">
+          <div class="callout-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></div>
+          <div class="callout-body">
+            <span class="callout-title">A good habit</span>
+            <p>Run <code>go vet ./...</code> before you commit. The <code>./...</code> pattern means "every package in this folder and all its sub-folders".</p>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+            <tbody>
+              <tr><td><code>go mod init &lt;name&gt;</code></td><td>Starts a new module (creates <code>go.mod</code>).</td></tr>
+              <tr><td><code>go run .</code></td><td>Compiles and runs the program in this folder.</td></tr>
+              <tr><td><code>go build</code></td><td>Compiles the program and saves it as a file.</td></tr>
+              <tr><td><code>go fmt ./...</code></td><td>Formats all your code the standard way.</td></tr>
+              <tr><td><code>go vet ./...</code></td><td>Reports code that is probably a bug.</td></tr>
+              <tr><td><code>go test ./...</code></td><td>Runs your tests. You'll learn this in the <a href="advanced.html#testing">testing lesson</a>.</td></tr>
+              <tr><td><code>go mod tidy</code></td><td>Adds missing dependencies and removes unused ones.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <section class="lesson-section" id="check">
+        <h2>Check your understanding</h2>
+
+        <div class="quiz" data-quiz>
+          <span class="quiz-tag">Question 1 of 3</span>
+          <p class="quiz-q">Which line tells Go that this file is a program you can run?</p>
+          <div class="quiz-options">
+            <button class="quiz-option" data-why="This imports the printing package. It doesn't make the file runnable."><code>import "fmt"</code></button>
+            <button class="quiz-option" data-correct><code>package main</code></button>
+            <button class="quiz-option" data-why="Every package can have functions. It's the package name that makes the file runnable."><code>func Hello()</code></button>
+          </div>
+          <div class="quiz-feedback"><code>package main</code> marks a runnable program, and Go starts it at <code>func main()</code>.</div>
+        </div>
+
+        <div class="quiz" data-quiz>
+          <span class="quiz-tag">Question 2 of 3</span>
+          <p class="quiz-q">A package called <code>shapes</code> defines <code>func area()</code> and <code>func Perimeter()</code>. Which one can your <code>main</code> package call?</p>
+          <div class="quiz-options">
+            <button class="quiz-option" data-why="area starts with a lowercase letter, so it's unexported and private to shapes.">Only <code>shapes.area()</code></button>
+            <button class="quiz-option" data-correct>Only <code>shapes.Perimeter()</code></button>
+            <button class="quiz-option" data-why="Only names that start with a capital letter are visible outside their package.">Both of them</button>
+          </div>
+          <div class="quiz-feedback">Names that start with a capital letter are exported. <code>Perimeter</code> is visible outside the package and <code>area</code> is not.</div>
+        </div>
+
+        <div class="quiz" data-quiz>
+          <span class="quiz-tag">Question 3 of 3</span>
+          <p class="quiz-q">You want a program file you can copy to a server and run there later. Which command do you use?</p>
+          <div class="quiz-options">
+            <button class="quiz-option" data-why="go run compiles and runs immediately, but it doesn't leave a program file in your folder."><code>go run .</code></button>
+            <button class="quiz-option" data-why="go vet looks for bugs. It doesn't produce a program."><code>go vet</code></button>
+            <button class="quiz-option" data-correct><code>go build</code></button>
+          </div>
+          <div class="quiz-feedback"><code>go build</code> saves a standalone executable you can copy and run anywhere with the same operating system and processor type.</div>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="recap">
+        <div class="recap">
+          <h2 class="recap-title">Key takeaways</h2>
+          <ol>
+            <li>Go is a compiled language. The compiler checks all your code first, then produces a single program file.</li>
+            <li>Every project is a <strong>module</strong>, started with <code>go mod init</code>. Every file belongs to a <strong>package</strong>.</li>
+            <li>A runnable program needs <code>package main</code> and a <code>func main()</code>, which is where it starts.</li>
+            <li>Names that start with a capital letter are exported (public). Lowercase names stay private to their package.</li>
+            <li>Unused imports and unused variables are compile errors.</li>
+            <li><code>go run</code> is for trying things out, and <code>go build</code> gives you a program to keep. <code>go fmt</code> and <code>go vet</code> keep your code clean and correct.</li>
+          </ol>
+        </div>
+      </section>
+
+      <div data-pager></div>
+    </div>
+  </main>
+
+  <nav class="toc" data-toc aria-label="On this page"></nav>
+</div>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-about">
+      <a class="brand" href="index.html"><span class="brand-mark">Go</span><span class="brand-name">Learn Go, <span>Visually</span></span></a>
+      <p>A free, visual course that teaches Go from zero, with interactive diagrams and real, tested code.</p>
+    </div>
+    <div>
+      <h4>Learn the language</h4>
+      <ul>
+        <li><a href="start.html">Getting Started</a></li>
+        <li><a href="basics.html">Variables, Types &amp; Control Flow</a></li>
+        <li><a href="functions.html">Functions</a></li>
+        <li><a href="collections.html">Arrays, Slices &amp; Maps</a></li>
+        <li><a href="core.html">Structs, Pointers &amp; Methods</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Keep going</h4>
+      <ul>
+        <li><a href="interfaces.html">Interfaces</a></li>
+        <li><a href="errors.html">Error Handling</a></li>
+        <li><a href="concurrency.html">Goroutines &amp; Channels</a></li>
+        <li><a href="advanced.html">Generics, Context &amp; Testing</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Build &amp; practice</h4>
+      <ul>
+        <li><a href="rest-api.html">Build a REST API</a></li>
+        <li><a href="grpc-api.html">gRPC Services</a></li>
+        <li><a href="operators.html">Kubernetes Operators</a></li>
+        <li><a href="coding-interview.html">Practice Problems</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-note">
+    <span class="verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Every example on this page was compiled and run with Go 1.26 before publishing.</span>
+    <span>Made by <a href="https://github.com/r4rajat">Rajat Gupta</a> · Not affiliated with the Go project</span>
+  </div>
+</footer>
+
+<script src="assets/js/ui.js"></script>
+<script src="assets/js/start.js"></script>
+</body>
+</html>
