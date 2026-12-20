@@ -3,16 +3,229 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Learn Go, Visually — a free, beginner-friendly Go course with interactive visuals</title>
-<meta name="description" content="Learn the Go programming language from zero. Short lessons, interactive diagrams and animations, and real, tested code you can run in your browser.">
+<title>Learn Go, Visually — Free Interactive Go 1.26 Course</title>
+<meta name="description" content="Learn Go from zero with interactive diagrams, animations, quizzes, and verified Go 1.26 code linked to the Go Playground. Free and open source.">
+<meta name="author" content="Rajat Gupta">
+<meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#00add8">
-<meta property="og:title" content="Learn Go, Visually">
-<meta property="og:description" content="A free, visual course that takes you from your first line of Go to building real APIs.">
+<link rel="canonical" href="https://learn-go.r4rajat.com/">
+<meta property="og:site_name" content="Learn Go, Visually">
+<meta property="og:locale" content="en_US">
 <meta property="og:type" content="website">
+<meta property="og:title" content="Learn Go, Visually — Free Interactive Go 1.26 Course">
+<meta property="og:description" content="Learn Go from zero with interactive diagrams, animations, quizzes, and verified Go 1.26 code linked to the Go Playground. Free and open source.">
+<meta property="og:url" content="https://learn-go.r4rajat.com/">
+<meta property="og:image" content="https://learn-go.r4rajat.com/assets/img/og-image.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1344">
+<meta property="og:image:height" content="756">
+<meta property="og:image:alt" content="Learn Go, Visually — free interactive Go 1.26 course with visual diagrams and verified code">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Learn Go, Visually — Free Interactive Go 1.26 Course">
+<meta name="twitter:description" content="Learn Go from zero with interactive diagrams, animations, quizzes, and verified Go 1.26 code linked to the Go Playground. Free and open source.">
+<meta name="twitter:image" content="https://learn-go.r4rajat.com/assets/img/og-image.jpg">
+<meta name="twitter:image:alt" content="Learn Go, Visually — free interactive Go 1.26 course with visual diagrams and verified code">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/img/icon-1024.jpg" type="image/jpeg" sizes="1024x1024">
+<link rel="apple-touch-icon" href="assets/img/icon-1024.jpg">
+<link rel="manifest" href="site.webmanifest">
 <link rel="stylesheet" href="assets/css/style.css">
 <link rel="stylesheet" href="assets/css/home.css">
 <script src="assets/js/theme.js"></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://learn-go.r4rajat.com/#website",
+      "name": "Learn Go, Visually",
+      "url": "https://learn-go.r4rajat.com/",
+      "description": "Learn Go from zero with interactive diagrams, animations, quizzes, and verified Go 1.26 code linked to the Go Playground. Free and open source.",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://learn-go.r4rajat.com/#author"
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://learn-go.r4rajat.com/#author",
+      "name": "Rajat Gupta",
+      "url": "https://github.com/r4rajat",
+      "email": "mailto:hello@r4rajat.com"
+    },
+    {
+      "@type": "Course",
+      "@id": "https://learn-go.r4rajat.com/#course",
+      "name": "Learn Go, Visually",
+      "description": "Learn Go from zero with interactive diagrams, animations, quizzes, and verified Go 1.26 code linked to the Go Playground. Free and open source.",
+      "url": "https://learn-go.r4rajat.com/",
+      "image": "https://learn-go.r4rajat.com/assets/img/og-image.jpg",
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "educationalLevel": "Beginner to Advanced",
+      "teaches": [
+        "Go programming language (Go 1.26)",
+        "Variables, types, control flow, slices, maps, structs, and interfaces",
+        "Concurrency with goroutines, channels, select, and mutexes",
+        "Generics, context cancellation, and testing",
+        "Building REST APIs, gRPC services, and Kubernetes Operators in Go"
+      ],
+      "provider": {
+        "@type": "Person",
+        "@id": "https://learn-go.r4rajat.com/#author",
+        "name": "Rajat Gupta",
+        "url": "https://github.com/r4rajat"
+      },
+      "author": {
+        "@id": "https://learn-go.r4rajat.com/#author"
+      },
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD",
+        "category": "Free"
+      },
+      "hasPart": [
+        {
+          "@type": "LearningResource",
+          "name": "Getting Started with Go",
+          "url": "https://learn-go.r4rajat.com/start.html",
+          "description": "Install Go, write and run your first program, learn go run vs go build, packages, imports, modules, go fmt, and go vet with interactive visuals.",
+          "educationalLevel": "Beginner",
+          "isAccessibleForFree": true
+        },
+        {
+          "@type": "LearningResource",
+          "name": "Variables, Types & Control Flow",
+          "url": "https://learn-go.r4rajat.com/basics.html",
+          "description": "Master Go variables, zero values, types, iota, fmt verbs, scope, if, switch, for loops, functions, closures, and defer with visuals and Go 1.26 code.",
+          "educationalLevel": "Beginner",
+          "isAccessibleForFree": true
+        },
+        {
+          "@type": "LearningResource",
+          "name": "Arrays, Slices & Maps",
+          "url": "https://learn-go.r4rajat.com/collections.html",
+          "description": "Learn Go arrays, slices, append, len and cap, shared backing arrays, maps, comma-ok, for-range, strings, and runes with interactive diagrams.",
+          "educationalLevel": "Beginner",
+          "isAccessibleForFree": true
+        },
+        {
+          "@type": "LearningResource",
+          "name": "Structs, Pointers & Methods",
+          "url": "https://learn-go.r4rajat.com/core.html",
+          "description": "Understand Go structs, value vs pointer receivers, embedding, struct tags, slices, interfaces, and error handling with interactive visuals.",
+          "educationalLevel": "Beginner",
+          "isAccessibleForFree": true
+        },
+        {
+          "@type": "LearningResource",
+          "name": "Interfaces",
+          "url": "https://learn-go.r4rajat.com/interfaces.html",
+          "description": "Learn Go interfaces from scratch: implicit satisfaction, any, type assertions, type switches, io.Reader, and the nil-interface gotcha with diagrams.",
+          "educationalLevel": "Intermediate",
+          "isAccessibleForFree": true
+        },
+        {
+          "@type": "LearningResource",
+          "name": "Goroutines & Channels",
+          "url": "https://learn-go.r4rajat.com/concurrency.html",
+          "description": "Master Go concurrency visually: goroutines, WaitGroups, channels, select, timeouts, data races, mutexes, worker pools, and pipelines in Go 1.26.",
+          "educationalLevel": "Intermediate",
+          "isAccessibleForFree": true
+        },
+        {
+          "@type": "LearningResource",
+          "name": "Generics, Context & Testing",
+          "url": "https://learn-go.r4rajat.com/advanced.html",
+          "description": "Learn Go generics, type constraints, comparable, context cancellation and timeouts, table-driven tests, benchmarks, and fuzzing with visuals.",
+          "educationalLevel": "Intermediate",
+          "isAccessibleForFree": true
+        },
+        {
+          "@type": "LearningResource",
+          "name": "Build a REST API",
+          "url": "https://learn-go.r4rajat.com/rest-api.html",
+          "description": "Build a JSON todo REST API in Go using net/http, routing, validation, middleware, and httptest, then compare with Gin and MongoDB CRUD.",
+          "educationalLevel": "Intermediate",
+          "isAccessibleForFree": true
+        },
+        {
+          "@type": "LearningResource",
+          "name": "gRPC Services",
+          "url": "https://learn-go.r4rajat.com/grpc-api.html",
+          "description": "Learn gRPC in Go step by step: Protocol Buffers, service definitions, unary and streaming RPCs, servers, and clients with interactive visuals.",
+          "educationalLevel": "Intermediate",
+          "isAccessibleForFree": true
+        },
+        {
+          "@type": "LearningResource",
+          "name": "Kubernetes Operators",
+          "url": "https://learn-go.r4rajat.com/operators.html",
+          "description": "Build a Kubernetes operator in Go for AWS EC2: Kubebuilder, CRDs, admission webhooks, reconcile loops, finalizers, AWS SDK v2, and envtest.",
+          "educationalLevel": "Advanced",
+          "isAccessibleForFree": true
+        },
+        {
+          "@type": "LearningResource",
+          "name": "Practice Problems",
+          "url": "https://learn-go.r4rajat.com/coding-interview.html",
+          "description": "Explore an interactive generic Go LRU cache with sharded RWMutex striping, plus 72 Go coding interview problems with solutions and Playground links.",
+          "educationalLevel": "Intermediate",
+          "isAccessibleForFree": true
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://learn-go.r4rajat.com/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Do I need to install anything?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Not to start. Every runnable example has a Run in Playground button that opens it in the official Go Playground in your browser. Lesson 1 shows you how to install Go when you're ready to write your own programs."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is it really free?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. There's no account and no paywall. The site is open source on GitHub, and corrections are welcome."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How is my progress saved?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "When you mark a lesson complete, it's stored in your browser's local storage on this device. Nothing is sent anywhere."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which version of Go does this teach?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Go 1.26. Every example was compiled and run with a real Go 1.26 toolchain, and the output you see is the real output, including the error messages."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why is there no \"Run\" button on the page itself?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The Go Playground's compile service doesn't accept requests from other websites, and its pages can't be embedded in a frame. So each example links to a saved Playground copy that you can edit and run, and shows its verified output right here."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
 </head>
 <body class="home" data-lesson="home">
 <a class="skip-link" href="#main">Skip to content</a>

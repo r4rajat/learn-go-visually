@@ -3,13 +3,110 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Goroutines &amp; Channels — Learn Go, Visually</title>
-<meta name="description" content="Learn Go concurrency from scratch: start goroutines, wait for them with sync.WaitGroup, pass values with channels, use select and timeouts, fix data races with a mutex, and build worker pools and pipelines.">
+<title>Go Goroutines &amp; Channels — Learn Go, Visually</title>
+<meta name="description" content="Master Go concurrency visually: goroutines, WaitGroups, channels, select, timeouts, data races, mutexes, worker pools, and pipelines in Go 1.26.">
+<meta name="author" content="Rajat Gupta">
+<meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#00add8">
+<link rel="canonical" href="https://learn-go.r4rajat.com/concurrency.html">
+<meta property="og:site_name" content="Learn Go, Visually">
+<meta property="og:locale" content="en_US">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Go Goroutines &amp; Channels — Learn Go, Visually">
+<meta property="og:description" content="Master Go concurrency visually: goroutines, WaitGroups, channels, select, timeouts, data races, mutexes, worker pools, and pipelines in Go 1.26.">
+<meta property="og:url" content="https://learn-go.r4rajat.com/concurrency.html">
+<meta property="og:image" content="https://learn-go.r4rajat.com/assets/img/og-image.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1344">
+<meta property="og:image:height" content="756">
+<meta property="og:image:alt" content="Learn Go, Visually — free interactive Go 1.26 course with visual diagrams and verified code">
+<meta property="article:modified_time" content="2026-12-20">
+<meta property="article:section" content="Learn the language">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Go Goroutines &amp; Channels — Learn Go, Visually">
+<meta name="twitter:description" content="Master Go concurrency visually: goroutines, WaitGroups, channels, select, timeouts, data races, mutexes, worker pools, and pipelines in Go 1.26.">
+<meta name="twitter:image" content="https://learn-go.r4rajat.com/assets/img/og-image.jpg">
+<meta name="twitter:image:alt" content="Learn Go, Visually — free interactive Go 1.26 course with visual diagrams and verified code">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/img/icon-1024.jpg" type="image/jpeg" sizes="1024x1024">
+<link rel="apple-touch-icon" href="assets/img/icon-1024.jpg">
+<link rel="manifest" href="site.webmanifest">
 <link rel="stylesheet" href="assets/css/style.css">
 <link rel="stylesheet" href="assets/css/lessons/concurrency.css">
 <script src="assets/js/theme.js"></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "@id": "https://learn-go.r4rajat.com/concurrency.html#article",
+      "headline": "Go Goroutines & Channels",
+      "name": "Goroutines & Channels",
+      "description": "Master Go concurrency visually: goroutines, WaitGroups, channels, select, timeouts, data races, mutexes, worker pools, and pipelines in Go 1.26.",
+      "url": "https://learn-go.r4rajat.com/concurrency.html",
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://learn-go.r4rajat.com/concurrency.html"
+      },
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://learn-go.r4rajat.com/assets/img/og-image.jpg",
+        "width": 1344,
+        "height": 756
+      },
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "proficiencyLevel": "Intermediate",
+      "keywords": "Go concurrency, goroutines, Go channels, buffered vs unbuffered channel, sync.WaitGroup, Go select, data race, sync.Mutex, worker pool, pipeline",
+      "dateModified": "2026-12-20",
+      "author": {
+        "@type": "Person",
+        "@id": "https://learn-go.r4rajat.com/#author",
+        "name": "Rajat Gupta",
+        "url": "https://github.com/r4rajat",
+        "email": "mailto:hello@r4rajat.com"
+      },
+      "publisher": {
+        "@type": "Person",
+        "@id": "https://learn-go.r4rajat.com/#author",
+        "name": "Rajat Gupta",
+        "url": "https://github.com/r4rajat"
+      },
+      "isPartOf": {
+        "@type": "Course",
+        "@id": "https://learn-go.r4rajat.com/#course",
+        "name": "Learn Go, Visually",
+        "url": "https://learn-go.r4rajat.com/"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://learn-go.r4rajat.com/concurrency.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Learn Go, Visually",
+          "item": "https://learn-go.r4rajat.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Learn the language",
+          "item": "https://learn-go.r4rajat.com/#curriculum"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Goroutines & Channels",
+          "item": "https://learn-go.r4rajat.com/concurrency.html"
+        }
+      ]
+    }
+  ]
+}
+</script>
 </head>
 <body data-lesson="concurrency">
 <a class="skip-link" href="#main">Skip to content</a>
