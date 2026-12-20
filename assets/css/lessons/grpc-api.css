@@ -1,0 +1,466 @@
+/* gRPC Services — lesson-specific visuals (uses design tokens from style.css) */
+
+/* Shared endpoint & field card */
+.recon-box {
+  min-width: 140px;
+  padding: 0.95rem 1.15rem;
+  border-radius: var(--r);
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  text-align: center;
+  transition:
+    border-color var(--dur) var(--ease),
+    background-color var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease),
+    opacity var(--dur) var(--ease),
+    transform var(--dur) var(--ease);
+}
+
+.recon-box-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  margin-bottom: 0.45rem;
+}
+
+.recon-field {
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  color: var(--text-2);
+  line-height: 1.4;
+}
+
+.recon-field .val {
+  font-weight: 650;
+  color: var(--text);
+}
+
+/* ---------- 1. Unary RPC visual ---------- */
+.unary-viz {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.1rem;
+  flex-wrap: wrap;
+}
+
+.unary-viz .recon-box {
+  min-width: 164px;
+}
+
+.unary-viz .recon-box.is-waiting {
+  opacity: 0.42;
+}
+
+.unary-viz .recon-box.is-sending {
+  opacity: 1;
+  border-color: var(--cyan);
+  background: var(--cyan-soft);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--cyan) 18%, transparent), var(--shadow-sm);
+  transform: translateY(-2px);
+}
+
+.unary-viz .recon-box.is-sending .recon-box-title {
+  color: var(--cyan-ink);
+}
+
+.unary-viz .recon-box.is-done {
+  opacity: 1;
+  border-color: var(--green);
+  background: var(--green-soft);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--green) 18%, transparent), var(--shadow-sm);
+  transform: translateY(-2px);
+}
+
+.unary-viz .recon-box.is-done .recon-box-title {
+  color: var(--green-ink);
+}
+
+.unary-wire {
+  position: relative;
+  flex: 1 1 140px;
+  max-width: 220px;
+  min-width: 120px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.unary-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  margin-top: -1px;
+  background: repeating-linear-gradient(90deg, var(--border-strong) 0 6px, transparent 6px 11px);
+}
+
+.unary-glyph {
+  position: relative;
+  z-index: 1;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text-3);
+  font-size: 0.95rem;
+  line-height: 1;
+  transition: opacity 0.2s ease;
+}
+
+.unary-packet {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--r-full);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.unary-req {
+  left: 0;
+  background: var(--cyan);
+  color: var(--text-inverse);
+}
+
+.unary-res {
+  right: 0;
+  background: var(--green);
+  color: var(--text-inverse);
+}
+
+.unary-wire.is-sending .unary-glyph,
+.unary-wire.is-returning .unary-glyph {
+  opacity: 0;
+}
+
+.unary-wire.is-sending .unary-req {
+  animation: grpc-send-right 0.55s var(--ease-in-out) forwards;
+}
+
+.unary-wire.is-returning .unary-res {
+  animation: grpc-send-left 0.55s var(--ease-in-out) forwards;
+}
+
+/* ---------- 2. Protocol Buffers field inspector ---------- */
+.proto-fields {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.proto-field {
+  min-width: 142px;
+  cursor: pointer;
+}
+
+.proto-field:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-2px);
+}
+
+.proto-field.is-selected {
+  border-color: var(--cyan);
+  background: var(--cyan-soft);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--cyan) 18%, transparent), var(--shadow-sm);
+  transform: translateY(-2px);
+}
+
+.proto-field.is-selected .recon-box-title {
+  color: var(--cyan-ink);
+}
+
+.proto-field.is-selected .recon-field .val {
+  color: var(--cyan-ink);
+}
+
+/* ---------- 3. Streaming patterns diagram ---------- */
+.streaming-viz {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.1rem;
+  flex-wrap: wrap;
+}
+
+.stream-endpoint {
+  min-width: 132px;
+  flex: none;
+}
+
+.streaming-viz.server .stream-endpoint,
+.streaming-viz.client .stream-endpoint,
+.streaming-viz.bidirectional .stream-endpoint {
+  border-color: var(--border-strong);
+}
+
+.streaming-viz.server .stream-endpoint-res,
+.streaming-viz.bidirectional .stream-endpoint {
+  border-color: var(--green);
+}
+
+.streaming-viz.client .stream-endpoint-req,
+.streaming-viz.bidirectional .stream-endpoint-req {
+  border-color: var(--cyan);
+}
+
+.stream-channels {
+  flex: 1 1 240px;
+  min-width: 210px;
+  max-width: 340px;
+  display: grid;
+  gap: 0.85rem;
+}
+
+.stream-lane {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.stream-lane-label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 650;
+  color: var(--text-3);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.stream-lane-req .stream-lane-label {
+  justify-content: flex-start;
+}
+
+.stream-lane-res .stream-lane-label {
+  justify-content: flex-end;
+}
+
+.stream-track {
+  position: relative;
+  height: 30px;
+  border-radius: var(--r-full);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.stream-track::before {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: 50%;
+  height: 2px;
+  margin-top: -1px;
+  background: repeating-linear-gradient(90deg, var(--border-strong) 0 6px, transparent 6px 12px);
+}
+
+.stream-packet {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 0.16rem 0.5rem;
+  border-radius: var(--r-full);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+  opacity: 0;
+}
+
+.stream-lane-req .stream-packet {
+  left: 6px;
+  background: var(--cyan);
+  color: var(--text-inverse);
+}
+
+.stream-lane-res .stream-packet {
+  right: 6px;
+  background: var(--green);
+  color: var(--text-inverse);
+}
+
+/* Server streaming: 1 request →, stream of responses ← */
+.streaming-viz.server .stream-lane-req .stream-track {
+  border-color: color-mix(in srgb, var(--cyan) 45%, var(--border));
+  background: color-mix(in srgb, var(--cyan-soft) 45%, var(--surface));
+}
+
+.streaming-viz.server .stream-lane-res .stream-track {
+  border-color: color-mix(in srgb, var(--green) 45%, var(--border));
+  background: color-mix(in srgb, var(--green-soft) 45%, var(--surface));
+}
+
+.streaming-viz.server .stream-lane-req .stream-p1 {
+  animation: grpc-flow-right 2.4s var(--ease-in-out) infinite;
+}
+
+.streaming-viz.server .stream-lane-res .stream-p1 {
+  animation: grpc-flow-left 2.4s linear infinite;
+}
+
+.streaming-viz.server .stream-lane-res .stream-p2 {
+  animation: grpc-flow-left 2.4s linear 0.8s infinite;
+}
+
+.streaming-viz.server .stream-lane-res .stream-p3 {
+  animation: grpc-flow-left 2.4s linear 1.6s infinite;
+}
+
+/* Client streaming: stream of requests →, 1 response ← */
+.streaming-viz.client .stream-lane-req .stream-track {
+  border-color: color-mix(in srgb, var(--cyan) 45%, var(--border));
+  background: color-mix(in srgb, var(--cyan-soft) 45%, var(--surface));
+}
+
+.streaming-viz.client .stream-lane-res .stream-track {
+  border-color: color-mix(in srgb, var(--green) 45%, var(--border));
+  background: color-mix(in srgb, var(--green-soft) 45%, var(--surface));
+}
+
+.streaming-viz.client .stream-lane-req .stream-p1 {
+  animation: grpc-flow-right 2.4s linear infinite;
+}
+
+.streaming-viz.client .stream-lane-req .stream-p2 {
+  animation: grpc-flow-right 2.4s linear 0.8s infinite;
+}
+
+.streaming-viz.client .stream-lane-req .stream-p3 {
+  animation: grpc-flow-right 2.4s linear 1.6s infinite;
+}
+
+.streaming-viz.client .stream-lane-res .stream-p1 {
+  animation: grpc-flow-left 2.4s var(--ease-in-out) infinite;
+}
+
+/* Bidirectional streaming: both sides stream continuously */
+.streaming-viz.bidirectional .stream-lane-req .stream-track {
+  border-color: color-mix(in srgb, var(--cyan) 45%, var(--border));
+  background: color-mix(in srgb, var(--cyan-soft) 45%, var(--surface));
+}
+
+.streaming-viz.bidirectional .stream-lane-res .stream-track {
+  border-color: color-mix(in srgb, var(--green) 45%, var(--border));
+  background: color-mix(in srgb, var(--green-soft) 45%, var(--surface));
+}
+
+.streaming-viz.bidirectional .stream-lane-req .stream-p1 {
+  animation: grpc-flow-right 2.4s linear infinite;
+}
+
+.streaming-viz.bidirectional .stream-lane-req .stream-p2 {
+  animation: grpc-flow-right 2.4s linear 0.8s infinite;
+}
+
+.streaming-viz.bidirectional .stream-lane-req .stream-p3 {
+  animation: grpc-flow-right 2.4s linear 1.6s infinite;
+}
+
+.streaming-viz.bidirectional .stream-lane-res .stream-p1 {
+  animation: grpc-flow-left 2.4s linear 0.2s infinite;
+}
+
+.streaming-viz.bidirectional .stream-lane-res .stream-p2 {
+  animation: grpc-flow-left 2.4s linear 1s infinite;
+}
+
+.streaming-viz.bidirectional .stream-lane-res .stream-p3 {
+  animation: grpc-flow-left 2.4s linear 1.8s infinite;
+}
+
+@keyframes grpc-send-right {
+  0% { opacity: 0; left: 0; }
+  18% { opacity: 1; }
+  85% { opacity: 1; left: calc(100% - 46px); }
+  100% { opacity: 0; left: calc(100% - 46px); }
+}
+
+@keyframes grpc-send-left {
+  0% { opacity: 0; right: 0; }
+  18% { opacity: 1; }
+  85% { opacity: 1; right: calc(100% - 54px); }
+  100% { opacity: 0; right: calc(100% - 54px); }
+}
+
+@keyframes grpc-flow-right {
+  0% { opacity: 0; left: 4px; }
+  12% { opacity: 1; }
+  86% { opacity: 1; }
+  100% { opacity: 0; left: calc(100% - 56px); }
+}
+
+@keyframes grpc-flow-left {
+  0% { opacity: 0; right: 4px; }
+  12% { opacity: 1; }
+  86% { opacity: 1; }
+  100% { opacity: 0; right: calc(100% - 56px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .streaming-viz.server .stream-lane-req .stream-p1,
+  .streaming-viz.client .stream-lane-res .stream-p1 {
+    opacity: 1;
+    left: 50%;
+    right: auto;
+    transform: translate(-50%, -50%);
+  }
+
+  .streaming-viz.server .stream-lane-res .stream-packet,
+  .streaming-viz.client .stream-lane-req .stream-packet,
+  .streaming-viz.bidirectional .stream-packet {
+    opacity: 1;
+  }
+
+  .streaming-viz.server .stream-lane-res .stream-p1,
+  .streaming-viz.bidirectional .stream-lane-res .stream-p1 { right: 8px; }
+  .streaming-viz.server .stream-lane-res .stream-p2,
+  .streaming-viz.bidirectional .stream-lane-res .stream-p2 { right: 50%; transform: translate(50%, -50%); }
+  .streaming-viz.server .stream-lane-res .stream-p3,
+  .streaming-viz.bidirectional .stream-lane-res .stream-p3 { right: calc(100% - 56px); }
+
+  .streaming-viz.client .stream-lane-req .stream-p1,
+  .streaming-viz.bidirectional .stream-lane-req .stream-p1 { left: 8px; }
+  .streaming-viz.client .stream-lane-req .stream-p2,
+  .streaming-viz.bidirectional .stream-lane-req .stream-p2 { left: 50%; transform: translate(-50%, -50%); }
+  .streaming-viz.client .stream-lane-req .stream-p3,
+  .streaming-viz.bidirectional .stream-lane-req .stream-p3 { left: calc(100% - 56px); }
+}
+
+@media (max-width: 640px) {
+  .unary-viz,
+  .streaming-viz {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .unary-wire,
+  .stream-channels {
+    max-width: none;
+    width: 100%;
+    flex: none;
+  }
+
+  .proto-field {
+    min-width: calc(50% - 0.375rem);
+  }
+}

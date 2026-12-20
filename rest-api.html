@@ -3,666 +3,2357 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>REST APIs: Gin &amp; MongoDB &mdash; Learn Go, Visually</title>
-<meta name="description" content="Build production-ready REST APIs in Go using Gin and MongoDB — HTTP methods, routing, middleware, validation, error handling, and real database operations.">
+<title>Build a REST API — Learn Go, Visually</title>
+<meta name="description" content="Build a JSON todo API in Go with the standard library: HTTP basics, routing patterns, JSON, validation, middleware and tests with httptest, then the same API with Gin and with MongoDB.">
+<meta name="theme-color" content="#00add8">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/lessons/rest-api.css">
+<script src="assets/js/theme.js"></script>
 </head>
-<body>
+<body data-lesson="rest-api">
+<a class="skip-link" href="#main">Skip to content</a>
 
 <header class="site-header">
-  <a class="brand" href="index.html"><span class="brand-badge">Go</span> <span>Learn Go, Visually</span></a>
-  <nav class="nav-links">
-    <a href="index.html">Home</a>
-    <a href="basics.html">Basics</a>
-    <a href="core.html">Core</a>
-    <a href="concurrency.html">Concurrency</a>
-    <a href="advanced.html">Advanced</a>
-    <a href="operators.html">Operators</a>
-    <a href="rest-api.html" class="active">REST APIs</a>
-    <a href="grpc-api.html">gRPC</a>
-    <a href="coding-interview.html">Coding Qs</a>
-    <button class="theme-toggle" data-theme-toggle aria-label="Toggle color theme"></button>
+  <button class="icon-btn menu-toggle" type="button" data-menu-toggle aria-label="Open lessons menu" aria-expanded="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+  </button>
+  <a class="brand" href="index.html"><span class="brand-mark">Go</span><span class="brand-name">Learn Go, <span>Visually</span></span></a>
+  <nav class="header-nav" aria-label="Main">
+    <a href="index.html#curriculum">Lessons</a>
+    <a href="rest-api.html" class="active">Build</a>
+    <a href="coding-interview.html">Practice</a>
   </nav>
+  <div class="header-actions">
+    <button class="search-trigger" type="button" data-search aria-label="Search lessons">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <span class="search-label">Search lessons</span><span class="kbd">Ctrl K</span>
+    </button>
+    <a class="icon-btn" href="https://github.com/r4rajat/learn-go-visually" target="_blank" rel="noopener" aria-label="Source code on GitHub">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>
+    </a>
+    <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Toggle color theme">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    </button>
+  </div>
+  <div class="progress-bar" aria-hidden="true"></div>
 </header>
 
-<main>
-  <div class="page-wide">
-    <span class="eyebrow">Applied Go</span>
-    <h1>Building REST APIs with Gin &amp; MongoDB</h1>
-    <p class="lede">
-      Learn how to build production-ready REST APIs in Go using the Gin web framework
-      and MongoDB for data persistence. This section covers HTTP methods, routing,
-      middleware, validation, error handling, and real database operations with a complete
-      example application.
-    </p>
+<div class="layout">
+  <aside class="sidebar" data-sidebar></aside>
 
-    <div style="display:flex; gap:0.6rem; flex-wrap:wrap; margin:1.5rem 0 2.5rem;">
-      <a class="btn btn-sm" href="#what-is-rest">What is REST</a>
-      <a class="btn btn-sm" href="#http-methods">HTTP Methods</a>
-      <a class="btn btn-sm" href="#setup">Project Setup</a>
-      <a class="btn btn-sm" href="#models">Data Models</a>
-      <a class="btn btn-sm" href="#routing">Routing &amp; Handlers</a>
-      <a class="btn btn-sm" href="#middleware">Middleware</a>
-      <a class="btn btn-sm" href="#validation">Validation</a>
-      <a class="btn btn-sm" href="#errors">Error Handling</a>
-      <a class="btn btn-sm" href="#interview-questions">Interview Questions</a>
-    </div>
+  <main class="lesson" id="main">
+    <div class="lesson-inner">
 
-    <!-- ============================================================ -->
-    <h2 id="what-is-rest">What is REST?</h2>
-    <p>
-      REST stands for <strong>Representational State Transfer</strong>. It's an architectural style
-      for building distributed systems, particularly web APIs. REST APIs use HTTP requests
-      to perform CRUD (Create, Read, Update, Delete) operations on resources.
-    </p>
-
-    <div class="viz" data-viz="http-methods">
-      <div class="viz-stage">
-        <div style="display:flex; gap:0.6rem; justify-content:center; flex-wrap:wrap; margin-bottom:1rem;">
-          <button class="btn btn-sm" data-method="GET">GET</button>
-          <button class="btn btn-sm" data-method="POST">POST</button>
-          <button class="btn btn-sm" data-method="PUT">PUT</button>
-          <button class="btn btn-sm" data-method="PATCH">PATCH</button>
-          <button class="btn btn-sm" data-method="DELETE">DELETE</button>
+      <header class="lesson-hero">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html#curriculum">Lessons</a><span class="sep">/</span><span>Build real things</span>
+        </nav>
+        <span class="eyebrow">Lesson 10 · Build real things</span>
+        <h1>Build a REST API</h1>
+        <p class="lead">
+          In this lesson you'll build a small web service that stores a todo list and talks JSON,
+          using nothing but Go's standard library. Then you'll test it, see the same API written
+          with the Gin framework, and move its data into a MongoDB database.
+        </p>
+        <div class="lesson-meta">
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>About 75 minutes</span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20h20"/><path d="M5 20V10"/><path d="M12 20V4"/><path d="M19 20v-7"/></svg>Builds on lessons 1–9</span>
         </div>
-        <div style="display:flex; gap:1.5rem; justify-content:center; align-items:center; flex-wrap:wrap;">
-          <div class="recon-box" style="min-width:140px;">
-            <div class="recon-box-title">Client</div>
-            <div class="recon-field" style="font-family:var(--font-mono); font-size:0.82rem;">HTTP Request</div>
-          </div>
-          <div style="font-size:1.5rem; color:var(--text-dim);">&#8644;</div>
-          <div class="recon-box" data-role="server-box" style="min-width:140px; opacity:0.3; transition: opacity 0.4s ease, border-color 0.3s ease;">
-            <div class="recon-box-title">Server</div>
-            <div class="recon-field" style="font-family:var(--font-mono); font-size:0.82rem;">HTTP Response</div>
-          </div>
+
+        <div class="learn-box">
+          <p class="learn-box-title">In this lesson you'll learn</p>
+          <ul>
+            <li>How HTTP requests and responses work</li>
+            <li>What makes an API "RESTful": resources, methods and status codes</li>
+            <li>How to route requests with <code>net/http</code> patterns like <code>GET /todos/{id}</code></li>
+            <li>How to read and write JSON with struct tags</li>
+            <li>How to validate input and return clear JSON errors</li>
+            <li>How to add middleware for logging and panic recovery</li>
+            <li>How to test handlers with <code>net/http/httptest</code></li>
+            <li>When a framework like Gin helps, and how to plug in a database</li>
+          </ul>
         </div>
-      </div>
-      <div class="viz-controls">
-        <button class="btn btn-sm" data-role="send">Send Request</button>
-      </div>
-      <div class="viz-caption" data-role="caption">Click a method to see how it maps to CRUD operations.</div>
-    </div>
+      </header>
 
-    <p>
-      REST APIs are <strong>stateless</strong> — each request contains all the information needed
-      to process it. They're <strong>resource-based</strong> — you interact with resources (like
-      <code>/todos</code> or <code>/users/123</code>) using standard HTTP methods.
-    </p>
+      <!-- ============================================================ -->
+      <section class="lesson-section" id="what-you-build">
+        <h2>What you'll build</h2>
+        <div class="prose">
+          <p>
+            By the end of the lesson you'll have a running <strong>todo API</strong>: a program that
+            waits for requests over the network and answers them. Other programs, like a phone app, a web page or
+            the <code>curl</code> command, can use it to list, add, change and delete todos.
+          </p>
+          <p>
+            An <span class="term" tabindex="0" data-def="Application Programming Interface: a set of requests one program can make to another, with clear rules about what each request does and what comes back.">API</span>
+            is a set of requests that one program can make to another. Ours has five, and each one is a
+            combination of a <strong>method</strong> (what to do) and a <strong>path</strong> (what to do it to):
+          </p>
+        </div>
 
-    <div class="callout callout-tip">
-      <div class="callout-title">REST Principles</div>
-      <p>
-        <strong>1. Resource-based:</strong> Everything is a resource identified by a URI (e.g., <code>/todos</code>, <code>/todos/123</code>).<br><br>
-        <strong>2. HTTP methods:</strong> Use GET, POST, PUT, PATCH, DELETE for CRUD operations.<br><br>
-        <strong>3. Statelessness:</strong> Each request is independent; the server doesn't store client state.<br><br>
-        <strong>4. Uniform interface:</strong> Consistent patterns for requests and responses.<br><br>
-        <strong>5. Self-descriptive messages:</strong> Requests include metadata (headers) and data (body).
-      </p>
-    </div>
-
-    <!-- ============================================================ -->
-    <h2 id="http-methods">HTTP Methods Explained</h2>
-    <p>
-      REST APIs use standard HTTP methods to perform operations. Each method has a specific
-      purpose and semantic meaning.
-    </p>
-
-    <div class="viz" data-viz="method-table">
-      <div class="viz-stage">
-        <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:0.8rem; width:100%; max-width:700px; margin:0 auto;">
-          <div class="recon-box" data-method-row="GET" style="cursor:pointer; transition:border-color 0.2s ease;">
-            <div class="recon-box-title">GET</div>
-            <div class="recon-field"><span>Safe</span><span class="val" style="color:var(--ok);">&#10003;</span></div>
-            <div class="recon-field"><span>Idempotent</span><span class="val" style="color:var(--ok);">&#10003;</span></div>
-            <div class="recon-field"><span>Body allowed</span><span class="val" style="color:var(--warn);">&#10007;</span></div>
+        <div class="project-map">
+          <div class="filetree" aria-label="Project folder">
+            <ul>
+              <li><span class="ft">todo-api/</span>
+                <ul>
+                  <li><span class="ft file">go.mod</span></li>
+                  <li><span class="ft file go">main.go <small>starts the server</small></span></li>
+                  <li><span class="ft file go">store.go <small>keeps the todos</small></span></li>
+                  <li><span class="ft file go">handlers.go <small>one function per request</small></span></li>
+                  <li><span class="ft file go">middleware.go <small>logging, recovery</small></span></li>
+                  <li><span class="ft file go">handlers_test.go <small>tests</small></span></li>
+                </ul>
+              </li>
+            </ul>
           </div>
-          <div class="recon-box" data-method-row="POST" style="cursor:pointer; transition:border-color 0.2s ease;">
-            <div class="recon-box-title">POST</div>
-            <div class="recon-field"><span>Safe</span><span class="val" style="color:var(--warn);">&#10007;</span></div>
-            <div class="recon-field"><span>Idempotent</span><span class="val" style="color:var(--warn);">&#10007;</span></div>
-            <div class="recon-field"><span>Body required</span><span class="val" style="color:var(--ok);">&#10003;</span></div>
-          </div>
-          <div class="recon-box" data-method-row="PUT" style="cursor:pointer; transition:border-color 0.2s ease;">
-            <div class="recon-box-title">PUT</div>
-            <div class="recon-field"><span>Safe</span><span class="val" style="color:var(--warn);">&#10007;</span></div>
-            <div class="recon-field"><span>Idempotent</span><span class="val" style="color:var(--ok);">&#10003;</span></div>
-            <div class="recon-field"><span>Body required</span><span class="val" style="color:var(--ok);">&#10003;</span></div>
-          </div>
-          <div class="recon-box" data-method-row="PATCH" style="cursor:pointer; transition:border-color 0.2s ease;">
-            <div class="recon-box-title">PATCH</div>
-            <div class="recon-field"><span>Safe</span><span class="val" style="color:var(--warn);">&#10007;</span></div>
-            <div class="recon-field"><span>Idempotent</span><span class="val" style="color:var(--warn);">&#10007;</span></div>
-            <div class="recon-field"><span>Body required</span><span class="val" style="color:var(--ok);">&#10003;</span></div>
-          </div>
-          <div class="recon-box" data-method-row="DELETE" style="cursor:pointer; transition:border-color 0.2s ease;">
-            <div class="recon-box-title">DELETE</div>
-            <div class="recon-field"><span>Safe</span><span class="val" style="color:var(--warn);">&#10007;</span></div>
-            <div class="recon-field"><span>Idempotent</span><span class="val" style="color:var(--ok);">&#10003;</span></div>
-            <div class="recon-field"><span>Body allowed</span><span class="val" style="color:var(--warn);">&#10007;</span></div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>Request</th><th>What it does</th></tr></thead>
+              <tbody>
+                <tr><td><span class="m tone-green">GET</span> <span class="ep-path">/todos</span></td><td>List every todo</td></tr>
+                <tr><td><span class="m tone-amber">POST</span> <span class="ep-path">/todos</span></td><td>Add a new todo</td></tr>
+                <tr><td><span class="m tone-green">GET</span> <span class="ep-path">/todos/{id}</span></td><td>Get one todo</td></tr>
+                <tr><td><span class="m tone-violet">PUT</span> <span class="ep-path">/todos/{id}</span></td><td>Change a todo</td></tr>
+                <tr><td><span class="m tone-coral">DELETE</span> <span class="ep-path">/todos/{id}</span></td><td>Delete a todo</td></tr>
+              </tbody>
+            </table>
           </div>
         </div>
-        <div style="margin-top:1.5rem; padding:1rem; border:1px solid var(--border); border-radius:var(--radius); background:var(--bg);">
-          <div style="font-weight:700; margin-bottom:0.5rem;">Method Semantics</div>
-          <div id="method-description" style="font-size:0.9rem; color:var(--text-dim);">Click a method to learn about its semantics, safety, and idempotency.</div>
+
+        <div class="prose">
+          <p>Here's a taste of the finished API, answering a request to add a todo:</p>
         </div>
-      </div>
-    </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title is-shell">Terminal</span></div>
+          <pre><code class="language-sh">$ curl -X POST localhost:8080/todos -d '{"title": "Walk the dog"}'
+{"id":"2","title":"Walk the dog","done":false}
+$ curl localhost:8080/todos
+[{"id":"1","title":"Buy milk","done":false},{"id":"2","title":"Walk the dog","done":false}]</code></pre>
+        </div>
 
-    <p>
-      Understanding these differences is crucial for building correct REST APIs:
-    </p>
+        <div class="prose">
+          <p>Start by making a folder for the project and turning it into a Go module, just like in <a href="start.html#first-program">your first program</a>:</p>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title is-shell">Terminal</span></div>
+          <pre><code class="language-sh">$ mkdir todo-api
+$ cd todo-api
+$ go mod init example.com/todo-api
+go: creating new go.mod: module example.com/todo-api</code></pre>
+        </div>
+      </section>
 
-    <ul>
-      <li><strong>GET</strong> retrieves data. Safe (no side effects) and idempotent (multiple calls return the same result).</li>
-      <li><strong>POST</strong> creates a new resource. Not safe (creates data) and not idempotent (multiple calls create multiple resources).</li>
-      <li><strong>PUT</strong> replaces a resource entirely. Not safe but idempotent (replacing the same data multiple times has the same effect).</li>
-      <li><strong>PATCH</strong> updates part of a resource. Not safe and not idempotent (unless designed to be).</li>
-      <li><strong>DELETE</strong> removes a resource. Not safe but idempotent (deleting an already-deleted resource returns 404, which is idempotent).</li>
-    </ul>
+      <!-- ============================================================ -->
+      <section class="lesson-section" id="http">
+        <h2>How HTTP works</h2>
+        <div class="prose">
+          <p>
+            Programs on the web talk using <strong>HTTP</strong>, the HyperText Transfer Protocol. It's a
+            simple conversation with two sides. The <strong>client</strong> (a browser, an app, <code>curl</code>)
+            sends a <strong>request</strong>. The <strong>server</strong> (the program you're about to write)
+            sends back exactly one <strong>response</strong>. Then the conversation is over.
+          </p>
+        </div>
 
-    <!-- ============================================================ -->
-    <h2 id="setup">Project Setup</h2>
-    <p>
-      Start by initializing a new Go module and installing the required dependencies.
-      Gin is a lightweight web framework, and the MongoDB driver provides native Go support
-      for database operations.
-    </p>
+        <div class="callout analogy">
+          <div class="callout-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2 2.2.8-2.2.8L19 21l-.8-2.2-2.2-.8 2.2-.8z"/></svg></div>
+          <div class="callout-body">
+            <span class="callout-title">Think of it like a library counter</span>
+            <p>You hand the librarian a slip: <em>"Fetch me book 42."</em> That's the request: an action (fetch) and a thing to act on (book 42). The librarian comes back with the book, or with a note saying <em>"Sorry, we don't have that one."</em> That's the response. Every request gets exactly one answer, and the librarian doesn't need to remember your previous visits.</p>
+          </div>
+        </div>
 
-    <div class="code-panel">
-      <div class="code-panel-head"><span class="code-panel-title">Terminal</span></div>
-      <div class="code-output show">$ mkdir todo-api &amp;&amp; cd todo-api
-$ go mod init github.com/example/todo-api
-$ go get github.com/gin-gonic/gin
-$ go get go.mongodb.org/mongo-driver/mongo
-$ go get github.com/go-playground/validator/v10</div>
-    </div>
+        <div class="prose">
+          <p>Both messages are plain text with the same three parts: a first line, some <strong>headers</strong> (extra details, as <code>Name: value</code> pairs), and an optional <strong>body</strong> (the actual data). Pick a request below and press <strong>Send</strong> to watch one round trip.</p>
+        </div>
 
-    <p>
-      These three packages form the foundation: Gin for HTTP routing and middleware,
-      MongoDB driver for database access, and validator for input validation.
-    </p>
+        <div class="viz" data-viz="http-exchange">
+          <div class="viz-head"><span class="viz-title">One request, one response</span><span class="viz-hint">Pick a request, then press Send</span></div>
+          <div class="viz-stage">
+            <div class="hx">
+              <div class="hx-picks" role="group" aria-label="Request to send">
+                <button type="button" class="hx-pick is-on" data-pick="list" aria-pressed="true"><span class="m tone-green">GET</span>/todos</button>
+                <button type="button" class="hx-pick" data-pick="create" aria-pressed="false"><span class="m tone-amber">POST</span>/todos</button>
+                <button type="button" class="hx-pick" data-pick="missing" aria-pressed="false"><span class="m tone-green">GET</span>/todos/42</button>
+                <button type="button" class="hx-pick" data-pick="bad" aria-pressed="false"><span class="m tone-amber">POST</span>/todos <small>empty title</small></button>
+                <button type="button" class="hx-pick" data-pick="delete" aria-pressed="false"><span class="m tone-coral">DELETE</span>/todos/1</button>
+              </div>
+              <div class="hx-row">
+                <div class="hx-end tone-cyan" data-role="client"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2 19h20"/></svg><strong>Client</strong><small>curl, a browser, an app</small></div>
+                <div class="hx-wire is-idle" data-role="wire"><span class="chip solid hx-packet tone-cyan" data-role="packet">request</span></div>
+                <div class="hx-end tone-violet" data-role="server"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><circle cx="7" cy="7.5" r=".8" fill="currentColor"/><circle cx="7" cy="16.5" r=".8" fill="currentColor"/></svg><strong>Go server</strong><small>localhost:8080</small></div>
+              </div>
+              <div class="hx-msgs">
+                <div class="hx-msg tone-cyan" data-role="req">
+                  <div class="hx-msg-head"><span>Request</span><span>client → server</span></div>
+                  <pre class="hx-text" data-role="req-text"></pre>
+                </div>
+                <div class="hx-msg is-dim" data-role="res">
+                  <div class="hx-msg-head"><span>Response</span><span>server → client</span></div>
+                  <pre class="hx-text" data-role="res-text"><span class="hx-none">Nothing yet. Press Send.</span></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="viz-caption" data-role="caption">A <strong>GET</strong> request asks the server for something. This one asks for the list of todos. Press <strong>Send</strong>.</div>
+          <div class="viz-controls">
+            <button class="btn btn-sm btn-accent" type="button" data-act="send"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>Send</button>
+            <button class="btn btn-sm btn-ghost" type="button" data-act="reset">Reset</button>
+            <span class="spacer"></span>
+            <span class="muted small">Headers trimmed to the important ones</span>
+          </div>
+        </div>
 
-    <!-- ============================================================ -->
-    <h2 id="models">Data Models</h2>
-    <p>
-      Define your data structures using Go structs with struct tags for JSON serialization
-      and validation. The tags tell Gin how to map JSON fields and validate incoming data.
-    </p>
+        <div class="prose">
+          <p>A few things to notice:</p>
+          <ul>
+            <li>The request's first line is the <strong>method</strong>, the <strong>path</strong> and the HTTP version. The path says <em>what</em> you want; the method says what to <em>do</em> with it.</li>
+            <li>The response's first line carries a <strong>status code</strong>, a three-digit number that says how it went: <code>200</code> means OK, <code>404</code> means "not found".</li>
+            <li>The <code>Content-Type: application/json</code> header tells the other side the body is
+              <span class="term" tabindex="0" data-def="JavaScript Object Notation: a text format for data, like {&quot;title&quot;: &quot;Buy milk&quot;, &quot;done&quot;: false}. Almost every web API uses it.">JSON</span>,
+              a text format for data that almost every web API uses.</li>
+          </ul>
+        </div>
+      </section>
 
-    <div class="code-panel">
-      <div class="code-panel-head"><span class="code-panel-title">models.go</span></div>
-      <pre><code><span class="tok-kw">package</span> main
+      <!-- ============================================================ -->
+      <section class="lesson-section" id="rest">
+        <h2>What makes an API RESTful</h2>
+        <div class="prose">
+          <p>
+            <strong>REST</strong> (short for Representational State Transfer) is a popular style for designing
+            HTTP APIs. It isn't a library or a standard you install; it's a set of habits that make APIs
+            predictable. Three of them matter most:
+          </p>
+          <ol>
+            <li><strong>Everything is a resource with an address.</strong> A <span class="term" tabindex="0" data-def="A thing your API manages, such as a todo, a user or an order. Each one has its own URL path.">resource</span> is a thing your API manages. The collection of todos lives at <code>/todos</code>; the todo with ID 7 lives at <code>/todos/7</code>. Paths are nouns, never verbs: <code>/todos/7</code>, not <code>/deleteTodo?id=7</code>.</li>
+            <li><strong>The HTTP method is the verb.</strong> The same path does different things depending on the method: <code>GET /todos/7</code> reads it, <code>DELETE /todos/7</code> removes it.</li>
+            <li><strong>Each request stands on its own.</strong> The server doesn't remember earlier requests from the same client. Everything it needs (which todo, what data, who's asking) is in the request itself. This is called being <span class="term" tabindex="0" data-def="The server keeps no memory of a client between requests. Each request carries everything needed to handle it.">stateless</span>.</li>
+          </ol>
+        </div>
 
-<span class="tok-kw">import</span> (
-	<span class="tok-str">"time"</span>
-	<span class="tok-str">"go.mongodb.org/mongo-driver/bson/primitive"</span>
+        <h3 id="methods">The methods you'll use</h3>
+        <div class="prose">
+          <p>Two words in the table need a definition. A <strong>safe</strong> method only reads; it never changes anything on the server. An <strong>idempotent</strong> method has the same effect whether you send it once or five times, which matters when a network hiccup makes a client retry.</p>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>Method</th><th>Meaning</th><th>Example</th><th>Safe</th><th>Idempotent</th></tr></thead>
+            <tbody>
+              <tr><td><span class="m tone-green">GET</span></td><td>Read a resource or a list</td><td><code>GET /todos/7</code></td><td>Yes</td><td>Yes</td></tr>
+              <tr><td><span class="m tone-amber">POST</span></td><td>Create a new resource in a collection</td><td><code>POST /todos</code></td><td>No</td><td>No: each call adds another todo</td></tr>
+              <tr><td><span class="m tone-violet">PUT</span></td><td>Replace a resource with the data you send</td><td><code>PUT /todos/7</code></td><td>No</td><td>Yes: replacing with the same data twice changes nothing more</td></tr>
+              <tr><td><span class="m tone-slate">PATCH</span></td><td>Change only some fields of a resource</td><td><code>PATCH /todos/7</code></td><td>No</td><td>Not guaranteed</td></tr>
+              <tr><td><span class="m tone-coral">DELETE</span></td><td>Remove a resource</td><td><code>DELETE /todos/7</code></td><td>No</td><td>Yes: after the first call it's gone, and stays gone</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="prose">
+          <p>Our API uses GET, POST, PUT and DELETE. Notice that a second <code>DELETE /todos/7</code> will get a "not found" answer. That's fine: idempotent is about what happens to the data on the server, not about getting the same response every time.</p>
+        </div>
+
+        <h3 id="status-codes">Status codes</h3>
+        <div class="prose">
+          <p>The status code is the first thing a client checks. The first digit tells you who's responsible for the outcome:</p>
+        </div>
+        <div class="grid-3">
+          <div class="card tone-green">
+            <h4>2xx: it worked</h4>
+            <p>The request succeeded.</p>
+            <div class="status-codes">
+              <span class="status-code"><code>200</code> OK</span>
+              <span class="status-code"><code>201</code> Created</span>
+              <span class="status-code"><code>204</code> No Content</span>
+            </div>
+          </div>
+          <div class="card tone-amber">
+            <h4>4xx: the client made a mistake</h4>
+            <p>Fix the request and try again.</p>
+            <div class="status-codes">
+              <span class="status-code"><code>400</code> Bad Request</span>
+              <span class="status-code"><code>404</code> Not Found</span>
+              <span class="status-code"><code>405</code> Method Not Allowed</span>
+            </div>
+          </div>
+          <div class="card tone-coral">
+            <h4>5xx: the server failed</h4>
+            <p>Not the client's fault. Something broke on our side.</p>
+            <div class="status-codes">
+              <span class="status-code"><code>500</code> Internal Server Error</span>
+            </div>
+          </div>
+        </div>
+        <div class="callout tip">
+          <div class="callout-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></div>
+          <div class="callout-body">
+            <span class="callout-title">Pick the most specific code</span>
+            <p>A successful create should answer <code>201 Created</code>, not just <code>200</code>. A successful delete with nothing to send back answers <code>204 No Content</code>. Clients rely on these codes to decide what to do next, so it's worth getting them right.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <section class="lesson-section" id="first-server">
+        <h2>Your first Go web server</h2>
+        <div class="prose">
+          <p>
+            Go's standard library comes with <code>net/http</code>, a complete, production-quality web server.
+            Many Go teams never add a framework at all. Before building the todo API, here's the smallest
+            useful server. Save it as <code>main.go</code> in a new folder:
+          </p>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title">hello/main.go</span></div>
+          <pre><code class="language-go">package main
+
+import (
+	"fmt"
+	"log"
+	"net/http"
 )
 
-<span class="tok-kw">type</span> Todo <span class="tok-kw">struct</span> {
-	ID        primitive.ObjectID `bson:"_id,omitempty" json:"id,omitempty"`
-	Title     <span class="tok-type">string</span>             `bson:"title" json:"title" binding:"required,min=1,max=200"`
-	Completed <span class="tok-type">bool</span>               `bson:"completed" json:"completed"`
-	CreatedAt time.Time          `bson:"created_at" json:"created_at"`
-	UpdatedAt time.Time          `bson:"updated_at" json:"updated_at"`
+func hello(w http.ResponseWriter, r *http.Request) {
+	fmt.Fprintln(w, "Hello from Go!")
 }
 
-<span class="tok-kw">type</span> CreateTodoRequest <span class="tok-kw">struct</span> {
-	Title <span class="tok-type">string</span> `json:"title" binding:"required,min=1,max=200"`
-}
+func main() {
+	http.HandleFunc("GET /hello", hello)
 
-<span class="tok-kw">type</span> UpdateTodoRequest <span class="tok-kw">struct</span> {
-	Title     <span class="tok-type">string</span> `json:"title" binding:"omitempty,min=1,max=200"`
-	Completed <span class="tok-type">bool</span>   `json:"completed"`
+	log.Println("listening on http://localhost:8080")
+	log.Fatal(http.ListenAndServe(":8080", nil))
 }</code></pre>
-    </div>
+        </div>
+        <div class="prose">
+          <p>Run it. The program prints one line and then keeps running, waiting for requests:</p>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title is-shell">Terminal 1</span></div>
+          <pre><code class="language-sh">$ go run .
+2026/12/16 06:31:34 listening on http://localhost:8080</code></pre>
+        </div>
+        <div class="prose">
+          <p>
+            Open <code>http://localhost:8080/hello</code> in your browser and you'll see the greeting. Or open a
+            second terminal and use <code>curl</code>, a command-line HTTP client that comes with macOS, Windows 10+
+            and most Linux systems. Add <code>-i</code> to see the status line and headers too:
+          </p>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title is-shell">Terminal 2</span></div>
+          <pre><code class="language-sh">$ curl localhost:8080/hello
+Hello from Go!
+$ curl -i localhost:8080/hello
+HTTP/1.1 200 OK
+Date: Wed, 16 Dec 2026 06:31:35 GMT
+Content-Length: 15
+Content-Type: text/plain; charset=utf-8
 
-    <p>
-      The <code>binding</code> tags define validation rules: <code>required</code> means the field
-      must be present, <code>min=1</code> and <code>max=200</code> enforce string length constraints.
-      The <code>bson</code> tags map to MongoDB field names.
-    </p>
+Hello from Go!
+$ curl localhost:8080/goodbye
+404 page not found</code></pre>
+        </div>
+        <div class="prose">
+          <p>Go filled in the status, the length and even guessed the content type for you. A path nobody registered gets a <code>404</code>. Press <kbd>Ctrl</kbd>+<kbd>C</kbd> in the first terminal to stop the server. Now let's look at what each piece does.</p>
+        </div>
 
-    <!-- ============================================================ -->
-    <h2 id="routing">Routing &amp; Handlers</h2>
-    <p>
-      Gin uses a simple router that maps HTTP methods and paths to handler functions.
-      Each handler receives a context object that provides access to the request, response,
-      and database connection.
-    </p>
+        <div class="viz" data-annotate>
+          <div class="viz-head"><span class="viz-title">Anatomy of a web server</span><span class="viz-hint">Click a numbered part</span></div>
+          <div class="annotated-body">
+            <pre class="annotated-code"><code class="language-go">package main
 
-    <div class="code-panel">
-      <div class="code-panel-head"><span class="code-panel-title">handlers.go</span></div>
-      <pre><code><span class="tok-kw">package</span> main
-
-<span class="tok-kw">import</span> (
-	<span class="tok-str">"net/http"</span>
-	<span class="tok-str">"github.com/gin-gonic/gin"</span>
-	<span class="tok-str">"go.mongodb.org/mongo-driver/bson"</span>
-	<span class="tok-str">"go.mongodb.org/mongo-driver/bson/primitive"</span>
-	<span class="tok-str">"context"</span>
-	<span class="tok-str">"time"</span>
+import (
+	"fmt"
+	"log"
+	"net/http"
 )
 
-<span class="tok-kw">func</span> CreateTodo(c *gin.Context) {
-	<span class="tok-kw">var</span> req CreateTodoRequest
-	<span class="tok-kw">if</span> err := c.ShouldBindJSON(&amp;req); err != <span class="tok-kw">nil</span> {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
-		<span class="tok-kw">return</span>
-	}
-
-	todo := Todo{
-		Title:     req.Title,
-		Completed: <span class="tok-kw">false</span>,
-		CreatedAt: time.Now(),
-		UpdatedAt: time.Now(),
-	}
-
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	<span class="tok-kw">defer</span> cancel()
-
-	result, err := todosCollection.InsertOne(ctx, todo)
-	<span class="tok-kw">if</span> err != <span class="tok-kw">nil</span> {
-		c.JSON(http.StatusInternalServerError, gin.H{<span class="tok-str">"error"</span>: <span class="tok-str">"Failed to create todo"</span>})
-		<span class="tok-kw">return</span>
-	}
-
-	todo.ID = result.InsertedID.(primitive.ObjectID)
-	c.JSON(http.StatusCreated, todo)
+<span class="anno" data-title="func hello(w, r)" data-note="A &lt;strong&gt;handler&lt;/strong&gt;: the function that answers one kind of request. Every handler has the same two parameters. &lt;code&gt;r&lt;/code&gt; is the incoming request (method, path, headers, body). &lt;code&gt;w&lt;/code&gt; is where you write the response.">func hello(w http.ResponseWriter, r *http.Request) {</span>
+	<span class="anno" data-title="fmt.Fprintln(w, …)" data-note="&lt;code&gt;Fprintln&lt;/code&gt; is &lt;code&gt;Println&lt;/code&gt; that writes somewhere other than the screen. Writing to &lt;code&gt;w&lt;/code&gt; sends text in the response body. If you don't set a status code first, Go uses &lt;code&gt;200 OK&lt;/code&gt;.">fmt.Fprintln(w, "Hello from Go!")</span>
 }
 
-<span class="tok-kw">func</span> GetTodos(c *gin.Context) {
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	<span class="tok-kw">defer</span> cancel()
+func main() {
+	<span class="anno" data-title="http.HandleFunc(pattern, handler)" data-note="Registers the handler for a &lt;strong&gt;pattern&lt;/strong&gt;: GET requests for the path &lt;code&gt;/hello&lt;/code&gt;. Go keeps a table of patterns, called a &lt;em&gt;ServeMux&lt;/em&gt; (short for multiplexer, a router), and uses it to pick the right handler for each request.">http.HandleFunc("GET /hello", hello)</span>
 
-	cursor, err := todosCollection.Find(ctx, bson.M{})
-	<span class="tok-kw">if</span> err != <span class="tok-kw">nil</span> {
-		c.JSON(http.StatusInternalServerError, gin.H{<span class="tok-str">"error"</span>: <span class="tok-str">"Failed to fetch todos"</span>})
-		<span class="tok-kw">return</span>
-	}
-	<span class="tok-kw">defer</span> cursor.Close(ctx)
-
-	<span class="tok-kw">var</span> todos []Todo
-	<span class="tok-kw">if</span> err = cursor.All(ctx, &amp;todos); err != <span class="tok-kw">nil</span> {
-		c.JSON(http.StatusInternalServerError, gin.H{<span class="tok-str">"error"</span>: <span class="tok-str">"Failed to parse todos"</span>})
-		<span class="tok-kw">return</span>
-	}
-
-	c.JSON(http.StatusOK, todos)
-}
-
-<span class="tok-kw">func</span> GetTodoByID(c *gin.Context) {
-	id := c.Param(<span class="tok-str">"id"</span>)
-	objID, err := primitive.ObjectIDFromHex(id)
-	<span class="tok-kw">if</span> err != <span class="tok-kw">nil</span> {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid todo ID"})
-		<span class="tok-kw">return</span>
-	}
-
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	<span class="tok-kw">defer</span> cancel()
-
-	todo := Todo{}
-	err = todosCollection.FindOne(ctx, bson.M{"_id": objID}).Decode(&amp;todo)
-	<span class="tok-kw">if</span> err != <span class="tok-kw">nil</span> {
-		c.JSON(http.StatusNotFound, gin.H{"error": "Todo not found"})
-		<span class="tok-kw">return</span>
-	}
-
-	c.JSON(http.StatusOK, todo)
-}
-
-<span class="tok-kw">func</span> UpdateTodo(c *gin.Context) {
-	id := c.Param(<span class="tok-str">"id"</span>)
-	objID, err := primitive.ObjectIDFromHex(id)
-	<span class="tok-kw">if</span> err != <span class="tok-kw">nil</span> {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid todo ID"})
-		<span class="tok-kw">return</span>
-	}
-
-	<span class="tok-kw">var</span> req UpdateTodoRequest
-	<span class="tok-kw">if</span> err := c.ShouldBindJSON(&amp;req); err != <span class="tok-kw">nil</span> {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
-		<span class="tok-kw">return</span>
-	}
-
-	update := bson.M{
-		<span class="tok-str">"$set"</span>: bson.M{
-			<span class="tok-str">"updated_at"</span>: time.Now(),
-		},
-	}
-	<span class="tok-kw">if</span> req.Title != <span class="tok-str">""</span> {
-		update[<span class="tok-str">"$set"</span>].(bson.M)[<span class="tok-str">"title"</span>] = req.Title
-	}
-	update[<span class="tok-str">"$set"</span>].(bson.M)[<span class="tok-str">"completed"</span>] = req.Completed
-
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	<span class="tok-kw">defer</span> cancel()
-
-	result, err := todosCollection.UpdateOne(ctx, bson.M{"_id": objID}, update)
-	<span class="tok-kw">if</span> err != <span class="tok-kw">nil</span> || result.MatchedCount == 0 {
-		c.JSON(http.StatusNotFound, gin.H{<span class="tok-str">"error"</span>: <span class="tok-str">"Todo not found"</span>})
-		<span class="tok-kw">return</span>
-	}
-
-	c.JSON(http.StatusOK, gin.H{<span class="tok-str">"message"</span>: <span class="tok-str">"Todo updated"</span>})
-}
-
-<span class="tok-kw">func</span> DeleteTodo(c *gin.Context) {
-	id := c.Param(<span class="tok-str">"id"</span>)
-	objID, err := primitive.ObjectIDFromHex(id)
-	<span class="tok-kw">if</span> err != <span class="tok-kw">nil</span> {
-		c.JSON(http.StatusBadRequest, gin.H{<span class="tok-str">"error"</span>: <span class="tok-str">"Invalid todo ID"</span>})
-		<span class="tok-kw">return</span>
-	}
-
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	<span class="tok-kw">defer</span> cancel()
-
-	result, err := todosCollection.DeleteOne(ctx, bson.M{"_id": objID})
-	<span class="tok-kw">if</span> err != <span class="tok-kw">nil</span> || result.DeletedCount == 0 {
-		c.JSON(http.StatusNotFound, gin.H{<span class="tok-str">"error"</span>: <span class="tok-str">"Todo not found"</span>})
-		<span class="tok-kw">return</span>
-	}
-
-	c.JSON(http.StatusOK, gin.H{<span class="tok-str">"message"</span>: <span class="tok-str">"Todo deleted"</span>})
+	log.Println("listening on http://localhost:8080")
+	log.Fatal(<span class="anno" data-title="http.ListenAndServe(&quot;:8080&quot;, nil)" data-note="Starts the server on port 8080 and runs forever, handling each request in its own goroutine. &lt;code&gt;nil&lt;/code&gt; means &quot;use the default ServeMux that HandleFunc filled in&quot;. It only returns if something goes wrong, such as the port already being in use, so &lt;code&gt;log.Fatal&lt;/code&gt; prints that error and exits.">http.ListenAndServe(":8080", nil)</span>)
 }</code></pre>
-    </div>
-
-    <p>
-      Each handler follows the same pattern: validate input with <code>ShouldBindJSON</code>,
-      perform the database operation with a timeout context, and return appropriate HTTP status codes.
-      The <code>defer cancel()</code> ensures the context is always cleaned up.
-    </p>
-
-    <div class="viz" data-viz="request-response">
-      <div class="viz-stage">
-        <div style="display:flex; gap:1.5rem; justify-content:center; align-items:center; flex-wrap:wrap;">
-          <div class="recon-box" data-role="request" style="min-width:160px; transition: border-color 0.3s ease;">
-            <div class="recon-box-title">POST /todos</div>
-            <div class="recon-field"><span>title</span><span class="val">&quot;Buy milk&quot;</span></div>
-          </div>
-          <div style="font-size:1.5rem; color:var(--text-dim);">&#8594;</div>
-          <div class="recon-box" data-role="response" style="min-width:160px; opacity:0.3; transition: opacity 0.4s ease, border-color 0.3s ease;">
-            <div class="recon-box-title">201 Created</div>
-            <div class="recon-field"><span>id</span><span class="val match">ObjectID</span></div>
-            <div class="recon-field"><span>title</span><span class="val match">&quot;Buy milk&quot;</span></div>
-            <div class="recon-field"><span>completed</span><span class="val">false</span></div>
+            <div class="annotated-note"></div>
           </div>
         </div>
-      </div>
-      <div class="viz-controls">
-        <button class="btn btn-sm" data-role="send">Send Request</button>
-      </div>
-      <div class="viz-caption" data-role="caption">Click to simulate a POST /todos request through Gin to MongoDB.</div>
-    </div>
 
-    <!-- ============================================================ -->
-    <h2 id="middleware">Middleware</h2>
-    <p>
-      Middleware functions run before or after handlers. Common uses include logging,
-      authentication, CORS headers, and error recovery.
-    </p>
+        <div class="callout note">
+          <div class="callout-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><circle cx="12" cy="7.5" r=".6" fill="currentColor"/></svg></div>
+          <div class="callout-body">
+            <span class="callout-title">Every request runs in its own goroutine</span>
+            <p>When ten people call your API at the same moment, <code>net/http</code> runs your handler ten times at once, each in its own <a href="concurrency.html">goroutine</a>. That's why Go servers handle heavy traffic well, and also why any data shared between requests needs protecting. You'll do exactly that for the todo list.</p>
+          </div>
+        </div>
 
-    <div class="code-panel">
-      <div class="code-panel-head"><span class="code-panel-title">middleware.go</span></div>
-      <pre><code><span class="tok-kw">package</span> main
+        <details class="deep-dive">
+          <summary><span class="dd-tag">Deep dive</span>Handlers are just an interface</summary>
+          <div class="deep-dive-body prose">
+            <p>
+              Under the hood, <code>net/http</code> works with one small <a href="interfaces.html">interface</a>:
+              anything with a <code>ServeHTTP(w http.ResponseWriter, r *http.Request)</code> method is an
+              <code>http.Handler</code>. The <code>ServeMux</code> is itself a handler: its <code>ServeHTTP</code> looks
+              at the request and calls the right handler from its table.
+            </p>
+            <p>
+              <code>http.HandlerFunc</code> is a function type with a <code>ServeHTTP</code> method that simply calls the
+              function. That's how a plain function like <code>hello</code> gets turned into a handler, and it's the trick
+              middleware uses later in this lesson.
+            </p>
+          </div>
+        </details>
+      </section>
 
-<span class="tok-kw">import</span> (
-	<span class="tok-str">"github.com/gin-gonic/gin"</span>
-	<span class="tok-str">"log"</span>
-	<span class="tok-str">"time"</span>
+      <!-- ============================================================ -->
+      <section class="lesson-section" id="routing">
+        <h2>Routing requests to handlers</h2>
+        <div class="prose">
+          <p>
+            <strong>Routing</strong> means choosing which handler answers which request. Since Go 1.22, the patterns you
+            pass to <code>HandleFunc</code> can include a method and <strong>wildcards</strong> in curly braces. A
+            wildcard matches one segment of the path, and the handler reads its value with
+            <code>r.PathValue</code>:
+          </p>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title">hello/main.go</span></div>
+          <pre data-hl="13-16,20"><code class="language-go">package main
+
+import (
+	"fmt"
+	"log"
+	"net/http"
 )
 
-<span class="tok-kw">func</span> LoggingMiddleware() gin.HandlerFunc {
-	<span class="tok-kw">return</span> <span class="tok-kw">func</span>(c *gin.Context) {
-		start := time.Now()
-		c.Next()
-		duration := time.Since(start)
-		log.Printf(<span class="tok-str">"%s %s %d %v"</span>, c.Request.Method, c.Request.URL.Path, c.Writer.Status(), duration)
-	}
+func hello(w http.ResponseWriter, r *http.Request) {
+	fmt.Fprintln(w, "Hello from Go!")
 }
 
-<span class="tok-kw">func</span> CORSMiddleware() gin.HandlerFunc {
-	<span class="tok-kw">return</span> <span class="tok-kw">func</span>(c *gin.Context) {
-		c.Writer.Header().Set(<span class="tok-str">"Access-Control-Allow-Origin"</span>, <span class="tok-str">"*"</span>)
-		c.Writer.Header().Set(<span class="tok-str">"Access-Control-Allow-Methods"</span>, <span class="tok-str">"GET, POST, PUT, DELETE, PATCH"</span>)
-		c.Writer.Header().Set(<span class="tok-str">"Access-Control-Allow-Headers"</span>, <span class="tok-str">"Content-Type"</span>)
-		<span class="tok-kw">if</span> c.Request.Method == <span class="tok-str">"OPTIONS"</span> {
-			c.AbortWithStatus(204)
-			<span class="tok-kw">return</span>
+func helloName(w http.ResponseWriter, r *http.Request) {
+	name := r.PathValue("name")
+	fmt.Fprintf(w, "Hello, %s!\n", name)
+}
+
+func main() {
+	http.HandleFunc("GET /hello", hello)
+	http.HandleFunc("GET /hello/{name}", helloName)
+
+	log.Println("listening on http://localhost:8080")
+	log.Fatal(http.ListenAndServe(":8080", nil))
+}</code></pre>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title is-shell">Terminal</span></div>
+          <pre><code class="language-sh">$ curl localhost:8080/hello
+Hello from Go!
+$ curl localhost:8080/hello/Gopher
+Hello, Gopher!
+$ curl localhost:8080/hello/Ada
+Hello, Ada!
+$ curl -X POST localhost:8080/hello/Ada
+Method Not Allowed</code></pre>
+        </div>
+        <div class="prose">
+          <p>
+            The last request used the right path with the wrong method, and Go answered
+            <code>405 Method Not Allowed</code> on its own. Here are the five patterns for the todo API. Pick an incoming
+            request and watch how the router decides.
+          </p>
+        </div>
+
+        <div class="viz" data-viz="router">
+          <div class="viz-head"><span class="viz-title">Which handler runs?</span><span class="viz-hint">Pick an incoming request</span></div>
+          <div class="viz-stage">
+            <div class="rt">
+              <div class="hx-picks" role="group" aria-label="Incoming request">
+                <button type="button" class="hx-pick is-on" data-req="0" aria-pressed="true"><span class="m tone-green">GET</span>/todos/7</button>
+                <button type="button" class="hx-pick" data-req="1" aria-pressed="false"><span class="m tone-amber">POST</span>/todos</button>
+                <button type="button" class="hx-pick" data-req="2" aria-pressed="false"><span class="m tone-green">GET</span>/todos?done=true</button>
+                <button type="button" class="hx-pick" data-req="3" aria-pressed="false"><span class="m tone-coral">DELETE</span>/todos</button>
+                <button type="button" class="hx-pick" data-req="4" aria-pressed="false"><span class="m tone-slate">PATCH</span>/todos/7</button>
+                <button type="button" class="hx-pick" data-req="5" aria-pressed="false"><span class="m tone-green">GET</span>/todos/7/notes</button>
+              </div>
+              <div class="rt-table" role="list" aria-label="Registered patterns">
+                <div class="rt-table-head"><span>Registered pattern</span><span>Handler</span></div>
+                <div class="rt-row" role="listitem" data-row="0"><span class="m tone-green">GET</span><code>/todos</code><span class="rt-handler">listTodos</span></div>
+                <div class="rt-row" role="listitem" data-row="1"><span class="m tone-amber">POST</span><code>/todos</code><span class="rt-handler">createTodo</span></div>
+                <div class="rt-row" role="listitem" data-row="2"><span class="m tone-green">GET</span><code>/todos/{id}</code><span class="rt-handler">getTodo</span></div>
+                <div class="rt-row" role="listitem" data-row="3"><span class="m tone-violet">PUT</span><code>/todos/{id}</code><span class="rt-handler">updateTodo</span></div>
+                <div class="rt-row" role="listitem" data-row="4"><span class="m tone-coral">DELETE</span><code>/todos/{id}</code><span class="rt-handler">deleteTodo</span></div>
+              </div>
+              <div class="rt-result" data-role="result" aria-live="polite"></div>
+            </div>
+          </div>
+          <div class="viz-caption" data-role="caption"></div>
+        </div>
+
+        <div class="prose">
+          <p>
+            Every outcome above was checked against Go's real <code>ServeMux</code>. Two details are worth remembering:
+            a <code>GET</code> pattern also answers <code>HEAD</code> requests (a GET without the body), which is why
+            <code>HEAD</code> shows up in the <code>Allow</code> header; and the <code>?done=true</code> part, called the
+            <strong>query string</strong>, is never part of the match. A handler reads it with
+            <code>r.URL.Query().Get("done")</code>.
+          </p>
+        </div>
+        <div class="callout tip">
+          <div class="callout-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></div>
+          <div class="callout-body">
+            <span class="callout-title">You may not need a router library</span>
+            <p>Older Go tutorials reach for packages like <code>gorilla/mux</code> just to get methods and <code>{id}</code> wildcards. Since Go 1.22 the standard library does both, so for most APIs the built-in <code>http.ServeMux</code> is enough.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <section class="lesson-section" id="json">
+        <h2>Sending and receiving JSON</h2>
+        <div class="prose">
+          <p>
+            Our API speaks JSON. Go's <code>encoding/json</code> package converts between Go values and JSON text.
+            Turning a value into JSON is called <strong>marshaling</strong> (or encoding); reading JSON into a value
+            is <strong>unmarshaling</strong> (or decoding).
+          </p>
+          <p>
+            Go fields start with a capital letter, but JSON fields are usually lowercase. A
+            <strong>struct tag</strong>, the text in back-quotes after a field, tells <code>encoding/json</code> which
+            name to use. Run this to see both directions:
+          </p>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title">main.go</span>
+            <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/iuQmoFpJ-gH" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+          </div>
+          <pre data-hl="9-11"><code class="language-go">package main
+
+import (
+	"encoding/json"
+	"fmt"
+)
+
+type Todo struct {
+	ID    string `json:"id"`
+	Title string `json:"title"`
+	Done  bool   `json:"done"`
+}
+
+func main() {
+	// Go value -&gt; JSON text
+	t := Todo{ID: "1", Title: "Buy milk"}
+	data, err := json.Marshal(t)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	fmt.Println(string(data))
+
+	// JSON text -&gt; Go value
+	var in Todo
+	err = json.Unmarshal([]byte(`{"title": "Walk the dog", "done": true}`), &amp;in)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	fmt.Printf("%+v\n", in)
+}</code></pre>
+          <div class="code-out"><div class="code-out-label">Output</div><pre>{"id":"1","title":"Buy milk","done":false}
+{ID: Title:Walk the dog Done:true}</pre></div>
+        </div>
+        <div class="prose">
+          <p>
+            Fields that are missing from the JSON keep their <a href="basics.html">zero value</a>: the input had no
+            <code>"id"</code>, so <code>ID</code> stayed <code>""</code>. In the server you'll use the streaming
+            versions, which read from and write to the request and response directly:
+            <code>json.NewDecoder(r.Body).Decode(&amp;v)</code> and <code>json.NewEncoder(w).Encode(v)</code>.
+          </p>
+        </div>
+
+        <div class="prose">
+          <p>Now a classic mistake. What do you think this prints?</p>
+        </div>
+        <div class="code predict" data-predict>
+          <div class="code-head"><span class="code-title">main.go</span>
+            <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/SeCc0s17TPV" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+          </div>
+          <pre data-hl-bad="10"><code class="language-go">package main
+
+import (
+	"encoding/json"
+	"fmt"
+)
+
+type Todo struct {
+	Title string `json:"title"`
+	done  bool   `json:"done"`
+}
+
+func main() {
+	data, _ := json.Marshal(Todo{Title: "Buy milk", done: true})
+	fmt.Println(string(data))
+}</code></pre>
+          <div class="predict-actions"><span>Make a guess, then check.</span><button class="btn" data-reveal>Show output</button></div>
+          <div class="code-out"><div class="code-out-label">Output</div><pre>{"title":"Buy milk"}</pre></div>
+        </div>
+        <div class="prose">
+          <p>
+            The <code>done</code> field vanished without any error. <code>encoding/json</code> lives in another package,
+            so it can only see <a href="start.html#exported-names">exported</a> fields, the ones that start with a capital
+            letter. The tag doesn't change that. Luckily <code>go vet</code> spots it:
+          </p>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title is-shell">Terminal</span></div>
+          <pre><code class="language-sh">$ go vet
+main.go:10:2: struct field done has json tag but is not exported</code></pre>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <section class="lesson-section" id="store">
+        <h2>A safe place for the todos</h2>
+        <div class="prose">
+          <p>
+            Before writing handlers, the API needs somewhere to keep todos. For now that's memory: a
+            <a href="collections.html">slice</a> inside a struct. (The todos disappear when the server stops; the last
+            section of this lesson fixes that with a database.)
+          </p>
+          <p>
+            There's one catch. Remember that every request runs in its own goroutine. If two clients add a todo at
+            the same moment, two goroutines change the same slice and the same counter at once. That's a
+            <span class="term" tabindex="0" data-def="Two goroutines access the same memory at the same time and at least one of them writes. The result depends on timing and can be silently wrong.">data race</span>,
+            and the results are unpredictable. Press <strong>Play</strong> to see one way it can go wrong, then switch on the mutex.
+          </p>
+        </div>
+
+        <div class="viz" data-viz="mutex-race">
+          <div class="viz-head">
+            <div class="seg" role="group" aria-label="Protection">
+              <button type="button" class="is-on" data-mode="race" aria-pressed="true">Without a mutex</button>
+              <button type="button" data-mode="mutex" aria-pressed="false">With a mutex</button>
+            </div>
+            <span class="viz-hint">Two requests add a todo at the same moment</span>
+          </div>
+          <div class="viz-stage">
+            <div class="race">
+              <ol class="race-log" data-role="log" aria-live="polite"></ol>
+              <div class="race-store">
+                <div class="race-lock" data-role="lock" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-role="lock-text">mu: unlocked</span></div>
+                <div class="box tone-cyan" data-role="counter"><div class="box-name">nextID <span class="box-type">int</span></div><div class="box-val" data-role="next">0</div></div>
+                <div class="viz-label">todos</div>
+                <div class="race-todos" data-role="todos"></div>
+              </div>
+            </div>
+          </div>
+          <div class="viz-caption" data-role="caption">Request <strong>A</strong> adds "Buy milk" and request <strong>B</strong> adds "Walk the dog". Each one runs <code>nextID++</code> and stores the todo. Press <strong>Play</strong>.</div>
+          <div class="viz-controls">
+            <button class="btn btn-sm btn-accent" type="button" data-act="play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>Play</button>
+            <button class="btn btn-sm btn-ghost" type="button" data-act="reset">Reset</button>
+          </div>
+        </div>
+
+        <div class="callout analogy">
+          <div class="callout-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2 2.2.8-2.2.8L19 21l-.8-2.2-2.2-.8 2.2-.8z"/></svg></div>
+          <div class="callout-body">
+            <span class="callout-title">A mutex is the key to a single-person room</span>
+            <p>A <code>sync.Mutex</code> (mutual exclusion lock) is like the key to a one-person changing room. <code>Lock()</code> takes the key; anyone else who wants in waits at the door. <code>Unlock()</code> hands the key back. Only one goroutine at a time can be inside the code between the two calls.</p>
+          </div>
+        </div>
+
+        <div class="prose">
+          <p>Here's the whole store. Every method takes the lock first and uses <code>defer</code> to release it when the method returns, even if it returns early.</p>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title">todo-api/store.go</span></div>
+          <pre data-hl="22-26,33-34"><code class="language-go">package main
+
+import (
+	"context"
+	"errors"
+	"strconv"
+	"sync"
+)
+
+// Todo is one item on the list. The tags set the names used in JSON.
+type Todo struct {
+	ID    string `json:"id"`
+	Title string `json:"title"`
+	Done  bool   `json:"done"`
+}
+
+// ErrNotFound means no todo has the requested ID.
+var ErrNotFound = errors.New("todo not found")
+
+// MemoryStore keeps todos in memory. The mutex lets many requests
+// use it at the same time without corrupting the slice.
+type MemoryStore struct {
+	mu     sync.Mutex
+	todos  []Todo
+	nextID int
+}
+
+func NewMemoryStore() *MemoryStore {
+	return &amp;MemoryStore{}
+}
+
+func (s *MemoryStore) List(ctx context.Context) ([]Todo, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	list := make([]Todo, len(s.todos))
+	copy(list, s.todos)
+	return list, nil
+}
+
+func (s *MemoryStore) Get(ctx context.Context, id string) (Todo, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for _, t := range s.todos {
+		if t.ID == id {
+			return t, nil
 		}
-		c.Next()
 	}
-}</code></pre>
-    </div>
-
-    <!-- ============================================================ -->
-    <h2 id="validation">Validation</h2>
-    <p>
-      Gin integrates with the validator package to automatically validate struct fields
-      based on tags. Custom validators can be registered for domain-specific rules.
-    </p>
-
-    <div class="code-panel">
-      <div class="code-panel-head"><span class="code-panel-title">main.go (setup)</span></div>
-      <pre><code><span class="tok-kw">package</span> main
-
-<span class="tok-kw">import</span> (
-	<span class="tok-str">"github.com/gin-gonic/gin"</span>
-	<span class="tok-str">"go.mongodb.org/mongo-driver/mongo"</span>
-	<span class="tok-str">"go.mongodb.org/mongo-driver/mongo/options"</span>
-	<span class="tok-str">"context"</span>
-	<span class="tok-str">"log"</span>
-)
-
-<span class="tok-kw">var</span> todosCollection *mongo.Collection
-
-<span class="tok-kw">func</span> init() {
-	client, err := mongo.Connect(context.Background(), options.Client().ApplyURI(<span class="tok-str">"mongodb://localhost:27017"</span>))
-	<span class="tok-kw">if</span> err != <span class="tok-kw">nil</span> {
-		log.Fatal(err)
-	}
-	todosCollection = client.Database(<span class="tok-str">"todo_db"</span>).Collection(<span class="tok-str">"todos"</span>)
+	return Todo{}, ErrNotFound
 }
 
-<span class="tok-kw">func</span> main() {
-	router := gin.Default()
+func (s *MemoryStore) Create(ctx context.Context, t Todo) (Todo, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.nextID++
+	t.ID = strconv.Itoa(s.nextID)
+	s.todos = append(s.todos, t)
+	return t, nil
+}
 
-	<span class="tok-com">// Apply middleware</span>
-	router.Use(LoggingMiddleware())
-	router.Use(CORSMiddleware())
+func (s *MemoryStore) Update(ctx context.Context, t Todo) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for i := range s.todos {
+		if s.todos[i].ID == t.ID {
+			s.todos[i] = t
+			return nil
+		}
+	}
+	return ErrNotFound
+}
 
-	<span class="tok-com">// Routes</span>
-	router.POST(<span class="tok-str">"/todos"</span>, CreateTodo)
-	router.GET(<span class="tok-str">"/todos"</span>, GetTodos)
-	router.GET(<span class="tok-str">"/todos/:id"</span>, GetTodoByID)
-	router.PUT(<span class="tok-str">"/todos/:id"</span>, UpdateTodo)
-	router.PATCH(<span class="tok-str">"/todos/:id"</span>, UpdateTodo)
-	router.DELETE(<span class="tok-str">"/todos/:id"</span>, DeleteTodo)
-
-	<span class="tok-com">// Start server</span>
-	router.Run(<span class="tok-str">":8080"</span>)
+func (s *MemoryStore) Delete(ctx context.Context, id string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for i, t := range s.todos {
+		if t.ID == id {
+			s.todos = append(s.todos[:i], s.todos[i+1:]...)
+			return nil
+		}
+	}
+	return ErrNotFound
 }</code></pre>
+        </div>
+        <div class="prose">
+          <ul>
+            <li><strong><code>Todo</code></strong> is the data the API sends and receives. Its tags give the JSON field names.</li>
+            <li><strong><code>ErrNotFound</code></strong> is a <a href="errors.html">sentinel error</a>. Handlers check for it with <code>errors.Is</code> to answer <code>404</code> instead of <code>500</code>.</li>
+            <li><strong><code>List</code></strong> returns a <em>copy</em> of the slice. If it returned <code>s.todos</code> itself, the caller could read it after the lock is released, while another request is changing it.</li>
+            <li><strong><code>Delete</code></strong> uses <code>append(s.todos[:i], s.todos[i+1:]...)</code>, the usual way to cut element <code>i</code> out of a slice.</li>
+            <li><strong>IDs are strings</strong> (<code>"1"</code>, <code>"2"</code>, …). They come straight from the URL, which is text anyway, and it lets a database use its own ID format later.</li>
+          </ul>
+        </div>
+        <div class="callout note">
+          <div class="callout-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><circle cx="12" cy="7.5" r=".6" fill="currentColor"/></svg></div>
+          <div class="callout-body">
+            <span class="callout-title">Why does every method take a <code>ctx</code>?</span>
+            <p>The memory store ignores it, but a database won't. A <a href="advanced.html#context">context</a> carries a "stop working" signal: if the client hangs up, Go cancels the request's context, and a database query can stop early instead of doing wasted work. Handlers pass in <code>r.Context()</code>, the context <code>net/http</code> creates for each request. Adding the parameter now means the database can slot in later without touching the handlers.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <section class="lesson-section" id="handlers">
+        <h2>Writing the handlers</h2>
+        <div class="prose">
+          <p>
+            Each endpoint gets one handler. To give handlers access to the store without a global variable, they're
+            <a href="core.html">methods</a> on a small <code>server</code> struct. <code>s.listTodos</code> (without
+            parentheses) is a <em>method value</em>: a function that remembers which <code>server</code> it belongs to,
+            so it can be passed to <code>HandleFunc</code> like any other function.
+          </p>
+        </div>
+
+        <h3 id="helpers">Routes and response helpers</h3>
+        <div class="prose">
+          <p>The first part of <code>handlers.go</code> registers the routes and defines two helpers, so every response, including every error, has the same shape.</p>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title">todo-api/handlers.go (part 1 of 3)</span></div>
+          <pre data-hl="28-31"><code class="language-go">package main
+
+import (
+	"encoding/json"
+	"errors"
+	"net/http"
+	"strings"
+	"unicode/utf8"
+)
+
+// server holds everything the handlers need.
+type server struct {
+	store *MemoryStore
+}
+
+// routes connects each method and path to a handler.
+func (s *server) routes() *http.ServeMux {
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /todos", s.listTodos)
+	mux.HandleFunc("POST /todos", s.createTodo)
+	mux.HandleFunc("GET /todos/{id}", s.getTodo)
+	mux.HandleFunc("PUT /todos/{id}", s.updateTodo)
+	mux.HandleFunc("DELETE /todos/{id}", s.deleteTodo)
+	return mux
+}
+
+// writeJSON sends v as JSON with the given status code.
+func writeJSON(w http.ResponseWriter, status int, v any) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
+	json.NewEncoder(w).Encode(v)
+}
+
+// writeError sends every error in the same shape: {"error": "..."}.
+func writeError(w http.ResponseWriter, status int, msg string) {
+	writeJSON(w, status, map[string]string{"error": msg})
+}</code></pre>
+        </div>
+        <div class="prose">
+          <p>
+            <code>writeJSON</code> does three things in a fixed order: set headers, then call <code>WriteHeader</code> with
+            the status code, then write the body. The order matters. Once the first byte of the body is written, the status
+            and headers have already gone over the network and can't change.
+          </p>
+        </div>
+        <div class="code predict" data-predict>
+          <div class="code-head"><span class="code-title">main.go</span>
+            <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/cSzLTl1XTS1" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+          </div>
+          <pre data-hl-bad="10-11"><code class="language-go">package main
+
+import (
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+)
+
+func getTodo(w http.ResponseWriter, r *http.Request) {
+	fmt.Fprintln(w, `{"error":"todo not found"}`)
+	w.WriteHeader(http.StatusNotFound)
+}
+
+func main() {
+	rec := httptest.NewRecorder()
+	getTodo(rec, httptest.NewRequest("GET", "/todos/9", nil))
+	fmt.Println("status:", rec.Code)
+	fmt.Print("body:   ", rec.Body.String())
+}</code></pre>
+          <div class="predict-actions"><span>Which status does the client get?</span><button class="btn" data-reveal>Show output</button></div>
+          <div class="code-out"><div class="code-out-label">Output</div><pre>status: 200
+body:   {"error":"todo not found"}</pre></div>
+        </div>
+        <div class="prose">
+          <p>
+            The client gets <code>200</code>, not <code>404</code>. Writing the body sent a <code>200 OK</code> status
+            first, and the later <code>WriteHeader</code> call is ignored. (<code>httptest.NewRecorder</code> records a
+            response in memory, so we can run a handler without a network. You'll use it for testing later.) On a real
+            server, Go also logs a warning:
+          </p>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title is-shell">Server log</span></div>
+          <pre><code class="language-text">2026/12/16 06:32:02 http: superfluous response.WriteHeader call from main.getTodo (main.go:11)</code></pre>
+        </div>
+
+        <h3 id="reading">Reading todos</h3>
+        <div class="prose">
+          <p>The two read handlers ask the store for data and turn the result into a response. <code>r.PathValue("id")</code> gives the <code>{id}</code> part of the path.</p>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title">todo-api/handlers.go (part 2 of 3)</span></div>
+          <pre data-hl="11-14"><code class="language-go">func (s *server) listTodos(w http.ResponseWriter, r *http.Request) {
+	todos, err := s.store.List(r.Context())
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "could not list todos")
+		return
+	}
+	writeJSON(w, http.StatusOK, todos)
+}
+
+func (s *server) getTodo(w http.ResponseWriter, r *http.Request) {
+	todo, err := s.store.Get(r.Context(), r.PathValue("id"))
+	if errors.Is(err, ErrNotFound) {
+		writeError(w, http.StatusNotFound, "todo not found")
+		return
+	}
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "could not get todo")
+		return
+	}
+	writeJSON(w, http.StatusOK, todo)
+}</code></pre>
+        </div>
+        <div class="prose">
+          <p>
+            Notice how errors map to status codes. "Not found" is the client asking for something that doesn't exist, so it's a
+            <code>404</code>. Any other error means something broke on the server, so it's a <code>500</code>, with a
+            general message. Never send internal error details to clients: they can reveal how your system works.
+          </p>
+        </div>
+
+        <h3 id="validation">Creating, updating and deleting</h3>
+        <div class="prose">
+          <p>
+            Requests that send data need checking before anything is saved. <strong>Never trust the client</strong>: the body
+            might be missing, not JSON at all, enormous, or have an empty title. <code>readTodoInput</code> does all the
+            checks in one place, and its error messages are written to be shown to the client.
+          </p>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title">todo-api/handlers.go (part 3 of 3)</span></div>
+          <pre data-hl="11,15-21"><code class="language-go">// todoInput is the JSON a client sends to create or update a todo.
+type todoInput struct {
+	Title string `json:"title"`
+	Done  bool   `json:"done"`
+}
+
+// readTodoInput decodes the request body and checks it.
+// Its error messages are safe to show to the client.
+func readTodoInput(w http.ResponseWriter, r *http.Request) (todoInput, error) {
+	var in todoInput
+	r.Body = http.MaxBytesReader(w, r.Body, 1&lt;&lt;20) // refuse bodies over 1 MB
+	if err := json.NewDecoder(r.Body).Decode(&amp;in); err != nil {
+		return in, errors.New("body must be valid JSON")
+	}
+	in.Title = strings.TrimSpace(in.Title)
+	if in.Title == "" {
+		return in, errors.New("title is required")
+	}
+	if utf8.RuneCountInString(in.Title) &gt; 100 {
+		return in, errors.New("title must be 100 characters or fewer")
+	}
+	return in, nil
+}
+
+func (s *server) createTodo(w http.ResponseWriter, r *http.Request) {
+	in, err := readTodoInput(w, r)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	todo, err := s.store.Create(r.Context(), Todo{Title: in.Title, Done: in.Done})
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "could not save todo")
+		return
+	}
+	w.Header().Set("Location", "/todos/"+todo.ID)
+	writeJSON(w, http.StatusCreated, todo)
+}
+
+func (s *server) updateTodo(w http.ResponseWriter, r *http.Request) {
+	in, err := readTodoInput(w, r)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	todo := Todo{ID: r.PathValue("id"), Title: in.Title, Done: in.Done}
+	err = s.store.Update(r.Context(), todo)
+	if errors.Is(err, ErrNotFound) {
+		writeError(w, http.StatusNotFound, "todo not found")
+		return
+	}
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "could not update todo")
+		return
+	}
+	writeJSON(w, http.StatusOK, todo)
+}
+
+func (s *server) deleteTodo(w http.ResponseWriter, r *http.Request) {
+	err := s.store.Delete(r.Context(), r.PathValue("id"))
+	if errors.Is(err, ErrNotFound) {
+		writeError(w, http.StatusNotFound, "todo not found")
+		return
+	}
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "could not delete todo")
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
+}</code></pre>
+        </div>
+        <div class="prose">
+          <ul>
+            <li><code>http.MaxBytesReader</code> stops reading after 1 MB, so a client can't make the server swallow a gigantic body.</li>
+            <li><code>strings.TrimSpace</code> means a title of <code>"   "</code> counts as empty.</li>
+            <li><code>utf8.RuneCountInString</code> counts characters, not bytes, so a title in Japanese gets the same 100-character limit as one in English (see <a href="collections.html">strings and runes</a>).</li>
+            <li><code>createTodo</code> sets a <code>Location</code> header pointing at the new todo and answers <code>201 Created</code>.</li>
+            <li><code>deleteTodo</code> has nothing to send back, so it answers <code>204 No Content</code> with no body.</li>
+          </ul>
+        </div>
+        <div class="callout tip">
+          <div class="callout-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></div>
+          <div class="callout-body">
+            <span class="callout-title">Unknown fields are ignored by default</span>
+            <p>If a client sends <code>{"titel": "Buy milk"}</code> (note the typo), the decoder silently ignores <code>titel</code>, leaving <code>Title</code> empty, and our validation answers "title is required". If you'd rather reject unknown fields outright, create the decoder with <code>dec := json.NewDecoder(r.Body)</code> and call <code>dec.DisallowUnknownFields()</code> before <code>dec.Decode</code>.</p>
+          </div>
+        </div>
+
+        <div class="prose">
+          <p>Step through what happens inside the server when a client adds a todo:</p>
+        </div>
+
+        <div class="stepper" data-stepper data-title="The life of POST /todos">
+          <div class="step">
+            <div class="step-visual">
+              <div class="life">
+                <div class="flow">
+                  <div class="flow-node tone-cyan is-hot"><strong>Request</strong><small>from client</small></div><div class="flow-link is-hot"></div>
+                  <div class="flow-node tone-violet"><strong>ServeMux</strong><small>router</small></div><div class="flow-link"></div>
+                  <div class="flow-node tone-amber"><strong>createTodo</strong><small>handler</small></div><div class="flow-link"></div>
+                  <div class="flow-node tone-green"><strong>Store</strong><small>memory</small></div>
+                </div>
+                <div class="life-detail"><pre>POST /todos HTTP/1.1
+Content-Type: application/json
+
+{"title": "Buy milk"}</pre></div>
+              </div>
+            </div>
+            <div class="step-text"><h4>1. A request arrives</h4><p><code>net/http</code> reads the request from the network, starts a new goroutine for it, and hands it to your router.</p></div>
+          </div>
+          <div class="step">
+            <div class="step-visual">
+              <div class="life">
+                <div class="flow">
+                  <div class="flow-node tone-cyan"><strong>Request</strong><small>from client</small></div><div class="flow-link"></div>
+                  <div class="flow-node tone-violet is-hot"><strong>ServeMux</strong><small>router</small></div><div class="flow-link is-hot"></div>
+                  <div class="flow-node tone-amber"><strong>createTodo</strong><small>handler</small></div><div class="flow-link"></div>
+                  <div class="flow-node tone-green"><strong>Store</strong><small>memory</small></div>
+                </div>
+                <div class="life-detail"><span class="m tone-amber">POST</span><code>/todos</code><span class="life-arrow">→</span><code>s.createTodo</code></div>
+              </div>
+            </div>
+            <div class="step-text"><h4>2. The router picks a handler</h4><p>The method and path match the pattern <code>POST /todos</code>, so the <code>ServeMux</code> calls <code>s.createTodo(w, r)</code>.</p></div>
+          </div>
+          <div class="step">
+            <div class="step-visual">
+              <div class="life">
+                <div class="flow">
+                  <div class="flow-node tone-cyan"><strong>Request</strong><small>from client</small></div><div class="flow-link"></div>
+                  <div class="flow-node tone-violet"><strong>ServeMux</strong><small>router</small></div><div class="flow-link"></div>
+                  <div class="flow-node tone-amber is-hot"><strong>createTodo</strong><small>handler</small></div><div class="flow-link"></div>
+                  <div class="flow-node tone-green"><strong>Store</strong><small>memory</small></div>
+                </div>
+                <div class="life-detail"><pre>{"title": "Buy milk"}</pre><span class="life-arrow">→</span><div class="box tone-amber"><div class="box-name">in <span class="box-type">todoInput</span></div><div class="box-val">Title: "Buy milk"<br>Done: false</div></div></div>
+              </div>
+            </div>
+            <div class="step-text"><h4>3. Decode the JSON body</h4><p><code>readTodoInput</code> decodes the body into a <code>todoInput</code> struct. The JSON had no <code>"done"</code> field, so <code>Done</code> keeps its zero value, <code>false</code>.</p></div>
+          </div>
+          <div class="step">
+            <div class="step-visual">
+              <div class="life">
+                <div class="flow">
+                  <div class="flow-node tone-cyan"><strong>Request</strong><small>from client</small></div><div class="flow-link"></div>
+                  <div class="flow-node tone-violet"><strong>ServeMux</strong><small>router</small></div><div class="flow-link"></div>
+                  <div class="flow-node tone-amber is-hot"><strong>createTodo</strong><small>handler</small></div><div class="flow-link"></div>
+                  <div class="flow-node tone-green"><strong>Store</strong><small>memory</small></div>
+                </div>
+                <div class="life-detail">
+                  <ul class="life-checks">
+                    <li>The body was valid JSON</li>
+                    <li>The trimmed title isn't empty</li>
+                    <li>The title is 100 characters or fewer</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+            <div class="step-text"><h4>4. Validate</h4><p>All checks pass. If any had failed, the handler would answer <code>400 Bad Request</code> with the reason and stop here, before touching the store.</p></div>
+          </div>
+          <div class="step">
+            <div class="step-visual">
+              <div class="life">
+                <div class="flow">
+                  <div class="flow-node tone-cyan"><strong>Request</strong><small>from client</small></div><div class="flow-link"></div>
+                  <div class="flow-node tone-violet"><strong>ServeMux</strong><small>router</small></div><div class="flow-link"></div>
+                  <div class="flow-node tone-amber"><strong>createTodo</strong><small>handler</small></div><div class="flow-link is-hot"></div>
+                  <div class="flow-node tone-green is-hot"><strong>Store</strong><small>memory</small></div>
+                </div>
+                <div class="life-detail"><span class="life-lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>mu.Lock()</span><div class="box tone-cyan"><div class="box-name">nextID</div><div class="box-val">0 → 1</div></div><div class="cells"><div class="cell is-on tone-green"><span class="cell-val">"1"</span><span class="cell-idx">Buy milk</span></div></div><span class="life-lock">mu.Unlock()</span></div>
+              </div>
+            </div>
+            <div class="step-text"><h4>5. Save it in the store</h4><p><code>store.Create</code> takes the lock, bumps <code>nextID</code>, gives the todo the ID <code>"1"</code>, appends it to the slice and releases the lock.</p></div>
+          </div>
+          <div class="step">
+            <div class="step-visual">
+              <div class="life">
+                <div class="flow">
+                  <div class="flow-node tone-cyan is-hot"><strong>Response</strong><small>to client</small></div><div class="flow-link"></div>
+                  <div class="flow-node tone-violet"><strong>ServeMux</strong><small>router</small></div><div class="flow-link"></div>
+                  <div class="flow-node tone-amber"><strong>createTodo</strong><small>handler</small></div><div class="flow-link"></div>
+                  <div class="flow-node tone-green"><strong>Store</strong><small>memory</small></div>
+                </div>
+                <div class="life-detail"><pre>HTTP/1.1 201 Created
+Content-Type: application/json
+Location: /todos/1
+
+{"id":"1","title":"Buy milk","done":false}</pre></div>
+              </div>
+            </div>
+            <div class="step-text"><h4>6. Send the response</h4><p>The handler sets the <code>Location</code> header and calls <code>writeJSON</code> with <code>201 Created</code>. When the handler returns, <code>net/http</code> finishes the response and the goroutine ends.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <section class="lesson-section" id="middleware">
+        <h2>Middleware: logging and panic recovery</h2>
+        <div class="prose">
+          <p>
+            Some jobs apply to <em>every</em> request: writing a log line, checking a login token, recovering from a crash.
+            Copying that code into each handler would be repetitive and easy to forget. <strong>Middleware</strong> solves
+            it: a function that wraps a handler and returns a new handler that does a little extra work before and after
+            calling the original.
+          </p>
+          <p>In Go, middleware is a function with this shape:</p>
+        </div>
+        <div class="code" data-no-copy>
+          <div class="code-head"><span class="code-title">the middleware shape</span></div>
+          <pre><code class="language-go">func(next http.Handler) http.Handler</code></pre>
+        </div>
+        <div class="callout analogy">
+          <div class="callout-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2 2.2.8-2.2.8L19 21l-.8-2.2-2.2-.8 2.2-.8z"/></svg></div>
+          <div class="callout-body">
+            <span class="callout-title">Layers around a gift</span>
+            <p>Think of your handler as a gift and each middleware as a layer of wrapping paper. A request has to pass through every layer on the way in, and the response passes back out through the same layers in reverse order. Each layer can look at what goes past, add something, or stop it entirely.</p>
+          </div>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title">todo-api/middleware.go</span></div>
+          <pre data-hl="25,34-40"><code class="language-go">package main
+
+import (
+	"log"
+	"net/http"
+	"time"
+)
+
+// statusRecorder wraps a ResponseWriter and remembers the status code.
+type statusRecorder struct {
+	http.ResponseWriter
+	status int
+}
+
+func (rec *statusRecorder) WriteHeader(code int) {
+	rec.status = code
+	rec.ResponseWriter.WriteHeader(code)
+}
+
+// logRequests logs the method, path, status and duration of every request.
+func logRequests(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		start := time.Now()
+		rec := &amp;statusRecorder{ResponseWriter: w, status: http.StatusOK}
+		next.ServeHTTP(rec, r)
+		log.Printf("%s %s %d %v", r.Method, r.URL.Path, rec.status, time.Since(start))
+	})
+}
+
+// recoverPanics turns a panic in a handler into a 500 response,
+// so one bad request can't take the connection down with it.
+func recoverPanics(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		defer func() {
+			if err := recover(); err != nil {
+				log.Printf("panic: %v", err)
+				writeError(w, http.StatusInternalServerError, "internal server error")
+			}
+		}()
+		next.ServeHTTP(w, r)
+	})
+}</code></pre>
+        </div>
+        <div class="prose">
+          <ul>
+            <li><strong><code>logRequests</code></strong> notes the time, calls <code>next.ServeHTTP</code> to run the rest of the chain, then logs how it went. To learn the status code it hands the inner handlers a <code>statusRecorder</code>: a struct that <a href="core.html">embeds</a> the real <code>ResponseWriter</code>, so it <em>is</em> a <code>ResponseWriter</code>, but with its own <code>WriteHeader</code> that remembers the code first.</li>
+            <li><strong><code>recoverPanics</code></strong> uses <code>defer</code> and <code>recover</code> (from the <a href="errors.html">error handling lesson</a>) to catch a panic anywhere further in, and turns it into a proper <code>500</code> JSON response.</li>
+          </ul>
+          <p>You wrap the router by calling one middleware inside another: <code>logRequests(recoverPanics(mux))</code>. Play both cases to see the order things happen in:</p>
+        </div>
+
+        <div class="viz" data-viz="middleware">
+          <div class="viz-head">
+            <div class="seg" role="group" aria-label="Handler behaviour">
+              <button type="button" class="is-on" data-mode="ok" aria-pressed="true">Normal request</button>
+              <button type="button" data-mode="panic" aria-pressed="false">Handler panics</button>
+            </div>
+            <span class="viz-hint">Watch the request go in and the response come out</span>
+          </div>
+          <div class="viz-stage">
+            <div class="mw">
+              <div class="mw-layer tone-violet" data-l="log">
+                <span class="mw-name">logRequests <small>outermost</small></span>
+                <div class="mw-layer tone-amber" data-l="rec">
+                  <span class="mw-name">recoverPanics</span>
+                  <div class="mw-layer tone-cyan" data-l="mux">
+                    <span class="mw-name">ServeMux</span>
+                    <div class="mw-core" data-l="h">listTodos</div>
+                  </div>
+                </div>
+              </div>
+              <div class="mw-side">
+                <div class="mw-out" data-role="out">Response: not sent yet</div>
+                <div class="mw-term" aria-live="polite"><div class="mw-term-title">Server log</div><div data-role="term"></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="viz-caption" data-role="caption">Press <strong>Play</strong> to send <code>GET /todos</code> through the middleware.</div>
+          <div class="viz-controls">
+            <button class="btn btn-sm btn-accent" type="button" data-act="play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>Play</button>
+            <button class="btn btn-sm btn-ghost" type="button" data-act="reset">Reset</button>
+          </div>
+        </div>
+
+        <div class="prose">
+          <p>
+            Why bother recovering? <code>net/http</code> already stops a panic from crashing the whole server, but it does it by
+            dropping the connection. To try it, add a temporary route that panics:
+            <code>mux.HandleFunc("GET /boom", func(w http.ResponseWriter, r *http.Request) { panic("something went badly wrong") })</code>.
+            Here's what the client sees with and without <code>recoverPanics</code>:
+          </p>
+        </div>
+        <div class="tabs" data-tabs>
+          <div class="tab-list">
+            <button class="tab" data-tab="without" aria-selected="true">Without recoverPanics</button>
+            <button class="tab" data-tab="with">With recoverPanics</button>
+          </div>
+          <div class="tab-panel" data-panel="without">
+            <div class="code">
+              <div class="code-head"><span class="code-title is-shell">Terminal</span></div>
+              <pre><code class="language-sh">$ curl -i localhost:8080/boom
+curl: (52) Empty reply from server</code></pre>
+            </div>
+            <div class="code">
+              <div class="code-head"><span class="code-title is-error">Server log (stack trace trimmed)</span></div>
+              <pre><code class="language-text">2026/12/16 09:47:31 http: panic serving [::1]:56976: something went badly wrong
+goroutine 8 [running]:
+...</code></pre>
+            </div>
+            <div class="prose"><p>The client gets no answer at all, not even an error code, and can't tell what went wrong.</p></div>
+          </div>
+          <div class="tab-panel" data-panel="with" hidden>
+            <div class="code">
+              <div class="code-head"><span class="code-title is-shell">Terminal</span></div>
+              <pre><code class="language-sh">$ curl -i localhost:8080/boom
+HTTP/1.1 500 Internal Server Error
+Content-Type: application/json
+Date: Wed, 16 Dec 2026 09:47:32 GMT
+Content-Length: 34
+
+{"error":"internal server error"}</code></pre>
+            </div>
+            <div class="code">
+              <div class="code-head"><span class="code-title is-shell">Server log</span></div>
+              <pre><code class="language-text">2026/12/16 09:47:32 panic: something went badly wrong
+2026/12/16 09:47:32 GET /boom 500 1.525651ms</code></pre>
+            </div>
+            <div class="prose"><p>The client gets a clear <code>500</code> in the usual JSON shape, and the log records both the panic and the request.</p></div>
+          </div>
+        </div>
+        <div class="callout pitfall">
+          <div class="callout-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg></div>
+          <div class="callout-body">
+            <span class="callout-title">Order matters</span>
+            <p>Middleware runs from the outside in. With <code>logRequests(recoverPanics(mux))</code>, a panic is turned into a <code>500</code> <em>before</em> control returns to the logger, so the log line shows <code>500</code>. Swap them to <code>recoverPanics(logRequests(mux))</code> and the panic flies straight past the logger, so that request is never logged.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <section class="lesson-section" id="run-it">
+        <h2>Put it together and run it</h2>
+        <div class="prose">
+          <p><code>main.go</code> is now tiny. It creates the store and the server, wraps the routes in middleware, and starts listening:</p>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title">todo-api/main.go</span></div>
+          <pre data-hl="10"><code class="language-go">package main
+
+import (
+	"log"
+	"net/http"
+)
+
+func main() {
+	srv := &amp;server{store: NewMemoryStore()}
+	handler := logRequests(recoverPanics(srv.routes()))
+
+	log.Println("listening on http://localhost:8080")
+	log.Fatal(http.ListenAndServe(":8080", handler))
+}</code></pre>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title is-shell">Terminal 1</span></div>
+          <pre><code class="language-sh">$ go run .
+2026/12/16 06:30:54 listening on http://localhost:8080</code></pre>
+        </div>
+        <div class="prose">
+          <p>In a second terminal, try every endpoint. This is a real session against the code on this page:</p>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title is-shell">Terminal 2</span></div>
+          <pre><code class="language-sh">$ curl -i -X POST localhost:8080/todos -d '{"title": "Buy milk"}'
+HTTP/1.1 201 Created
+Content-Type: application/json
+Location: /todos/1
+Date: Wed, 16 Dec 2026 06:30:55 GMT
+Content-Length: 43
+
+{"id":"1","title":"Buy milk","done":false}
+$ curl -X POST localhost:8080/todos -d '{"title": "Walk the dog"}'
+{"id":"2","title":"Walk the dog","done":false}
+$ curl localhost:8080/todos
+[{"id":"1","title":"Buy milk","done":false},{"id":"2","title":"Walk the dog","done":false}]
+$ curl localhost:8080/todos/2
+{"id":"2","title":"Walk the dog","done":false}
+$ curl -X PUT localhost:8080/todos/1 -d '{"title": "Buy milk", "done": true}'
+{"id":"1","title":"Buy milk","done":true}
+$ curl -i -X DELETE localhost:8080/todos/2
+HTTP/1.1 204 No Content
+Date: Wed, 16 Dec 2026 06:30:55 GMT
+
+$ curl localhost:8080/todos
+[{"id":"1","title":"Buy milk","done":true}]</code></pre>
+        </div>
+        <div class="prose">
+          <p>And the ways it can go wrong. Each mistake gets a precise status code and, for our own errors, the same JSON shape:</p>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title is-shell">Terminal 2</span></div>
+          <pre><code class="language-sh">$ curl -i localhost:8080/todos/2
+HTTP/1.1 404 Not Found
+Content-Type: application/json
+Date: Wed, 16 Dec 2026 06:30:55 GMT
+Content-Length: 27
+
+{"error":"todo not found"}
+$ curl -X POST localhost:8080/todos -d '{"title": "   "}'
+{"error":"title is required"}
+$ curl -X POST localhost:8080/todos -d 'buy milk'
+{"error":"body must be valid JSON"}
+$ curl -X POST localhost:8080/todos -d '{"titel": "Buy milk"}'
+{"error":"title is required"}
+$ curl -i -X PATCH localhost:8080/todos/1
+HTTP/1.1 405 Method Not Allowed
+Allow: DELETE, GET, HEAD, PUT
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+Date: Wed, 16 Dec 2026 06:30:55 GMT
+Content-Length: 19
+
+Method Not Allowed</code></pre>
+        </div>
+        <div class="prose">
+          <p>Meanwhile, the logging middleware wrote one line per request in the first terminal. The timings will be different on your machine:</p>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title is-shell">Terminal 1</span></div>
+          <pre><code class="language-text">2026/12/16 06:30:54 listening on http://localhost:8080
+2026/12/16 06:30:55 POST /todos 201 76.667µs
+2026/12/16 06:30:55 POST /todos 201 67.896µs
+2026/12/16 06:30:55 GET /todos 200 51.76µs
+2026/12/16 06:30:55 GET /todos/2 200 13.312µs
+2026/12/16 06:30:55 PUT /todos/1 200 40.395µs
+2026/12/16 06:30:55 DELETE /todos/2 204 4.543µs
+2026/12/16 06:30:55 GET /todos 200 22.747µs
+2026/12/16 06:30:55 GET /todos/2 404 62.618µs
+2026/12/16 06:30:55 POST /todos 400 38.925µs
+2026/12/16 06:30:55 POST /todos 400 37.954µs
+2026/12/16 06:30:55 POST /todos 400 31.971µs
+2026/12/16 06:30:55 PATCH /todos/1 405 20.338µs</code></pre>
+        </div>
+        <div class="callout note">
+          <div class="callout-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><circle cx="12" cy="7.5" r=".6" fill="currentColor"/></svg></div>
+          <div class="callout-body">
+            <span class="callout-title">About <code>curl -d</code></span>
+            <p><code>-d</code> sends a request body (and makes curl use POST unless you pass <code>-X</code>). curl labels that body as form data, which our server doesn't check. When you talk to stricter APIs, add <code>-H 'Content-Type: application/json'</code>. On Windows PowerShell, quoting JSON is awkward; use <code>curl.exe</code> and escape the inner double quotes, or try the requests from a tool like Postman.</p>
+          </div>
+        </div>
+
+        <details class="deep-dive">
+          <summary><span class="dd-tag">Deep dive</span>Shutting down gracefully</summary>
+          <div class="deep-dive-body prose">
+            <p>
+              Pressing <kbd>Ctrl</kbd>+<kbd>C</kbd> stops the program instantly, even in the middle of answering a request. In
+              production, servers are stopped all the time (to deploy a new version, for example), so you want them to
+              <strong>finish the requests they've already started</strong> and then exit. That's a graceful shutdown.
+            </p>
+            <p>
+              Instead of <code>http.ListenAndServe</code>, create an <code>http.Server</code> yourself. That also lets you set
+              <strong>timeouts</strong>, so a slow or stuck client can't hold a connection open forever.
+              <code>signal.NotifyContext</code> gives you a <a href="advanced.html#context">context</a> that is cancelled when
+              the operating system asks the program to stop.
+            </p>
+            <div class="code">
+              <div class="code-head"><span class="code-title">todo-api/main.go (graceful version)</span></div>
+              <pre data-hl="36,41"><code class="language-go">package main
+
+import (
+	"context"
+	"errors"
+	"log"
+	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
+)
+
+func main() {
+	srv := &amp;server{store: NewMemoryStore()}
+	httpServer := &amp;http.Server{
+		Addr:         ":8080",
+		Handler:      logRequests(recoverPanics(srv.routes())),
+		ReadTimeout:  5 * time.Second,
+		WriteTimeout: 10 * time.Second,
+		IdleTimeout:  60 * time.Second,
+	}
+
+	// ctx is cancelled when the process receives Ctrl+C (SIGINT) or SIGTERM.
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+
+	go func() {
+		log.Println("listening on http://localhost:8080")
+		err := httpServer.ListenAndServe()
+		if err != nil &amp;&amp; !errors.Is(err, http.ErrServerClosed) {
+			log.Fatal(err)
+		}
+	}()
+
+	&lt;-ctx.Done() // wait here until a stop signal arrives
+	log.Println("shutting down: finishing requests in progress")
+
+	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	if err := httpServer.Shutdown(shutdownCtx); err != nil {
+		log.Println("shutdown error:", err)
+	}
+	log.Println("server stopped")
+}</code></pre>
+            </div>
+            <p>
+              The server runs in a goroutine while <code>main</code> waits on <code>&lt;-ctx.Done()</code>. When the signal
+              arrives, <code>Shutdown</code> stops accepting new connections, waits for the requests in progress to finish (up to
+              the 10-second limit), and returns. <code>ListenAndServe</code> then returns <code>http.ErrServerClosed</code>, which
+              is expected, so it isn't treated as an error. Here's a run with one request, then <kbd>Ctrl</kbd>+<kbd>C</kbd>:
+            </p>
+            <div class="code">
+              <div class="code-head"><span class="code-title is-shell">Server log</span></div>
+              <pre><code class="language-text">2026/12/16 06:32:12 listening on http://localhost:8080
+2026/12/16 06:32:13 GET /todos 200 114.657µs
+2026/12/16 06:32:13 shutting down: finishing requests in progress
+2026/12/16 06:32:13 server stopped</code></pre>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <!-- ============================================================ -->
+      <section class="lesson-section" id="testing">
+        <h2>Testing handlers with httptest</h2>
+        <div class="prose">
+          <p>
+            Clicking through curl commands after every change gets old fast. The <code>net/http/httptest</code> package lets
+            you test handlers in ordinary <a href="advanced.html#testing">Go tests</a> without starting a server or using the
+            network:
+          </p>
+          <ul>
+            <li><code>httptest.NewRequest(method, path, body)</code> builds an <code>*http.Request</code>.</li>
+            <li><code>httptest.NewRecorder()</code> is a <code>ResponseWriter</code> that keeps everything written to it: <code>rec.Code</code> is the status, <code>rec.Body</code> the body.</li>
+            <li>Calling <code>handler.ServeHTTP(rec, req)</code> runs the request through your real routes and handlers.</li>
+          </ul>
+        </div>
+        <div class="flow" aria-hidden="true">
+          <div class="flow-node tone-cyan"><strong>httptest.NewRequest</strong><small>fake request</small></div><div class="flow-link"></div>
+          <div class="flow-node tone-amber"><strong>srv.routes()</strong><small>your real code</small></div><div class="flow-link"></div>
+          <div class="flow-node tone-green"><strong>httptest.NewRecorder</strong><small>captures the response</small></div>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title">todo-api/handlers_test.go</span>
+            <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/Bd0ELlHXLaU" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+          </div>
+          <pre data-hl="12-17"><code class="language-go">package main
+
+import (
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+)
+
+// send runs one request through the handler and returns the recorded response.
+func send(h http.Handler, method, path, body string) *httptest.ResponseRecorder {
+	req := httptest.NewRequest(method, path, strings.NewReader(body))
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
+	return rec
+}
+
+func TestCreateThenGet(t *testing.T) {
+	srv := &amp;server{store: NewMemoryStore()}
+	h := srv.routes()
+
+	rec := send(h, "POST", "/todos", `{"title": "Buy milk"}`)
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("create: got status %d, want %d", rec.Code, http.StatusCreated)
+	}
+	var created Todo
+	if err := json.NewDecoder(rec.Body).Decode(&amp;created); err != nil {
+		t.Fatalf("create: bad JSON: %v", err)
+	}
+
+	rec = send(h, "GET", "/todos/"+created.ID, "")
+	if rec.Code != http.StatusOK {
+		t.Fatalf("get: got status %d, want %d", rec.Code, http.StatusOK)
+	}
+	var got Todo
+	json.NewDecoder(rec.Body).Decode(&amp;got)
+	if got != created {
+		t.Errorf("get: got %+v, want %+v", got, created)
+	}
+}
+
+func TestErrors(t *testing.T) {
+	tests := []struct {
+		name       string
+		method     string
+		path       string
+		body       string
+		wantStatus int
+		wantBody   string
+	}{
+		{"missing todo", "GET", "/todos/42", "", 404, `{"error":"todo not found"}`},
+		{"empty title", "POST", "/todos", `{"title": "  "}`, 400, `{"error":"title is required"}`},
+		{"not JSON", "POST", "/todos", `title=milk`, 400, `{"error":"body must be valid JSON"}`},
+		{"title too long", "POST", "/todos", `{"title": "` + strings.Repeat("a", 101) + `"}`, 400, `{"error":"title must be 100 characters or fewer"}`},
+		{"wrong method", "PATCH", "/todos", "", 405, "Method Not Allowed"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			srv := &amp;server{store: NewMemoryStore()}
+			rec := send(srv.routes(), tt.method, tt.path, tt.body)
+			if rec.Code != tt.wantStatus {
+				t.Errorf("status = %d, want %d", rec.Code, tt.wantStatus)
+			}
+			if got := strings.TrimSpace(rec.Body.String()); got != tt.wantBody {
+				t.Errorf("body = %s, want %s", got, tt.wantBody)
+			}
+		})
+	}
+}
+
+func TestRecoverPanics(t *testing.T) {
+	boom := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		panic("something went badly wrong")
+	})
+	rec := send(recoverPanics(boom), "GET", "/", "")
+	if rec.Code != http.StatusInternalServerError {
+		t.Errorf("status = %d, want 500", rec.Code)
+	}
+}</code></pre>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title is-shell">Terminal</span></div>
+          <pre><code class="language-sh">$ go test -v
+=== RUN   TestCreateThenGet
+--- PASS: TestCreateThenGet (0.00s)
+=== RUN   TestErrors
+=== RUN   TestErrors/missing_todo
+=== RUN   TestErrors/empty_title
+=== RUN   TestErrors/not_JSON
+=== RUN   TestErrors/title_too_long
+=== RUN   TestErrors/wrong_method
+--- PASS: TestErrors (0.00s)
+    --- PASS: TestErrors/missing_todo (0.00s)
+    --- PASS: TestErrors/empty_title (0.00s)
+    --- PASS: TestErrors/not_JSON (0.00s)
+    --- PASS: TestErrors/title_too_long (0.00s)
+    --- PASS: TestErrors/wrong_method (0.00s)
+=== RUN   TestRecoverPanics
+2026/12/16 09:47:05 panic: something went badly wrong
+--- PASS: TestRecoverPanics (0.00s)
+PASS
+ok  	example.com/todo-api	0.004s</code></pre>
+        </div>
+        <div class="prose">
+          <p>
+            <code>TestErrors</code> is a <strong>table-driven test</strong>: each row is one scenario, and <code>t.Run</code> turns
+            it into a named subtest. Adding a new case is one more line in the table. The Playground button opens the store,
+            handlers, middleware and this test file together, so you can run the whole thing in your browser.
+          </p>
+        </div>
+        <div class="callout tip">
+          <div class="callout-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></div>
+          <div class="callout-body">
+            <span class="callout-title">Check for data races too</span>
+            <p>Run <code>go test -race ./...</code> to switch on Go's race detector. It watches memory accesses while the tests run and reports any data race it sees, like the one the mutex prevents.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <section class="lesson-section" id="gin">
+        <h2>The same API with Gin</h2>
+        <div class="prose">
+          <p>
+            <a href="https://gin-gonic.com/" target="_blank" rel="noopener">Gin</a> is the most widely used Go web framework.
+            A <span class="term" tabindex="0" data-def="A library that gives you a ready-made structure and helpers for a kind of program, so you write less of the plumbing yourself.">framework</span>
+            gives you ready-made helpers for the plumbing you just wrote by hand: binding JSON, validating fields, logging,
+            recovering from panics. You'll meet Gin in many existing codebases, so it's worth seeing what it changes.
+            This lesson uses Gin v1.12.0. Add it to a project with:
+          </p>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title is-shell">Terminal</span></div>
+          <pre><code class="language-sh">$ go get github.com/gin-gonic/gin</code></pre>
+        </div>
+        <div class="prose">
+          <p>The store stays exactly the same. Only the HTTP layer changes. Here is one handler both ways:</p>
+        </div>
+        <div class="compare">
+          <div class="code">
+            <div class="code-head"><span class="code-title">net/http</span></div>
+            <pre><code class="language-go">func (s *server) getTodo(w http.ResponseWriter, r *http.Request) {
+	todo, err := s.store.Get(r.Context(), r.PathValue("id"))
+	if errors.Is(err, ErrNotFound) {
+		writeError(w, http.StatusNotFound, "todo not found")
+		return
+	}
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "could not get todo")
+		return
+	}
+	writeJSON(w, http.StatusOK, todo)
+}</code></pre>
+          </div>
+          <div class="code">
+            <div class="code-head"><span class="code-title">Gin</span></div>
+            <pre><code class="language-go">func (a *api) getTodo(c *gin.Context) {
+	todo, err := a.store.Get(c.Request.Context(), c.Param("id"))
+	if errors.Is(err, ErrNotFound) {
+		c.JSON(http.StatusNotFound, gin.H{"error": "todo not found"})
+		return
+	}
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "could not get todo"})
+		return
+	}
+	c.JSON(http.StatusOK, todo)
+}</code></pre>
+          </div>
+        </div>
+        <div class="prose">
+          <p>A Gin handler takes a single <code>*gin.Context</code> (<code>c</code>) instead of <code>w</code> and <code>r</code>. It wraps both: <code>c.Param</code> reads a path value, <code>c.JSON</code> writes a JSON response, and <code>c.Request</code> is the original <code>*http.Request</code>. The bigger savings are in setup and input handling:</p>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title">todo-gin/main.go (excerpt)</span></div>
+          <pre data-hl="12,21,32"><code class="language-go">package main
+
+import (
+	"errors"
+	"net/http"
+
+	"github.com/gin-gonic/gin"
+)
+
+// binding tags tell Gin how to validate each field.
+type todoInput struct {
+	Title string `json:"title" binding:"required,max=100"`
+	Done  bool   `json:"done"`
+}
+
+type api struct {
+	store *MemoryStore
+}
+
+func (a *api) routes() *gin.Engine {
+	r := gin.Default() // comes with logging and panic-recovery middleware
+	r.GET("/todos", a.listTodos)
+	r.POST("/todos", a.createTodo)
+	r.GET("/todos/:id", a.getTodo)
+	r.PUT("/todos/:id", a.updateTodo)
+	r.DELETE("/todos/:id", a.deleteTodo)
+	return r
+}
+
+func (a *api) createTodo(c *gin.Context) {
+	var in todoInput
+	if err := c.ShouldBindJSON(&amp;in); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+	todo, err := a.store.Create(c.Request.Context(), Todo{Title: in.Title, Done: in.Done})
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "could not save todo"})
+		return
+	}
+	c.Header("Location", "/todos/"+todo.ID)
+	c.JSON(http.StatusCreated, todo)
+}</code></pre>
+        </div>
+        <div class="prose">
+          <ul>
+            <li>Routes use <code>:id</code> instead of <code>{id}</code>, and there's one method per HTTP verb: <code>r.GET</code>, <code>r.POST</code>…</li>
+            <li><code>gin.Default()</code> already includes logging and panic-recovery middleware.</li>
+            <li><code>c.ShouldBindJSON</code> decodes the body <em>and</em> checks the <code>binding</code> tags: <code>required</code> rejects a missing or empty title, <code>max=100</code> limits its length.</li>
+          </ul>
+          <p>When it starts, Gin prints its routes and some advice for production:</p>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title is-shell">Terminal 1</span></div>
+          <pre><code class="language-sh">$ go run .
+[GIN-debug] [WARNING] Creating an Engine instance with the Logger and Recovery middleware already attached.
+
+[GIN-debug] [WARNING] Running in "debug" mode. Switch to "release" mode in production.
+ - using env:	export GIN_MODE=release
+ - using code:	gin.SetMode(gin.ReleaseMode)
+
+[GIN-debug] GET    /todos                    --&gt; main.(*api).listTodos-fm (3 handlers)
+[GIN-debug] POST   /todos                    --&gt; main.(*api).createTodo-fm (3 handlers)
+[GIN-debug] GET    /todos/:id                --&gt; main.(*api).getTodo-fm (3 handlers)
+[GIN-debug] PUT    /todos/:id                --&gt; main.(*api).updateTodo-fm (3 handlers)
+[GIN-debug] DELETE /todos/:id                --&gt; main.(*api).deleteTodo-fm (3 handlers)
+[GIN-debug] [WARNING] You trusted all proxies, this is NOT safe. We recommend you to set a value.
+Please check https://github.com/gin-gonic/gin/blob/master/docs/doc.md#dont-trust-all-proxies for details.
+[GIN-debug] Listening and serving HTTP on :8080</code></pre>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title is-shell">Terminal 2</span></div>
+          <pre><code class="language-sh">$ curl -X POST localhost:8080/todos -d '{"title": "Buy milk"}'
+{"id":"1","title":"Buy milk","done":false}
+$ curl -X POST localhost:8080/todos -d '{"title": ""}'
+{"error":"Key: 'todoInput.Title' Error:Field validation for 'Title' failed on the 'required' tag"}
+$ curl -X POST localhost:8080/todos -d 'buy milk'
+{"error":"invalid character 'b' looking for beginning of value"}
+$ curl -i -X PATCH localhost:8080/todos/1
+HTTP/1.1 404 Not Found
+Content-Type: text/plain
+Date: Wed, 16 Dec 2026 09:52:32 GMT
+Content-Length: 18
+
+404 page not found</code></pre>
+        </div>
+        <div class="prose">
+          <p>
+            Two differences stand out. Gin's validation messages describe Go struct fields, which is useful while developing
+            but too technical for most API users, so real projects usually translate them. And a wrong method gets a plain
+            <code>404</code> unless you set <code>r.HandleMethodNotAllowed = true</code>. (Also, Gin's JSON responses don't end
+            with a newline, so in your terminal the next prompt appears right after the closing brace. Above, each command is
+            on its own line for readability.)
+          </p>
+          <p>Gin engines are ordinary <code>http.Handler</code>s, so the same <code>httptest</code> approach works:</p>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title">todo-gin/main_test.go</span></div>
+          <pre><code class="language-go">package main
+
+import (
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+
+	"github.com/gin-gonic/gin"
+)
+
+func TestGinAPI(t *testing.T) {
+	gin.SetMode(gin.TestMode) // hide Gin's debug messages
+	a := &amp;api{store: NewMemoryStore()}
+	r := a.routes()
+
+	tests := []struct {
+		method, path, body string
+		wantStatus         int
+	}{
+		{"POST", "/todos", `{"title": "Buy milk"}`, http.StatusCreated},
+		{"GET", "/todos/1", "", http.StatusOK},
+		{"GET", "/todos/99", "", http.StatusNotFound},
+		{"POST", "/todos", `{}`, http.StatusBadRequest},
+		{"DELETE", "/todos/1", "", http.StatusNoContent},
+	}
+	for _, tt := range tests {
+		rec := httptest.NewRecorder()
+		req := httptest.NewRequest(tt.method, tt.path, strings.NewReader(tt.body))
+		r.ServeHTTP(rec, req)
+		t.Logf("%s %s -&gt; %d %s", tt.method, tt.path, rec.Code, rec.Body.String())
+		if rec.Code != tt.wantStatus {
+			t.Errorf("%s %s: status = %d, want %d", tt.method, tt.path, rec.Code, tt.wantStatus)
+		}
+	}
+}</code></pre>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title is-shell">Terminal</span></div>
+          <pre><code class="language-sh">$ go test -v
+=== RUN   TestGinAPI
+[GIN] 2026/12/16 - 09:47:06 | 201 | 142.749µs |       192.0.2.1 | POST     "/todos"
+    main_test.go:31: POST /todos -&gt; 201 {"id":"1","title":"Buy milk","done":false}
+[GIN] 2026/12/16 - 09:47:06 | 200 |  2.313µs |       192.0.2.1 | GET      "/todos/1"
+    main_test.go:31: GET /todos/1 -&gt; 200 {"id":"1","title":"Buy milk","done":false}
+[GIN] 2026/12/16 - 09:47:06 | 404 | 14.507µs |       192.0.2.1 | GET      "/todos/99"
+    main_test.go:31: GET /todos/99 -&gt; 404 {"error":"todo not found"}
+[GIN] 2026/12/16 - 09:47:06 | 400 |  8.525µs |       192.0.2.1 | POST     "/todos"
+    main_test.go:31: POST /todos -&gt; 400 {"error":"Key: 'todoInput.Title' Error:Field validation for 'Title' failed on the 'required' tag"}
+[GIN] 2026/12/16 - 09:47:06 | 204 |    734ns |       192.0.2.1 | DELETE   "/todos/1"
+    main_test.go:31: DELETE /todos/1 -&gt; 204 
+--- PASS: TestGinAPI (0.00s)
+PASS
+ok  	example.com/todo-gin	0.006s</code></pre>
+        </div>
+
+        <h3 id="gin-or-not">Should you use a framework?</h3>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th></th><th>Standard library</th><th>Gin</th></tr></thead>
+            <tbody>
+              <tr><td>Install</td><td>Nothing, it's built in</td><td>One dependency (plus the packages it uses)</td></tr>
+              <tr><td>Routes</td><td><code>mux.HandleFunc("GET /todos/{id}", h)</code></td><td><code>r.GET("/todos/:id", h)</code></td></tr>
+              <tr><td>Reading input</td><td><code>json.NewDecoder</code> plus your own checks</td><td><code>c.ShouldBindJSON</code> plus <code>binding</code> tags</td></tr>
+              <tr><td>Logging, recovery</td><td>Write your own middleware (about 30 lines)</td><td>Included in <code>gin.Default()</code></td></tr>
+              <tr><td>Wrong method</td><td><code>405</code> with an <code>Allow</code> header</td><td><code>404</code> unless you opt in to <code>405</code></td></tr>
+              <tr><td>Handlers</td><td><code>http.Handler</code>: works with any Go HTTP code</td><td><code>gin.HandlerFunc</code>: tied to Gin</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="prose">
+          <p>
+            Both are good choices. The standard library has no dependencies to keep updated and its handlers work everywhere;
+            Gin saves typing on input binding and validation and has a large ecosystem of middleware. Learning
+            <code>net/http</code> first, as you just did, means you understand what any framework is doing for you.
+          </p>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <section class="lesson-section" id="database">
+        <h2>Swap in a real database: MongoDB</h2>
+        <div class="prose">
+          <p>
+            The memory store forgets everything when the server stops. A real API keeps its data in a database. This last step
+            moves the todos into <a href="https://www.mongodb.com/" target="_blank" rel="noopener">MongoDB</a>, a popular
+            document database that stores JSON-like records, without changing a single handler.
+          </p>
+        </div>
+
+        <h3 id="store-interface">Step 1: describe the store with an interface</h3>
+        <div class="prose">
+          <p>
+            Right now <code>server</code> holds a <code>*MemoryStore</code>, one specific type. Replace it with an
+            <a href="interfaces.html">interface</a> that lists the five methods the handlers call. <code>*MemoryStore</code>
+            already has all five, so it satisfies the interface automatically, and nothing else in the handlers changes.
+          </p>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title">todo-api/handlers.go (top)</span></div>
+          <pre data-hl="1-9,13"><code class="language-go">// TodoStore is everything the handlers need from storage.
+// Any type with these five methods can be used.
+type TodoStore interface {
+	List(ctx context.Context) ([]Todo, error)
+	Get(ctx context.Context, id string) (Todo, error)
+	Create(ctx context.Context, t Todo) (Todo, error)
+	Update(ctx context.Context, t Todo) error
+	Delete(ctx context.Context, id string) error
+}
+
+// server holds everything the handlers need.
+type server struct {
+	store TodoStore
+}</code></pre>
+        </div>
+
+        <div class="viz" data-viz="store-swap">
+          <div class="viz-head">
+            <div class="seg" role="group" aria-label="Store">
+              <button type="button" class="is-on" data-mode="memory" aria-pressed="true">MemoryStore</button>
+              <button type="button" data-mode="mongo" aria-pressed="false">MongoStore</button>
+            </div>
+            <span class="viz-hint">Switch what's plugged in</span>
+          </div>
+          <div class="viz-stage">
+            <div class="swap">
+              <div class="swap-node"><strong>Handlers</strong><small>listTodos, getTodo, createTodo, updateTodo, deleteTodo</small></div>
+              <div class="swap-v"></div>
+              <div class="swap-node swap-iface"><strong>TodoStore</strong><small>interface: any type with these methods fits</small>
+                <div class="pill-row"><span class="pill">List</span><span class="pill">Get</span><span class="pill">Create</span><span class="pill">Update</span><span class="pill">Delete</span></div>
+              </div>
+              <div class="swap-v"></div>
+              <div class="swap-impls">
+                <div class="swap-impl tone-cyan is-hot" data-impl="memory"><strong>*MemoryStore</strong><small>a slice in memory</small><small>IDs: "1", "2", …</small></div>
+                <div class="swap-impl tone-green is-dim" data-impl="mongo"><strong>*MongoStore</strong><small>a MongoDB collection</small><small>IDs: ObjectIDs</small></div>
+              </div>
+            </div>
+          </div>
+          <div class="viz-caption" data-role="caption"></div>
+        </div>
+
+        <h3 id="mongo-store">Step 2: write a MongoDB store</h3>
+        <div class="prose">
+          <p>Add the official MongoDB driver. Its current major version is v2 (this lesson uses v2.11.0), so the import path ends in <code>/v2</code>:</p>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title is-shell">Terminal</span></div>
+          <pre><code class="language-sh">$ go get go.mongodb.org/mongo-driver/v2</code></pre>
+        </div>
+        <div class="prose">
+          <p>
+            MongoDB stores <strong>documents</strong> (records) in <strong>collections</strong> (like tables). Each document
+            has an <code>_id</code>, which MongoDB fills in with a unique 12-byte <strong>ObjectID</strong> if you leave it
+            empty. The <code>bson</code> tags play the same role for MongoDB that <code>json</code> tags play for JSON.
+          </p>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title">todo-api/mongostore.go</span></div>
+          <pre data-hl="51-54,57-59"><code class="language-go">package main
+
+import (
+	"context"
+	"errors"
+
+	"go.mongodb.org/mongo-driver/v2/bson"
+	"go.mongodb.org/mongo-driver/v2/mongo"
+	"go.mongodb.org/mongo-driver/v2/mongo/options"
+)
+
+// mongoTodo is how a todo is saved in MongoDB.
+// MongoDB names the ID field "_id" and generates ObjectIDs for it.
+type mongoTodo struct {
+	ID    bson.ObjectID `bson:"_id,omitempty"`
+	Title string        `bson:"title"`
+	Done  bool          `bson:"done"`
+}
+
+func (m mongoTodo) toTodo() Todo {
+	return Todo{ID: m.ID.Hex(), Title: m.Title, Done: m.Done}
+}
+
+// MongoStore keeps todos in a MongoDB collection.
+type MongoStore struct {
+	coll *mongo.Collection
+}
+
+func NewMongoStore(coll *mongo.Collection) *MongoStore {
+	return &amp;MongoStore{coll: coll}
+}
+
+func (s *MongoStore) List(ctx context.Context) ([]Todo, error) {
+	opts := options.Find().SetSort(bson.D{{Key: "_id", Value: 1}}) // oldest first
+	cursor, err := s.coll.Find(ctx, bson.D{}, opts)
+	if err != nil {
+		return nil, err
+	}
+	var docs []mongoTodo
+	if err := cursor.All(ctx, &amp;docs); err != nil {
+		return nil, err
+	}
+	todos := make([]Todo, 0, len(docs))
+	for _, d := range docs {
+		todos = append(todos, d.toTodo())
+	}
+	return todos, nil
+}
+
+func (s *MongoStore) Get(ctx context.Context, id string) (Todo, error) {
+	oid, err := bson.ObjectIDFromHex(id)
+	if err != nil {
+		return Todo{}, ErrNotFound // not a valid ObjectID, so no such todo
+	}
+	var doc mongoTodo
+	err = s.coll.FindOne(ctx, bson.M{"_id": oid}).Decode(&amp;doc)
+	if errors.Is(err, mongo.ErrNoDocuments) {
+		return Todo{}, ErrNotFound
+	}
+	if err != nil {
+		return Todo{}, err
+	}
+	return doc.toTodo(), nil
+}
+
+func (s *MongoStore) Create(ctx context.Context, t Todo) (Todo, error) {
+	res, err := s.coll.InsertOne(ctx, mongoTodo{Title: t.Title, Done: t.Done})
+	if err != nil {
+		return Todo{}, err
+	}
+	t.ID = res.InsertedID.(bson.ObjectID).Hex()
+	return t, nil
+}
+
+func (s *MongoStore) Update(ctx context.Context, t Todo) error {
+	oid, err := bson.ObjectIDFromHex(t.ID)
+	if err != nil {
+		return ErrNotFound
+	}
+	res, err := s.coll.ReplaceOne(ctx, bson.M{"_id": oid}, mongoTodo{Title: t.Title, Done: t.Done})
+	if err != nil {
+		return err
+	}
+	if res.MatchedCount == 0 {
+		return ErrNotFound
+	}
+	return nil
+}
+
+func (s *MongoStore) Delete(ctx context.Context, id string) error {
+	oid, err := bson.ObjectIDFromHex(id)
+	if err != nil {
+		return ErrNotFound
+	}
+	res, err := s.coll.DeleteOne(ctx, bson.M{"_id": oid})
+	if err != nil {
+		return err
+	}
+	if res.DeletedCount == 0 {
+		return ErrNotFound
+	}
+	return nil
+}</code></pre>
+        </div>
+        <div class="prose">
+          <ul>
+            <li>Every driver call takes the <code>ctx</code> the handler passed in. If the client disconnects, the query is cancelled.</li>
+            <li><code>bson.M{"_id": oid}</code> is a <strong>filter</strong>: "documents whose <code>_id</code> is <code>oid</code>". <code>bson.D{}</code> (empty) matches everything.</li>
+            <li>An ID that isn't a valid ObjectID can't belong to any todo, so it's reported as <code>ErrNotFound</code>, and the handler answers <code>404</code>, just like before.</li>
+            <li><code>mongo.ErrNoDocuments</code> is the driver's "nothing matched" error; it becomes our own <code>ErrNotFound</code>, so the handlers never need to know which database they're talking to.</li>
+          </ul>
+        </div>
+
+        <h3 id="choose-store">Step 3: choose the store when the program starts</h3>
+        <div class="prose">
+          <p><code>main.go</code> uses the memory store by default, and MongoDB if the <code>MONGO_URI</code> environment variable is set. It pings the database first, so a wrong address fails immediately with a clear message:</p>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title">todo-api/main.go</span></div>
+          <pre data-hl="15,28,32"><code class="language-go">package main
+
+import (
+	"context"
+	"log"
+	"net/http"
+	"os"
+	"time"
+
+	"go.mongodb.org/mongo-driver/v2/mongo"
+	"go.mongodb.org/mongo-driver/v2/mongo/options"
+)
+
+func main() {
+	var store TodoStore = NewMemoryStore()
+
+	// Use MongoDB if MONGO_URI is set, e.g. mongodb://localhost:27017
+	if uri := os.Getenv("MONGO_URI"); uri != "" {
+		client, err := mongo.Connect(options.Client().ApplyURI(uri))
+		if err != nil {
+			log.Fatal(err)
+		}
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		if err := client.Ping(ctx, nil); err != nil {
+			log.Fatal("cannot reach MongoDB: ", err)
+		}
+		store = NewMongoStore(client.Database("todoapp").Collection("todos"))
+		log.Println("storing todos in MongoDB")
+	}
+
+	srv := &amp;server{store: store}
+	handler := logRequests(recoverPanics(srv.routes()))
+
+	log.Println("listening on http://localhost:8080")
+	log.Fatal(http.ListenAndServe(":8080", handler))
+}</code></pre>
+        </div>
+
+        <h3 id="run-mongo">Run it against MongoDB</h3>
+        <div class="prose">
+          <p>The quickest way to get a MongoDB server is <a href="https://www.docker.com/" target="_blank" rel="noopener">Docker</a>. This starts one in the background (Docker prints the new container's ID):</p>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title is-shell">Terminal 1</span></div>
+          <pre><code class="language-sh">$ docker run -d --rm --name lgv-mongo -p 27017:27017 mongo:7
+$ MONGO_URI=mongodb://localhost:27017 go run .
+2026/12/16 09:43:32 storing todos in MongoDB
+2026/12/16 09:43:32 listening on http://localhost:8080</code></pre>
+        </div>
+        <div class="prose">
+          <p>(On Windows PowerShell, set the variable first with <code>$env:MONGO_URI="mongodb://localhost:27017"</code>, then run <code>go run .</code>.) The same curl commands now hit MongoDB. Notice the IDs:</p>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title is-shell">Terminal 2</span></div>
+          <pre><code class="language-sh">$ curl -X POST localhost:8080/todos -d '{"title": "Buy milk"}'
+{"id":"6b225d465c31b8d95c4b9968","title":"Buy milk","done":false}
+$ curl -X POST localhost:8080/todos -d '{"title": "Walk the dog"}'
+{"id":"6b225d465c31b8d95c4b9969","title":"Walk the dog","done":false}
+$ curl localhost:8080/todos
+[{"id":"6b225d465c31b8d95c4b9968","title":"Buy milk","done":false},{"id":"6b225d465c31b8d95c4b9969","title":"Walk the dog","done":false}]
+$ curl -X PUT localhost:8080/todos/6b225d465c31b8d95c4b9968 -d '{"title": "Buy milk", "done": true}'
+{"id":"6b225d465c31b8d95c4b9968","title":"Buy milk","done":true}
+$ curl -i -X DELETE localhost:8080/todos/6b225d465c31b8d95c4b9969
+HTTP/1.1 204 No Content
+Date: Wed, 16 Dec 2026 09:43:34 GMT
+
+$ curl localhost:8080/todos/6b225d465c31b8d95c4b9969
+{"error":"todo not found"}
+$ curl localhost:8080/todos/not-an-id
+{"error":"todo not found"}</code></pre>
+        </div>
+        <div class="prose">
+          <p>Now stop the server with <kbd>Ctrl</kbd>+<kbd>C</kbd>, start it again, and list the todos. This time they survived the restart, because they live in the database. You can also look inside MongoDB directly with its shell, <code>mongosh</code>:</p>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title is-shell">Terminal 2</span></div>
+          <pre><code class="language-sh">$ curl localhost:8080/todos
+[{"id":"6b225d465c31b8d95c4b9968","title":"Buy milk","done":true}]
+$ docker exec lgv-mongo mongosh todoapp --quiet --eval 'db.todos.find()'
+[
+  {
+    _id: ObjectId('6b225d465c31b8d95c4b9968'),
+    title: 'Buy milk',
+    done: true
+  }
+]</code></pre>
+        </div>
+        <div class="prose">
+          <p>The handler tests still pass unchanged, because they use the memory store. When you're done, stop the database container:</p>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title is-shell">Terminal</span></div>
+          <pre><code class="language-sh">$ go test ./...
+ok  	example.com/todo-api	0.005s
+$ docker stop lgv-mongo
+lgv-mongo</code></pre>
+        </div>
+        <div class="callout tip">
+          <div class="callout-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></div>
+          <div class="callout-body">
+            <span class="callout-title">Program to the interface</span>
+            <p>The handlers only know about <code>TodoStore</code>, so you could add a PostgreSQL store, or a fake store that always fails to test your <code>500</code> responses, without touching them. Defining a small interface where it's used, listing only the methods you need, is a very common Go pattern.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <section class="lesson-section" id="check">
+        <h2>Check your understanding</h2>
+
+        <div class="quiz" data-quiz>
+          <span class="quiz-tag">Question 1 of 5</span>
+          <p class="quiz-q">A client sends <code>POST /todos</code> and the todo is created. Which status code fits best?</p>
+          <div class="quiz-options">
+            <button class="quiz-option" data-why="200 works, but it only says &quot;OK&quot;. There's a more specific code that tells the client something new now exists."><code>200 OK</code></button>
+            <button class="quiz-option" data-correct><code>201 Created</code></button>
+            <button class="quiz-option" data-why="204 means the response has no body, but we send the new todo back so the client learns its ID."><code>204 No Content</code></button>
+          </div>
+          <div class="quiz-feedback"><code>201 Created</code> says a new resource exists, and the <code>Location</code> header says where to find it.</div>
+        </div>
+
+        <div class="quiz" data-quiz>
+          <span class="quiz-tag">Question 2 of 5</span>
+          <p class="quiz-q">The router has <code>GET</code>, <code>PUT</code> and <code>DELETE</code> patterns for <code>/todos/{id}</code>. What does <code>PATCH /todos/7</code> get?</p>
+          <div class="quiz-options">
+            <button class="quiz-option" data-why="The path does match registered patterns, so the router knows the resource exists. It's only the method that's wrong.">A <code>404 Not Found</code></button>
+            <button class="quiz-option" data-correct>A <code>405 Method Not Allowed</code> with an <code>Allow</code> header</button>
+            <button class="quiz-option" data-why="A pattern that names a method only matches that method (plus HEAD for GET). PATCH is not PUT.">It runs <code>updateTodo</code></button>
+          </div>
+          <div class="quiz-feedback">Go's <code>ServeMux</code> answers <code>405</code> and lists the methods that would work: <code>Allow: DELETE, GET, HEAD, PUT</code>.</div>
+        </div>
+
+        <div class="quiz" data-quiz>
+          <span class="quiz-tag">Question 3 of 5</span>
+          <p class="quiz-q">Why does <code>MemoryStore</code> need a <code>sync.Mutex</code>?</p>
+          <div class="quiz-options">
+            <button class="quiz-option" data-why="A mutex makes goroutines wait their turn, so if anything it adds a tiny cost. It's about correctness, not speed.">It makes the store faster</button>
+            <button class="quiz-option" data-correct>Each request runs in its own goroutine, so several requests can change the slice at the same moment</button>
+            <button class="quiz-option" data-why="encoding/json doesn't need any locking. The danger is concurrent access to the shared slice and counter.">The JSON encoder requires it</button>
+          </div>
+          <div class="quiz-feedback"><code>net/http</code> handles requests concurrently. Without the lock, two creates could read the same <code>nextID</code> and give two todos the same ID.</div>
+        </div>
+
+        <div class="quiz" data-quiz>
+          <span class="quiz-tag">Question 4 of 5</span>
+          <p class="quiz-q">The handler is wrapped as <code>logRequests(recoverPanics(mux))</code> and it panics. What does the log line for that request show?</p>
+          <div class="quiz-options">
+            <button class="quiz-option" data-why="That's what happens when the order is reversed. Here the recovery is inside the logger, so the logger still gets control back.">Nothing: the request isn't logged</button>
+            <button class="quiz-option" data-why="The status recorder starts at 200, but recoverPanics calls WriteHeader(500) through it before returning.">Status <code>200</code></button>
+            <button class="quiz-option" data-correct>Status <code>500</code></button>
+          </div>
+          <div class="quiz-feedback">The panic is recovered inside the logger's call to <code>next.ServeHTTP</code>, the <code>500</code> is written through the <code>statusRecorder</code>, and then the logger logs it.</div>
+        </div>
+
+        <div class="quiz" data-quiz>
+          <span class="quiz-tag">Question 5 of 5</span>
+          <p class="quiz-q">You want a test that checks <code>GET /todos/42</code> returns <code>404</code>. What's the usual way in Go?</p>
+          <div class="quiz-options">
+            <button class="quiz-option" data-correct>Build the request with <code>httptest.NewRequest</code>, run it into an <code>httptest.NewRecorder</code>, and check <code>rec.Code</code></button>
+            <button class="quiz-option" data-why="It can work, but it's slower, needs a free port, and can clash with other tests. httptest runs the handler directly in memory.">Start the real server on port 8080 inside the test and call it</button>
+            <button class="quiz-option" data-why="Shell commands aren't Go tests: they can't run with go test or fail the build automatically.">Run curl from the test and read its output</button>
+          </div>
+          <div class="quiz-feedback"><code>httptest</code> runs your real routes and handlers without any network, so tests are fast and reliable.</div>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="recap">
+        <div class="recap">
+          <h2 class="recap-title">Key takeaways</h2>
+          <ol>
+            <li>HTTP is a conversation of one request and one response. A request has a method, a path, headers and maybe a body; a response has a status code, headers and maybe a body.</li>
+            <li>REST APIs name resources with paths (<code>/todos/7</code>), use the method as the verb, keep no memory between requests, and report results with status codes: 2xx worked, 4xx client mistake, 5xx server failure.</li>
+            <li>With <code>net/http</code>, a handler is a <code>func(w http.ResponseWriter, r *http.Request)</code>. Patterns like <code>"GET /todos/{id}"</code> route requests, <code>r.PathValue</code> reads wildcards, and wrong methods get <code>405</code> automatically.</li>
+            <li><code>encoding/json</code> plus struct tags converts between Go structs and JSON. Only exported fields are included. Set headers, then the status, then write the body.</li>
+            <li>Every request runs in its own goroutine, so shared data such as the store needs a <code>sync.Mutex</code>.</li>
+            <li>Validate all input, answer with precise status codes, use one JSON error shape everywhere, and never send internal error details to clients.</li>
+            <li>Middleware (<code>func(http.Handler) http.Handler</code>) handles cross-cutting work like logging and recovery; <code>httptest</code> tests handlers without a network; a small interface lets you swap the memory store for MongoDB, and frameworks like Gin are an optional convenience.</li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <section class="lesson-section" id="interview">
+        <h2>Interview questions</h2>
+        <div class="prose">
+          <p>Questions that often come up about REST APIs in Go. Try answering out loud before opening each one.</p>
+        </div>
+        <div class="faq">
+          <details>
+            <summary>What is REST, and what does "stateless" mean? <span class="badge tone-green faq-level">Beginner</span></summary>
+            <div class="faq-body">
+              <p>REST is a style for designing HTTP APIs: resources are identified by URLs (<code>/users/42</code>), a small set of methods acts on them (GET, POST, PUT, PATCH, DELETE), and data travels in a format like JSON. Stateless means the server keeps no session memory between requests: each request carries everything needed to handle it, including credentials, usually as a token in a header. That makes servers easy to scale, because any instance can handle any request.</p>
+            </div>
+          </details>
+          <details>
+            <summary>What's the difference between PUT and PATCH? <span class="badge tone-green faq-level">Beginner</span></summary>
+            <div class="faq-body">
+              <p>PUT replaces the whole resource with the representation in the body: fields you leave out are reset. PATCH changes only the fields you send. PUT is idempotent by definition; PATCH isn't guaranteed to be (for example, a PATCH that says "add 1 to the counter" changes the result each time).</p>
+            </div>
+          </details>
+          <details>
+            <summary>How do you define a route with a path parameter using only the standard library? <span class="badge tone-green faq-level">Beginner</span></summary>
+            <div class="faq-body">
+              <p>Since Go 1.22: <code>mux := http.NewServeMux()</code>, then <code>mux.HandleFunc("GET /users/{id}", handler)</code>. Inside the handler, <code>r.PathValue("id")</code> returns the matched segment. Pass the mux to <code>http.ListenAndServe</code> or an <code>http.Server</code> as its handler.</p>
+            </div>
+          </details>
+          <details>
+            <summary>What does idempotent mean, and which HTTP methods are idempotent? <span class="badge tone-amber faq-level">Intermediate</span></summary>
+            <div class="faq-body">
+              <p>An idempotent request leaves the server in the same state whether it's sent once or many times. GET, PUT and DELETE are idempotent (and HEAD and OPTIONS); POST is not, and PATCH isn't guaranteed to be. It matters for retries: a client can safely resend a PUT after a timeout, but resending a POST may create a duplicate. Note that the <em>response</em> can differ: a second DELETE typically returns <code>404</code>, yet the state (the resource is gone) is the same.</p>
+            </div>
+          </details>
+          <details>
+            <summary>Why must you call <code>w.WriteHeader</code> before writing the body? <span class="badge tone-amber faq-level">Intermediate</span></summary>
+            <div class="faq-body">
+              <p>The status line and headers are sent before the body. The first call to <code>w.Write</code> sends them, using <code>200 OK</code> if no status was set. A later <code>WriteHeader</code> call has no effect, and the server logs "superfluous response.WriteHeader call". Headers set after the first write are ignored for the same reason.</p>
+            </div>
+          </details>
+          <details>
+            <summary>How do you write and chain middleware in Go, and why does the order matter? <span class="badge tone-amber faq-level">Intermediate</span></summary>
+            <div class="faq-body">
+              <p>Middleware is a <code>func(http.Handler) http.Handler</code> that returns a handler which does work before and/or after calling <code>next.ServeHTTP(w, r)</code>. Chaining is nesting: <code>logging(auth(mux))</code>. The outermost runs first on the way in and last on the way out. So <code>logging(auth(mux))</code> logs requests that auth rejects, while <code>auth(logging(mux))</code> doesn't, and a recovery middleware must be inside anything that needs to see the resulting <code>500</code>.</p>
+            </div>
+          </details>
+          <details>
+            <summary>What's the difference between 401 Unauthorized and 403 Forbidden? <span class="badge tone-amber faq-level">Intermediate</span></summary>
+            <div class="faq-body">
+              <p><code>401</code> means the request has no valid credentials: the client should log in or send a token. <code>403</code> means the server knows who you are, but you're not allowed to do this; logging in again won't help.</p>
+            </div>
+          </details>
+          <details>
+            <summary>Why limit the request body size, and how? <span class="badge tone-amber faq-level">Intermediate</span></summary>
+            <div class="faq-body">
+              <p>Without a limit, a client can send a huge body and make the server use lots of memory and time decoding it. Wrap the body with <code>r.Body = http.MaxBytesReader(w, r.Body, n)</code>: reads past <code>n</code> bytes fail with an error (an <code>*http.MaxBytesError</code>), and you can reply <code>413 Content Too Large</code> or <code>400</code>.</p>
+            </div>
+          </details>
+          <details>
+            <summary>How does a graceful shutdown work in a Go HTTP server? <span class="badge tone-coral faq-level">Advanced</span></summary>
+            <div class="faq-body">
+              <p>Run <code>srv.ListenAndServe()</code> in a goroutine and wait for a stop signal, for example with <code>signal.NotifyContext(ctx, os.Interrupt, syscall.SIGTERM)</code>. Then call <code>srv.Shutdown(ctx)</code> with a timeout context: it closes the listeners, closes idle connections, and waits for active requests to finish before returning. <code>ListenAndServe</code> returns <code>http.ErrServerClosed</code>, which you treat as normal.</p>
+            </div>
+          </details>
+          <details>
+            <summary>How do request-scoped values and cancellation flow through handlers? <span class="badge tone-coral faq-level">Advanced</span></summary>
+            <div class="faq-body">
+              <p>Every request has a context, <code>r.Context()</code>, which is cancelled when the client disconnects or the server shuts down. Middleware can derive a new one (<code>context.WithValue</code> for things like a request ID or the authenticated user, <code>context.WithTimeout</code> for a deadline) and pass it on with <code>next.ServeHTTP(w, r.WithContext(ctx))</code>. Handlers pass it to database and outgoing HTTP calls so they stop when the request is abandoned.</p>
+            </div>
+          </details>
+          <details>
+            <summary>Offset pagination or cursor pagination: when would you use each? <span class="badge tone-coral faq-level">Advanced</span></summary>
+            <div class="faq-body">
+              <p>Offset pagination (<code>?offset=40&amp;limit=20</code>) is simple and lets clients jump to any page, but it gets slower for large offsets and can skip or repeat items when data changes between requests. Cursor pagination (<code>?after=&lt;id of last item&gt;&amp;limit=20</code>) continues from a stable position, stays consistent under concurrent writes and stays fast, at the cost of not being able to jump to page 50 directly. Use cursors for large or fast-changing lists and infinite scrolling.</p>
+            </div>
+          </details>
+          <details>
+            <summary>How can you make a POST endpoint safe to retry? <span class="badge tone-coral faq-level">Advanced</span></summary>
+            <div class="faq-body">
+              <p>Use an <strong>idempotency key</strong>: the client generates a unique value and sends it in a header such as <code>Idempotency-Key</code>. The server stores the key with the result of the first request; if the same key arrives again (say, a retry after a timeout), it returns the stored result instead of creating a second resource. Payment APIs commonly work this way.</p>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <div data-pager></div>
     </div>
+  </main>
 
-    <p>
-      The complete route table shows all CRUD operations. Note that both PUT and PATCH
-      use the same handler in this example — in a real app, you might separate them
-      for stricter validation.
-    </p>
-
-    <!-- ============================================================ -->
-    <h2 id="errors">Error Handling</h2>
-
-    <div class="viz" data-viz="error-handling">
-      <div class="viz-stage">
-        <div style="display:flex; gap:0.6rem; justify-content:center; flex-wrap:wrap; margin-bottom:1rem;">
-          <button class="btn btn-sm" data-scenario="bad-request">400 Bad Request</button>
-          <button class="btn btn-sm" data-scenario="not-found">404 Not Found</button>
-          <button class="btn btn-sm" data-scenario="server-error">500 Server Error</button>
-        </div>
-        <div data-role="result" style="font-family:var(--font-mono); font-size:0.88rem; text-align:center; min-height:3em;"></div>
-      </div>
-      <div class="viz-caption" data-role="caption">Click a scenario to see the HTTP status code and error body returned.</div>
-    </div>
-
-    <p>
-      Proper error handling is critical for APIs. Always return appropriate HTTP status codes
-      and meaningful error messages. Use context timeouts to prevent hanging requests.
-    </p>
-
-    <div class="callout callout-tip">
-      <div class="callout-title">Best practices for REST APIs</div>
-      <p>
-        <strong>Use appropriate status codes:</strong> 200 for success, 201 for created, 400 for bad request,
-        404 for not found, 500 for server error.<br><br>
-        <strong>Validate early:</strong> Check input before database operations.<br><br>
-        <strong>Use timeouts:</strong> Always set context timeouts for database operations to prevent hanging.<br><br>
-        <strong>Log everything:</strong> Use middleware to log requests, responses, and errors for debugging.<br><br>
-        <strong>Be consistent:</strong> Use the same error format across all endpoints.
-      </p>
-    </div>
-
-    <!-- ============================================================ -->
-    <h2 id="interview-questions">Interview Questions</h2>
-    <p>
-      Common interview questions about designing and building REST APIs in Go &mdash;
-      organized by experience level. Click a tab to filter.
-    </p>
-
-    <div class="interview-tabs" data-viz="interview-qa">
-      <div class="interview-tab-buttons">
-        <button class="interview-tab-btn active" data-level="beginner" type="button">Beginner</button>
-        <button class="interview-tab-btn" data-level="intermediate" type="button">Intermediate</button>
-        <button class="interview-tab-btn" data-level="advanced" type="button">Advanced</button>
-      </div>
-      <div class="interview-qa-panel" data-level-panel="beginner">
-        <div class="interview-qa-item">
-          <p class="interview-q">Q1. What is REST?</p>
-          <p class="interview-a">REST (Representational State Transfer) is an architectural style for networked APIs built around resources identified by URLs, manipulated through a small set of uniform verbs (GET, POST, PUT, PATCH, DELETE), and exchanged as representations such as JSON. It favors statelessness, a uniform interface, and layered, cacheable communication over the transport (almost always HTTP).</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q2. What does it mean for a REST API to be "stateless"?</p>
-          <p class="interview-a">Statelessness means each request contains all the information the server needs to process it &mdash; the server does not rely on data stored from a previous request (like server-side session state). This is why REST APIs authenticate every request independently, typically with a token or credential sent in a header rather than a cookie-backed session.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q3. What is a "resource" in REST?</p>
-          <p class="interview-a">A resource is any named entity an API exposes &mdash; a user, an order, a document &mdash; identified by a URL such as <code>/users/42</code>. Collections of resources (<code>/users</code>) and individual resources (<code>/users/42</code>) are the nouns that HTTP methods act on as verbs.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q4. What does GET do, and can it have a request body?</p>
-          <p class="interview-a">GET retrieves a representation of a resource without modifying server state. While HTTP technically permits a body on a GET request, <code>net/http</code> and most servers/clients ignore or discourage it, so query parameters (<code>r.URL.Query()</code>) are the conventional way to pass input.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q5. What does POST do?</p>
-          <p class="interview-a">POST submits data to create a new resource or trigger a server-side action, typically under a collection URL like <code>/users</code>. The server usually responds with <code>201 Created</code> and a <code>Location</code> header pointing to the new resource.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q6. What's the difference between PUT and PATCH?</p>
-          <p class="interview-a">PUT replaces an entire resource with the representation supplied in the request body, while PATCH applies a partial update, modifying only the fields provided. PUT to a full URL like <code>/users/42</code> is expected to fully overwrite that resource's state.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q7. What does DELETE do?</p>
-          <p class="interview-a">DELETE removes the resource identified by the URL. A successful delete commonly returns <code>204 No Content</code> with an empty body, or <code>200 OK</code> if the response includes a representation of the deleted resource.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q8. How do you define a route with net/http's ServeMux?</p>
-          <p class="interview-a">You create a mux with <code>http.NewServeMux()</code> and register patterns with <code>mux.HandleFunc("GET /users/{id}", handler)</code>, then pass the mux as the <code>Handler</code> to <code>http.ListenAndServe</code>. Since Go 1.22, patterns can include an HTTP method prefix and <code>{name}</code> wildcards.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q9. What is the difference between using http.HandleFunc and implementing http.Handler directly?</p>
-          <p class="interview-a"><code>http.HandleFunc</code> registers a plain function matching <code>func(http.ResponseWriter, *http.Request)</code>, which Go adapts via the <code>http.HandlerFunc</code> type. Implementing <code>http.Handler</code> directly means defining a type with a <code>ServeHTTP(w http.ResponseWriter, r *http.Request)</code> method, which is useful when the handler needs to carry its own state, such as a database connection.</p>
-        </div>
-      </div>
-      <div class="interview-qa-panel" data-level-panel="intermediate" hidden>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q1. Why should PUT be idempotent but POST isn't required to be?</p>
-          <p class="interview-a">Idempotent means making the same request multiple times produces the same server state as making it once. PUT replaces a resource wholesale, so repeating it with identical data leaves the resource unchanged after the first call, making retries safe. POST typically creates a new resource each time, so repeating it (e.g. after a client timeout) can create duplicates unless the API adds extra protection like an idempotency key.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q2. What's a common gotcha with Go's json struct tags?</p>
-          <p class="interview-a"><code>encoding/json</code> only marshals and unmarshals exported (capitalized) fields, so an unexported field is silently skipped with no error. Another frequent trap is <code>omitempty</code> on value types: a zero value like <code>0</code>, <code>""</code>, or <code>false</code> is omitted from output even when it was an intentional value, which is why optional fields are often modeled as pointers or explicit types.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q3. Why validate input before touching business logic?</p>
-          <p class="interview-a">Validating early &mdash; checking required fields, formats, and ranges right after decoding the request &mdash; lets you reject malformed input with a clear <code>400 Bad Request</code> before it reaches database calls or domain logic. This avoids partial writes, confusing downstream errors, and security issues from unchecked data reaching business rules that assume well-formed input.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q4. What is middleware in a Go HTTP server, and how do you chain it?</p>
-          <p class="interview-a">Middleware is a function that wraps an <code>http.Handler</code>, returning a new <code>http.Handler</code> that runs logic before and/or after calling the wrapped one &mdash; the common signature is <code>func(http.Handler) http.Handler</code>. Chaining is just nested function calls, e.g. <code>logging(auth(mux))</code>, so requests flow through each layer in order before reaching the final handler.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q5. Why does middleware ordering matter, such as logging versus auth?</p>
-          <p class="interview-a">If logging wraps auth (<code>logging(auth(handler))</code>), every request is logged including ones auth later rejects, which is usually what you want for audit trails. If auth wraps logging instead, rejected requests never reach the logging layer, so ordering directly determines what gets observed and what gets short-circuited before reaching the handler.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q6. Why must you call w.WriteHeader before writing the response body?</p>
-          <p class="interview-a"><code>http.ResponseWriter</code> sends the status line and headers as soon as the first byte is written to the body via <code>Write</code>, defaulting to <code>200 OK</code> if <code>WriteHeader</code> hasn't been called yet. Calling <code>WriteHeader</code> after any <code>Write</code> has no effect and only logs a warning, so a non-200 status must always be set before the body is written.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q7. Why is limiting request body size important?</p>
-          <p class="interview-a">Without a limit, a client can send an arbitrarily large body and exhaust server memory or bandwidth while your handler is still decoding it. <code>http.MaxBytesReader(w, r.Body, n)</code> wraps the body so reads past the limit fail with an error, letting you reject oversized payloads early with <code>413 Request Entity Too Large</code>.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q8. Why return structured JSON error responses instead of plain text?</p>
-          <p class="interview-a">A structured error body (e.g. <code>{"error": "invalid email", "code": "VALIDATION_ERROR"}</code>) lets clients programmatically branch on the failure instead of parsing human-readable strings. It also keeps the response <code>Content-Type</code> consistent with successful responses, which simplifies client-side deserialization.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q9. What's the difference between 401 Unauthorized and 403 Forbidden?</p>
-          <p class="interview-a"><code>401</code> means the request lacks valid authentication credentials entirely &mdash; the client should log in or supply a token. <code>403</code> means the credentials were recognized but the authenticated identity isn't permitted to perform the action, so re-authenticating won't help.</p>
-        </div>
-      </div>
-      <div class="interview-qa-panel" data-level-panel="advanced" hidden>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q1. What are the tradeoffs between common API versioning strategies?</p>
-          <p class="interview-a">URI versioning (<code>/v1/users</code>) is explicit and cache-friendly but clutters URLs and encourages breaking changes to live under new paths. Header-based versioning (a custom header or <code>Accept</code> media-type parameter) keeps URLs stable and fits content negotiation better, but is less visible and harder to test by simply pasting a URL in a browser. Most teams pick URI versioning for simplicity and reserve header negotiation for APIs with strict hypermedia/content-type discipline.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q2. Offset pagination versus cursor pagination &mdash; when would you choose each?</p>
-          <p class="interview-a">Offset pagination (<code>?page=3&amp;limit=20</code>) is simple to implement and lets clients jump to arbitrary pages, but it can skip or duplicate rows if the underlying data changes between requests, and performance degrades on large offsets. Cursor pagination (<code>?after=&lt;opaque-id&gt;</code>) encodes a stable position (often the last row's sort key) and stays consistent under concurrent writes, making it the better choice for large, frequently-mutated datasets or infinite-scroll style APIs.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q3. How would you implement rate limiting in a Go HTTP API?</p>
-          <p class="interview-a">A common approach is a token-bucket limiter per client key (API key, user ID, or IP), such as <code>golang.org/x/time/rate</code>, applied inside middleware before the handler runs. For multi-instance deployments the bucket state needs to live in a shared store like Redis rather than in-process memory, and rejected requests should return <code>429 Too Many Requests</code> with a <code>Retry-After</code> header.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q4. How does context propagate through a middleware chain, and why does it matter?</p>
-          <p class="interview-a">Each middleware can derive a new context from <code>r.Context()</code> via <code>context.WithValue</code>, <code>context.WithTimeout</code>, or <code>context.WithCancel</code>, then call the next handler with <code>r.WithContext(ctx)</code> so the enriched context flows downstream. This is how request-scoped data (auth claims, trace IDs) and cancellation signals (client disconnects, deadlines) reach handlers and any database or downstream HTTP calls made with that context.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q5. When would you use net/http's built-in ServeMux pattern matching versus a third-party router like chi or gorilla/mux?</p>
-          <p class="interview-a">Since Go 1.22, <code>http.ServeMux</code> supports method-prefixed patterns and <code>{name}</code> wildcards (read via <code>r.PathValue("name")</code>), which covers most straightforward REST routing without a dependency. Third-party routers still add value for features the standard library omits, like route groups with shared middleware, regex constraints on path segments, or built-in sub-router mounting, which matter more as route trees grow large.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q6. How do you implement graceful shutdown for a Go HTTP server?</p>
-          <p class="interview-a">Run <code>http.Server.ListenAndServe</code> in a goroutine, then block the main goroutine on an OS signal (<code>SIGINT</code>/<code>SIGTERM</code>) via <code>signal.Notify</code>. On signal, call <code>srv.Shutdown(ctx)</code> with a bounded-timeout context, which stops accepting new connections and waits for in-flight requests to finish before returning, instead of dropping active clients abruptly.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q7. What is an idempotency key and why would you add one to a POST endpoint?</p>
-          <p class="interview-a">An idempotency key is a client-generated unique value (often sent in an <code>Idempotency-Key</code> header) that the server records alongside the result of a POST operation. If the same key arrives again &mdash; typically from a client retry after a timeout &mdash; the server returns the stored result instead of re-executing the action, preventing duplicate resource creation from network-level retries.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q8. What is HATEOAS, and what's the tradeoff of adopting it?</p>
-          <p class="interview-a">HATEOAS (Hypermedia as the Engine of Application State) means responses include links describing available next actions, so clients discover the API dynamically rather than hardcoding URLs. It decouples clients from URL structure and can ease evolution, but it adds response payload size and client complexity that most internal or mobile-backend APIs don't need, which is why it's far less common in practice than plain JSON REST.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q9. How should an API represent partial failure in a bulk operation, e.g. a batch create endpoint?</p>
-          <p class="interview-a">A single top-level status code can't represent "some items succeeded, some failed," so bulk endpoints typically return <code>207 Multi-Status</code> (or <code>200</code>/<code>201</code> with a per-item result array) where each item carries its own status and error detail. This lets the client identify exactly which entries need to be retried without treating the entire batch as one atomic success or failure.</p>
-        </div>
-      </div>
-    </div>
-
-    <p style="margin-top:3rem;">
-      <a class="btn" href="grpc-api.html">Continue to gRPC APIs &rarr;</a>
-    </p>
-  </div>
-</main>
+  <nav class="toc" data-toc aria-label="On this page"></nav>
+</div>
 
 <footer class="site-footer">
-  Every code example on this page was verified against real Go tooling before publishing.
+  <div class="footer-inner">
+    <div class="footer-about">
+      <a class="brand" href="index.html"><span class="brand-mark">Go</span><span class="brand-name">Learn Go, <span>Visually</span></span></a>
+      <p>A free, visual course that teaches Go from zero, with interactive diagrams and real, tested code.</p>
+    </div>
+    <div>
+      <h4>Learn the language</h4>
+      <ul>
+        <li><a href="start.html">Getting Started</a></li>
+        <li><a href="basics.html">Variables, Types &amp; Control Flow</a></li>
+        <li><a href="functions.html">Functions</a></li>
+        <li><a href="collections.html">Arrays, Slices &amp; Maps</a></li>
+        <li><a href="core.html">Structs, Pointers &amp; Methods</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Keep going</h4>
+      <ul>
+        <li><a href="interfaces.html">Interfaces</a></li>
+        <li><a href="errors.html">Error Handling</a></li>
+        <li><a href="concurrency.html">Goroutines &amp; Channels</a></li>
+        <li><a href="advanced.html">Generics, Context &amp; Testing</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Build &amp; practice</h4>
+      <ul>
+        <li><a href="rest-api.html">Build a REST API</a></li>
+        <li><a href="grpc-api.html">gRPC Services</a></li>
+        <li><a href="operators.html">Kubernetes Operators</a></li>
+        <li><a href="coding-interview.html">Practice Problems</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-note">
+    <span class="verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Every example on this page was compiled and run with Go 1.26 before publishing.</span>
+    <span>Made by <a href="https://github.com/r4rajat">Rajat Gupta</a> · Not affiliated with the Go project</span>
+  </div>
 </footer>
 
-<script src="assets/js/theme.js"></script>
+<script src="assets/js/ui.js"></script>
 <script src="assets/js/rest-api.js"></script>
 </body>
 </html>

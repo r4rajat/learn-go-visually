@@ -1,0 +1,55 @@
+/* Getting Started — lesson-specific visuals (uses design tokens from style.css) */
+
+/* Code → compiler → program → running pipeline (stepper) */
+.pipeline { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0.25rem; width: 100%; }
+.pipe-item {
+  display: flex; flex-direction: column; align-items: center; gap: 0.35rem;
+  width: 120px; padding: 1rem 0.5rem 0.85rem;
+  border-radius: var(--r); background: var(--surface);
+  border: 1.5px solid var(--border);
+  text-align: center; opacity: 0.55;
+  transition: all 0.5s var(--ease);
+}
+.pipe-item strong { font-size: 0.9rem; color: var(--text); }
+.pipe-item small { font-size: 0.74rem; color: var(--text-3); }
+.pipe-ico {
+  width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;
+  background: var(--c-soft, var(--accent-soft)); color: var(--c-ink, var(--accent-ink));
+  font: 800 0.95rem/1 var(--font-mono);
+}
+.pipe-item.is-hot { opacity: 1; border-color: var(--c, var(--accent)); transform: translateY(-6px); box-shadow: 0 0 0 5px var(--c-soft, var(--accent-soft)), var(--shadow); }
+.pipe-arrow { position: relative; width: 34px; height: 2px; background: var(--border-strong); flex: none; }
+.pipe-arrow::after { content: ""; position: absolute; right: -1px; top: -4px; border: 5px solid transparent; border-left: 7px solid var(--border-strong); border-right: 0; }
+.pipe-arrow.is-hot { background: var(--accent); }
+.pipe-arrow.is-hot::after { border-left-color: var(--accent); }
+
+/* go run vs go build */
+.rb-wrap { width: 100%; display: grid; gap: 1.75rem; }
+.rb-bottom { display: grid; grid-template-columns: auto 1fr; gap: 1.25rem; align-items: start; }
+.terminal {
+  background: var(--code-bg); color: var(--code-text);
+  border-radius: var(--r); border: 1px solid var(--code-border);
+  padding: 0.9rem 1.1rem; min-height: 112px;
+  font-family: var(--font-mono); font-size: 0.86rem; line-height: 1.7;
+  box-shadow: var(--shadow-sm);
+}
+.terminal-out { color: #cfe8d7; white-space: pre-wrap; }
+.terminal-out .cursor { display: inline-block; width: 8px; height: 1em; vertical-align: -0.15em; background: var(--code-dim); animation: blink 1s steps(1) infinite; }
+.flow-node.is-gone { opacity: 0.35; transform: scale(0.94); border-style: dashed; }
+
+/* Module map: folder tree → import path */
+.module-map { display: flex; align-items: center; justify-content: center; gap: 1.5rem; flex-wrap: wrap; padding: 1.5rem; border-radius: var(--r-lg); background: var(--surface-2); border: 1px solid var(--border); }
+.module-arrow {
+  display: flex; flex-direction: column; align-items: center; gap: 0.35rem;
+  padding: 1rem 1.25rem; border-radius: var(--r); background: var(--surface);
+  border: 1.5px dashed var(--accent-ring); text-align: center;
+}
+.module-arrow span { font-size: 0.75rem; font-weight: 700; color: var(--text-3); letter-spacing: 0.04em; text-transform: uppercase; }
+.module-arrow code { font-size: 0.9rem; }
+.module-arrow small { font-size: 0.8rem; color: var(--text-3); }
+
+@media (max-width: 640px) {
+  .pipe-item { width: 92px; padding: 0.75rem 0.35rem; }
+  .pipe-arrow { width: 16px; }
+  .rb-bottom { grid-template-columns: 1fr; }
+}

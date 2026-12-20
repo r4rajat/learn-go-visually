@@ -3,475 +3,876 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Basics: Hello Go, Variables, Control Flow &amp; Functions &mdash; Learn Go, Visually</title>
-<meta name="description" content="Your first Go program, variables and zero values, if/switch/for, and multiple return values — explained with interactive visuals and real, verified Go code.">
+<title>Variables, Types &amp; Control Flow — Learn Go, Visually</title>
+<meta name="description" content="Store values with var and :=, understand zero values and basic types, format output with fmt, control flow with if, switch and for, avoid shadowing, and write Go functions — with interactive visuals and verified Go 1.26 code.">
+<meta name="theme-color" content="#00add8">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/lessons/basics.css">
+<script src="assets/js/theme.js"></script>
 </head>
-<body>
+<body data-lesson="basics">
+<a class="skip-link" href="#main">Skip to content</a>
 
 <header class="site-header">
-  <a class="brand" href="index.html"><span class="brand-badge">Go</span> <span>Learn Go, Visually</span></a>
-  <nav class="nav-links">
-    <a href="index.html">Home</a>
-    <a href="basics.html" class="active">Basics</a>
-    <a href="core.html">Core</a>
-    <a href="concurrency.html">Concurrency</a>
-    <a href="advanced.html">Advanced</a>
-    <a href="operators.html">Operators</a>
-    <a href="rest-api.html">REST APIs</a>
-    <a href="grpc-api.html">gRPC</a>
-    <a href="coding-interview.html">Coding Qs</a>
-    <button class="theme-toggle" data-theme-toggle aria-label="Toggle color theme"></button>
+  <button class="icon-btn menu-toggle" type="button" data-menu-toggle aria-label="Open lessons menu" aria-expanded="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+  </button>
+  <a class="brand" href="index.html"><span class="brand-mark">Go</span><span class="brand-name">Learn Go, <span>Visually</span></span></a>
+  <nav class="header-nav" aria-label="Main">
+    <a href="index.html#curriculum" class="active">Lessons</a>
+    <a href="rest-api.html">Build</a>
+    <a href="coding-interview.html">Practice</a>
   </nav>
+  <div class="header-actions">
+    <button class="search-trigger" type="button" data-search aria-label="Search lessons">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <span class="search-label">Search lessons</span><span class="kbd">Ctrl K</span>
+    </button>
+    <a class="icon-btn" href="https://github.com/r4rajat/learn-go-visually" target="_blank" rel="noopener" aria-label="Source code on GitHub">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>
+    </a>
+    <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Toggle color theme">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    </button>
+  </div>
+  <div class="progress-bar" aria-hidden="true"></div>
 </header>
 
-<main>
-  <div class="page-wide">
-    <span class="eyebrow">Basics</span>
-    <h1>Hello Go, Variables, Control Flow &amp; Functions</h1>
-    <p class="lede">
-      The foundation everything else is built on. If you've never written a line of Go
-      before, start here. Every claim on this page was checked against a real Go 1.26
-      toolchain before being written down.
-    </p>
+<div class="layout">
+  <aside class="sidebar" data-sidebar></aside>
 
-    <div style="display:flex; gap:0.6rem; flex-wrap:wrap; margin:1.5rem 0 2.5rem;">
-      <a class="btn btn-sm" href="#hello">Hello, Go</a>
-      <a class="btn btn-sm" href="#variables">Variables &amp; types</a>
-      <a class="btn btn-sm" href="#control-flow">Control flow</a>
-      <a class="btn btn-sm" href="#functions">Functions</a>
-      <a class="btn btn-sm" href="#interview-questions">Interview Questions</a>
-    </div>
+  <main class="lesson" id="main">
+    <div class="lesson-inner">
 
-    <!-- ============================================================ -->
-    <h2 id="hello">Hello, Go</h2>
-    <p>
-      Here's a complete, runnable Go program &mdash; every line matters. Click each
-      highlighted part to see what it does.
-    </p>
+      <header class="lesson-hero">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html#curriculum">Lessons</a><span class="sep">/</span><span>Learn the language</span>
+        </nav>
+        <span class="eyebrow">Lesson 2 · Learn the language</span>
+        <h1>Variables, Types &amp; Control Flow</h1>
+        <p class="lead">
+          The foundation every Go program is built on: how to store values, pick the right type,
+          format output, steer execution with <code>if</code>, <code>switch</code> and <code>for</code>,
+          and organize logic into functions. Every example on this page was compiled and run with Go 1.26.
+        </p>
+        <div class="lesson-meta">
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>About 35 minutes</span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20h20"/><path d="M5 20V10"/><path d="M12 20V4"/><path d="M19 20v-7"/></svg>Beginner — builds on Lesson 1</span>
+        </div>
 
-    <div class="viz" data-viz="hello-anno">
-      <div class="viz-stage" style="align-items:flex-start;">
-        <pre style="margin:0; font-family:var(--font-mono); font-size:0.95rem; line-height:1.9;"><span class="anno" data-note="Every Go file belongs to a package. <code>main</code> is the special package name that marks this as a program you can run, rather than a library other code imports.">package main</span>
+        <div class="learn-box">
+          <p class="learn-box-title">In this lesson you'll learn</p>
+          <ul>
+            <li>How to declare variables with <code>var</code> and <code>:=</code>, and what zero values are</li>
+            <li>Constants, <code>iota</code>, explicit type conversion, and multiple assignment</li>
+            <li>How <code>fmt.Printf</code> verbs format values (and what happens when one doesn't match)</li>
+            <li>How block scope works and how to avoid the <code>:=</code> shadowing bug</li>
+            <li>How <code>if</code>, <code>switch</code>, <code>for</code>, and <code>for … range</code> control flow</li>
+            <li>How Go functions return multiple values, capture closures, and run <code>defer</code></li>
+          </ul>
+        </div>
+      </header>
 
-<span class="anno" data-note="Pulls in the <code>fmt</code> package (short for &ldquo;format&rdquo;) from Go's standard library &mdash; it has the functions for printing text.">import "fmt"</span>
+      <!-- ============================================================ -->
+      <section class="lesson-section" id="hello">
+        <h2>Hello, Go (quick recap)</h2>
+        <div class="prose">
+          <p>
+            If you haven't installed Go or set up your first module yet, start with
+            <a href="start.html">Lesson 1: Getting Started with Go</a>. Here is a complete runnable
+            program as a quick refresher — click each highlighted line to see its job.
+          </p>
+        </div>
 
-<span class="anno" data-note="Go looks for exactly one function named <code>main</code> inside package <code>main</code> &mdash; that's where execution starts when you run the program.">func main()</span> {
-	<span class="anno" data-note="Calls <code>Println</code> from the <code>fmt</code> package: prints the text, then a newline. The capital <code>P</code> matters &mdash; in Go, a capitalized name is what makes it usable from outside its own package.">fmt.Println("Hello, Go!")</span>
-}</pre>
-      </div>
-      <div class="viz-caption" data-role="caption">Click any highlighted part above.</div>
-    </div>
+        <div class="viz" data-annotate>
+          <div class="viz-head"><span class="viz-title">Anatomy of a minimal program</span><span class="viz-hint">Click a numbered part</span></div>
+          <div class="annotated-body">
+            <pre class="annotated-code"><code class="language-go"><span class="anno" data-title="package main" data-note="Every Go file belongs to a package. &lt;code&gt;main&lt;/code&gt; is the special package name that marks this as a program you can run, rather than a library other code imports.">package main</span>
 
-    <div class="code-panel">
-      <div class="code-panel-head">
-        <span class="code-panel-title">main.go</span>
-        <a class="btn btn-sm" href="https://go.dev/play/p/-zLu-3wim_O" target="_blank" rel="noopener">Open in Go Playground &rarr;</a>
-      </div>
-      <pre><code><span class="tok-kw">package</span> main
+<span class="anno" data-title="import &quot;fmt&quot;" data-note="Pulls in the &lt;code&gt;fmt&lt;/code&gt; package (short for &ldquo;format&rdquo;) from Go's standard library — it has the functions for printing text.">import "fmt"</span>
 
-<span class="tok-kw">import</span> <span class="tok-str">"fmt"</span>
-
-<span class="tok-kw">func</span> main() {
-	fmt.Println(<span class="tok-str">"Hello, Go!"</span>)
+<span class="anno" data-title="func main()" data-note="Go looks for exactly one function named &lt;code&gt;main&lt;/code&gt; inside package &lt;code&gt;main&lt;/code&gt; — that's where execution starts when you run the program.">func main()</span> {
+	<span class="anno" data-title="fmt.Println(&quot;Hello, Go!&quot;)" data-note="Calls &lt;code&gt;Println&lt;/code&gt; from the &lt;code&gt;fmt&lt;/code&gt; package: prints the text, then a newline. The capital &lt;code&gt;P&lt;/code&gt; matters — in Go, a capitalized name is what makes it usable from outside its own package.">fmt.Println("Hello, Go!")</span>
 }</code></pre>
-      <div class="code-output show">Hello, Go!</div>
-    </div>
-
-    <div class="callout callout-tip">
-      <div class="callout-title">Running it yourself</div>
-      <p>
-        With Go installed, save this as <code>hello.go</code> inside any directory and run
-        <code>go run hello.go</code> directly. However, real-world Go projects use
-        <strong>Go modules</strong> to manage dependencies, packages, and builds. When running
-        package-level commands like <code>go run .</code>, Go requires a module file. Initialize one with:
-      </p>
-      <div class="code-panel" style="margin-top:0.7rem;">
-        <div class="code-panel-head"><span class="code-panel-title">Terminal</span></div>
-        <div class="code-output show" style="display:block;">$ go mod init hello
-go: creating new go.mod: module hello
-$ go run .
-Hello, Go!</div>
-      </div>
-      <p style="margin-top:0.7rem;">
-        <code>go mod init hello</code> creates a <code>go.mod</code> file that marks this
-        directory as a Go module &mdash; a self-contained unit of code. Every production Go project
-        starts with <code>go mod init</code>. No Go installed
-        yet? Every "Open in Go Playground" link on this site runs the real Go compiler in
-        your browser, no install required.
-      </p>
-    </div>
-
-    <div class="code-panel">
-      <div class="code-panel-head"><span class="code-panel-title">Importing multiple packages</span></div>
-      <pre><code><span class="tok-kw">package</span> main
-
-<span class="tok-kw">import</span> (
-	<span class="tok-str">"fmt"</span>
-	<span class="tok-str">"strings"</span>
-	<span class="tok-str">"time"</span>
-)
-
-<span class="tok-kw">func</span> main() {
-	fmt.Println(strings.ToUpper(<span class="tok-str">"hello"</span>))
-	fmt.Println(time.Now().Weekday())
-}</code></pre>
-      <div class="code-output show">HELLO
-Monday</div>
-    </div>
-
-    <p>
-      The parenthesized <code>import</code> syntax is the standard way to import several
-      packages at once. By convention, standard-library packages are grouped together, then
-      a blank line separates them from third-party imports &mdash; <code>go fmt</code> (Go's
-      built-in code formatter) sorts and groups them automatically. The compiler rejects unused
-      imports, so you'll never end up with dead imports cluttering your code.
-    </p>
-
-    <div class="callout callout-mistake">
-      <div class="callout-title">Exported vs unexported names</div>
-      <p>
-        In the code above, <code>strings.ToUpper</code> starts with a capital T &mdash;
-        and that's what makes it usable from outside the <code>strings</code> package. In Go,
-        a name is <strong>exported</strong> (public) if it starts with a capital letter and
-        <strong>unexported</strong> (private) if it starts with a lowercase letter. This is
-        the <em>only</em> visibility mechanism Go has &mdash; there are no
-        <code>public</code> or <code>private</code> keywords.
-      </p>
-      <div class="code-panel" style="margin-top:0.7rem;">
-        <div class="code-panel-head"><span class="code-panel-title">main.go &mdash; compile error</span></div>
-        <pre><code><span class="tok-kw">package</span> main
-
-<span class="tok-kw">import</span> <span class="tok-str">"fmt"</span>
-
-<span class="tok-kw">func</span> main() {
-	fmt.println(<span class="tok-str">"hello"</span>) <span class="tok-com">// lowercase p -> not exported!</span>
-}</code></pre>
-        <div class="code-output show is-error"># command-line-arguments
-./main.go:6:6: undefined: fmt.println (but have Println)</div>
-      </div>
-      <p style="margin-top:0.7rem;">
-        The compiler catches this at compile time &mdash; it's not a runtime error. Every
-        package's public API is defined purely by capitalization, which makes it visible
-        without needing to look up documentation: if it starts with a capital letter, it's
-        meant to be used from outside the package.
-      </p>
-    </div>
-
-    <!-- ============================================================ -->
-    <h2 id="variables">Variables &amp; types</h2>
-    <p>
-      Go is statically typed: every variable has a type, and that type is fixed for its
-      lifetime. You can write the type explicitly with <code>var</code>, or let Go infer
-      it from the value using <code>:=</code> (only inside functions &mdash; package-level
-      variables always need <code>var</code>).
-    </p>
-
-    <div class="viz" data-viz="type-zero">
-      <div class="viz-stage">
-        <div class="type-grid">
-          <div class="type-box" data-example="30" data-zero="0">
-            <div class="type-box-name">int</div>
-            <div class="type-box-value">30</div>
-            <div class="type-box-label">whole numbers</div>
-          </div>
-          <div class="type-box" data-example="19.99" data-zero="0">
-            <div class="type-box-name">float64</div>
-            <div class="type-box-value">19.99</div>
-            <div class="type-box-label">decimal numbers</div>
-          </div>
-          <div class="type-box" data-example="&quot;Gopher&quot;" data-zero="&quot;&quot; (empty)">
-            <div class="type-box-name">string</div>
-            <div class="type-box-value">"Gopher"</div>
-            <div class="type-box-label">text</div>
-          </div>
-          <div class="type-box" data-example="true" data-zero="false">
-            <div class="type-box-name">bool</div>
-            <div class="type-box-value">true</div>
-            <div class="type-box-label">true / false</div>
-          </div>
-          <div class="type-box" data-example="65" data-zero="0" style="min-width:110px;">
-            <div class="type-box-name">byte (uint8)</div>
-            <div class="type-box-value">65</div>
-            <div class="type-box-label">ASCII / binary data</div>
-          </div>
-          <div class="type-box" data-example="&#39;A&#39;" data-zero="0" style="min-width:110px;">
-            <div class="type-box-name">rune (int32)</div>
-            <div class="type-box-value">'A'</div>
-            <div class="type-box-label">Unicode code point</div>
+            <div class="annotated-note"></div>
           </div>
         </div>
-      </div>
-      <div class="viz-controls"><button class="btn btn-primary" data-role="toggle">Show zero values</button></div>
-      <div class="viz-caption" data-role="caption">These are example values you might assign yourself.</div>
-    </div>
 
-    <div class="code-panel">
-      <div class="code-panel-head">
-        <span class="code-panel-title">main.go</span>
-        <a class="btn btn-sm" href="https://go.dev/play/p/9vcSXnrskMF" target="_blank" rel="noopener">Open in Go Playground &rarr;</a>
-      </div>
-      <pre><code><span class="tok-kw">package</span> main
+        <div class="code">
+          <div class="code-head">
+            <span class="code-title">main.go</span>
+            <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/-zLu-3wim_O" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+          </div>
+          <pre><code class="language-go">package main
 
-<span class="tok-kw">import</span> <span class="tok-str">"fmt"</span>
+import "fmt"
 
-<span class="tok-kw">func</span> main() {
-	<span class="tok-kw">var</span> age <span class="tok-type">int</span> = 30
-	<span class="tok-kw">var</span> price <span class="tok-type">float64</span> = 19.99
-	name := <span class="tok-str">"Gopher"</span>
-	<span class="tok-kw">var</span> isReady <span class="tok-type">bool</span>
+func main() {
+	fmt.Println("Hello, Go!")
+}</code></pre>
+          <div class="code-out"><div class="code-out-label">Output</div><pre>Hello, Go!</pre></div>
+        </div>
+
+        <div class="prose">
+          <p>
+            To import more than one package, group them inside <code>import ( … )</code>.
+            By convention, standard-library imports come first, then a blank line, then third-party
+            imports — <code>go fmt</code> keeps them tidy, and the compiler rejects unused imports.
+          </p>
+        </div>
+
+        <div class="code">
+          <div class="code-head"><span class="code-title">Importing multiple packages</span></div>
+          <pre><code class="language-go">package main
+
+import (
+	"fmt"
+	"strings"
+	"time"
+)
+
+func main() {
+	fmt.Println(strings.ToUpper("hello"))
+	fmt.Println(time.Now().Weekday())
+}</code></pre>
+          <div class="code-out"><div class="code-out-label">Output</div><pre>HELLO
+Monday</pre></div>
+        </div>
+        <div class="prose">
+          <p class="small muted">The second line prints whatever weekday it is when you run the program.</p>
+        </div>
+
+        <div class="callout pitfall">
+          <div class="callout-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg></div>
+          <div class="callout-body">
+            <span class="callout-title">Exported vs unexported names</span>
+            <p>
+              In Go, a name is <strong>exported</strong> (public) if it starts with a capital letter
+              like <code>strings.ToUpper</code>, and <strong>unexported</strong> (private) if it
+              starts with a lowercase letter. There are no <code>public</code> or <code>private</code> keywords.
+            </p>
+            <div class="code">
+              <div class="code-head"><span class="code-title is-error">main.go — compile error</span></div>
+              <pre data-hl-bad="6"><code class="language-go">package main
+
+import "fmt"
+
+func main() {
+	fmt.println("hello") // lowercase p -&gt; not exported!
+}</code></pre>
+              <div class="code-out is-error"><div class="code-out-label">Compiler error</div><pre># command-line-arguments
+./main.go:6:6: undefined: fmt.println (but have Println)</pre></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <section class="lesson-section" id="variables">
+        <h2>Variables &amp; types</h2>
+        <div class="prose">
+          <p>
+            Go is statically typed: every variable has a type, and that type is fixed for its
+            lifetime. You can write the type explicitly with <code>var</code>, or let Go infer
+            it from the value using <code>:=</code> (short declaration works <strong>only inside
+            functions</strong> — package-level variables always need <code>var</code>).
+          </p>
+          <p>
+            Toggle between declaring variables with starting values and leaving the values out to
+            see Go's <strong>zero values</strong>.
+          </p>
+        </div>
+
+        <div class="viz" data-viz="zero-values">
+          <div class="viz-head">
+            <div class="seg" role="group" aria-label="Variable initialization">
+              <button type="button" class="is-on" data-mode="value" aria-pressed="true">With starting values</button>
+              <button type="button" data-mode="zero" aria-pressed="false">Without values (zero values)</button>
+            </div>
+            <span class="viz-hint">Switch modes to compare</span>
+          </div>
+          <div class="viz-stage">
+            <div class="zv-grid">
+              <div class="zv-item tone-cyan">
+                <code class="zv-decl" data-with="var age int = 30" data-without="var age int">var age int = 30</code>
+                <div class="box">
+                  <div class="box-name">age <span class="box-type">int</span></div>
+                  <div class="box-val" data-with="30" data-without="0">30</div>
+                </div>
+                <span class="zv-note" data-without="whole numbers default to 0">&nbsp;</span>
+              </div>
+              <div class="zv-item tone-amber">
+                <code class="zv-decl" data-with="var price float64 = 19.99" data-without="var price float64">var price float64 = 19.99</code>
+                <div class="box">
+                  <div class="box-name">price <span class="box-type">float64</span></div>
+                  <div class="box-val" data-with="19.99" data-without="0">19.99</div>
+                </div>
+                <span class="zv-note" data-without="decimals default to 0">&nbsp;</span>
+              </div>
+              <div class="zv-item tone-green">
+                <code class="zv-decl" data-with='var name string = "Gopher"' data-without="var name string">var name string = "Gopher"</code>
+                <div class="box">
+                  <div class="box-name">name <span class="box-type">string</span></div>
+                  <div class="box-val" data-with='"Gopher"' data-without='""'>"Gopher"</div>
+                </div>
+                <span class="zv-note" data-without="empty string (length 0)">&nbsp;</span>
+              </div>
+              <div class="zv-item tone-violet">
+                <code class="zv-decl" data-with="var ready bool = true" data-without="var ready bool">var ready bool = true</code>
+                <div class="box">
+                  <div class="box-name">ready <span class="box-type">bool</span></div>
+                  <div class="box-val" data-with="true" data-without="false">true</div>
+                </div>
+                <span class="zv-note" data-without="booleans default to false">&nbsp;</span>
+              </div>
+            </div>
+          </div>
+          <div class="viz-caption" data-role="caption">Each variable was given a starting value, so that's what it holds.</div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>Type</th><th>Used for</th><th>Example</th><th>Zero value</th></tr></thead>
+            <tbody>
+              <tr><td><code>int</code></td><td>Whole numbers</td><td><code>30</code></td><td><code>0</code></td></tr>
+              <tr><td><code>float64</code></td><td>Decimal numbers</td><td><code>19.99</code></td><td><code>0</code></td></tr>
+              <tr><td><code>string</code></td><td>UTF-8 text</td><td><code>"Gopher"</code></td><td><code>""</code> (empty)</td></tr>
+              <tr><td><code>bool</code></td><td>True / false flags</td><td><code>true</code></td><td><code>false</code></td></tr>
+              <tr><td><code>byte</code> (<code>uint8</code>)</td><td>Raw bytes / ASCII data</td><td><code>65</code></td><td><code>0</code></td></tr>
+              <tr><td><code>rune</code> (<code>int32</code>)</td><td>A single Unicode code point</td><td><code>'A'</code></td><td><code>0</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="code">
+          <div class="code-head">
+            <span class="code-title">main.go</span>
+            <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/9vcSXnrskMF" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+          </div>
+          <pre><code class="language-go">package main
+
+import "fmt"
+
+func main() {
+	var age int = 30
+	var price float64 = 19.99
+	name := "Gopher"
+	var isReady bool
 
 	fmt.Println(age, price, name, isReady)
-	fmt.Printf(<span class="tok-str">"%T %T %T %T\n"</span>, age, price, name, isReady)
+	fmt.Printf("%T %T %T %T\n", age, price, name, isReady)
 
-	<span class="tok-kw">var</span> count <span class="tok-type">int</span>
-	<span class="tok-kw">var</span> label <span class="tok-type">string</span>
-	<span class="tok-kw">var</span> total <span class="tok-type">float64</span>
-	<span class="tok-kw">var</span> active <span class="tok-type">bool</span>
+	var count int
+	var label string
+	var total float64
+	var active bool
 	fmt.Println(count, label, total, active)
 }</code></pre>
-      <div class="code-output show">30 19.99 Gopher false
+          <div class="code-out"><div class="code-out-label">Output</div><pre>30 19.99 Gopher false
 int float64 string bool
-0  0 false</div>
-    </div>
+0  0 false</pre></div>
+        </div>
 
-    <p>
-      Look closely at that last line: <code>0  0 false</code> &mdash; there are two spaces
-      between the first two values. That's not a typo in this page, it's genuinely what
-      Go prints: <code>label</code>'s zero value is an empty string, and
-      <code>fmt.Println</code> puts one space between every argument, so an empty string
-      between two spaces just looks like a gap.
-    </p>
+        <div class="prose">
+          <p>
+            Look closely at that last line: <code>0  0 false</code> — there are two spaces between
+            the first two values. That's not a typo: <code>label</code>'s zero value is an empty
+            string, and <code>fmt.Println</code> puts one space between every argument, so an empty
+            string between two spaces looks like a gap.
+          </p>
+        </div>
 
-    <div class="callout callout-tip">
-      <div class="callout-title">The zero value</div>
-      <p>
-        <code>var isReady bool</code> declares <code>isReady</code> with no value given
-        &mdash; and Go does not leave it as undefined memory. Every type has a
-        <strong>zero value</strong> it's automatically set to: <code>0</code> for numbers,
-        <code>""</code> for strings, <code>false</code> for booleans. There's no
-        equivalent of reading an uninitialized variable and getting garbage.
-      </p>
-    </div>
+        <div class="callout tip">
+          <div class="callout-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></div>
+          <div class="callout-body">
+            <span class="callout-title">No uninitialized garbage</span>
+            <p>
+              <code>var isReady bool</code> declares <code>isReady</code> with no value given, and
+              Go never leaves it as random memory. Every type starts at a predictable
+              <strong>zero value</strong>: <code>0</code> for numbers, <code>""</code> for strings,
+              <code>false</code> for booleans (and <code>nil</code> for pointers, slices, maps,
+              channels, interfaces, and functions).
+            </p>
+          </div>
+        </div>
 
-    <h3 style="margin-top:2em;">Constants</h3>
-    <p>
-      A <code>const</code> declares a value that cannot change during program execution &mdash;
-      the compiler enforces this. Unlike <code>var</code>, a <code>const</code> must be given
-      a value on the same line; its type is inferred from the expression. Constants in Go are
-      <strong>untyped</strong> until they're used in a typed context, which lets them work
-      across different numeric types without conversion.
-    </p>
+        <h3 id="constants">Constants and <code>iota</code></h3>
+        <div class="prose">
+          <p>
+            A <code>const</code> declares a value that cannot change while the program runs — the
+            compiler enforces this. Unlike <code>var</code>, a <code>const</code> must be given a
+            value right away. Constants in Go are <strong>untyped</strong> until used in a typed
+            context, so an untyped number like <code>StatusOK</code> works across numeric types
+            without explicit conversion.
+          </p>
+        </div>
 
-    <div class="code-panel">
-      <div class="code-panel-head">
-        <span class="code-panel-title">main.go</span>
-        <a class="btn btn-sm" href="https://go.dev/play/p/JzmBKwzTirV" target="_blank" rel="noopener">Open in Go Playground &rarr;</a>
-      </div>
-      <pre><code><span class="tok-kw">package</span> main
+        <div class="code">
+          <div class="code-head">
+            <span class="code-title">main.go</span>
+            <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/JzmBKwzTirV" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+          </div>
+          <pre><code class="language-go">package main
 
-<span class="tok-kw">import</span> <span class="tok-str">"fmt"</span>
+import "fmt"
 
-<span class="tok-kw">const</span> Greeting = <span class="tok-str">"Hello"</span>
+const Greeting = "Hello"
 
-<span class="tok-kw">const</span> (
+const (
 	StatusOK  = 200
 	Status404 = 404
 )
 
-<span class="tok-kw">func</span> main() {
+func main() {
 	fmt.Println(Greeting, StatusOK)
-	<span class="tok-com">// Greeting = "Hi" // compile error: cannot assign to Greeting</span>
+	// Greeting = "Hi" // compile error: cannot assign to Greeting
 }</code></pre>
-      <div class="code-output show">Hello 200</div>
-    </div>
+          <div class="code-out"><div class="code-out-label">Output</div><pre>Hello 200</pre></div>
+        </div>
 
-    <p>
-      Grouped <code>const ( ... )</code> blocks are the standard way to define related
-      constants. Because constants are untyped until used, <code>StatusOK</code> can be
-      assigned to any integer type without an explicit conversion &mdash; something that's
-      not true of a regular <code>var</code>.
-    </p>
+        <div class="prose">
+          <p>
+            Inside a grouped <code>const ( … )</code> block, Go's built-in counter
+            <span class="term" tabindex="0" data-def="A predeclared identifier used in const blocks. It starts at 0 and increases by 1 for each constant specification line, resetting to 0 in the next const block.">iota</span>
+            starts at <code>0</code> and adds 1 on each line, repeating the previous expression
+            automatically. It's the idiomatic way to define numbered constants.
+          </p>
+        </div>
 
-    <h3 style="margin-top:2em;">Type conversion</h3>
-    <p>
-      Go does <strong>not</strong> automatically convert between types, even if the
-      conversion is safe. If you have a <code>float64</code> and need an <code>int</code>,
-      you must write the conversion explicitly. This is intentional &mdash; implicit
-      conversions have been a source of bugs in C, Java, and JavaScript for decades.
-    </p>
-
-    <div class="code-panel">
-      <div class="code-panel-head">
-        <span class="code-panel-title">main.go</span>
-        <a class="btn btn-sm" href="https://go.dev/play/p/nqV7_x2ckrp" target="_blank" rel="noopener">Open in Go Playground &rarr;</a>
-      </div>
-      <pre><code><span class="tok-kw">package</span> main
-
-<span class="tok-kw">import</span> (
-	<span class="tok-str">"fmt"</span>
-	<span class="tok-str">"math"</span>
-)
-
-<span class="tok-kw">func</span> main() {
-	x := 3.14                       <span class="tok-com">// float64 by default</span>
-	y := <span class="tok-type">int</span>(x)                      <span class="tok-com">// explicit float64 -> int (truncates)</span>
-	z := <span class="tok-type">int</span>(math.Round(x))          <span class="tok-com">// properly rounded</span>
-	n := <span class="tok-type">float64</span>(42)                 <span class="tok-com">// int -> float64</span>
-	s := <span class="tok-type">string</span>(<span class="tok-type">rune</span>(65))              <span class="tok-com">// rune -> string</span>
-	fmt.Println(x, y, z, n, s)
-}</code></pre>
-      <div class="code-output show">3.14 3 3 42 A</div>
-    </div>
-
-    <div class="callout callout-tip">
-      <div class="callout-title">Conversion is not casting</div>
-      <p>
-        In languages like C or Java, a "cast" can reinterpret the same bits as a different
-        type. Go's <code>T(x)</code> syntax always performs a <strong>real conversion</strong>,
-        either changing the bits or failing at compile time. There's no way to re-interpret
-        arbitrary memory as a different type &mdash; <code>unsafe.Pointer</code> exists but
-        is deliberately hard to use and almost never needed.
-      </p>
-    </div>
-
-    <h3 style="margin-top:2em;">Multiple assignment</h3>
-    <p>
-      Go allows assigning to several variables at once, which pairs naturally with its
-      multiple-return-value functions (shown in the Functions section further down). It's
-      also a convenient way to swap values without a temporary variable.
-    </p>
-
-    <div class="code-panel">
-      <div class="code-panel-head">
-        <span class="code-panel-title">main.go</span>
-        <a class="btn btn-sm" href="https://go.dev/play/p/7-o90sx1WuR" target="_blank" rel="noopener">Open in Go Playground &rarr;</a>
-      </div>
-      <pre><code><span class="tok-kw">package</span> main
-
-<span class="tok-kw">import</span> <span class="tok-str">"fmt"</span>
-
-<span class="tok-kw">func</span> main() {
-	a, b, c := 1, <span class="tok-str">"hello"</span>, true
-	fmt.Println(a, b, c)
-
-	<span class="tok-com">// Swap without a temporary variable</span>
-	x, y := 10, 20
-	x, y = y, x
-	fmt.Println(<span class="tok-str">"after swap:"</span>, x, y)
-
-	<span class="tok-com">// Only use what you need</span>
-	_, second := 1, 2
-	fmt.Println(<span class="tok-str">"second:"</span>, second)
-}</code></pre>
-      <div class="code-output show">1 hello true
-after swap: 20 10
-second: 2</div>
-    </div>
-
-    <p>
-      The <strong>blank identifier</strong> <code>_</code> discards a value you don't need
-      &mdash; here we skip the first return value. This is used constantly in Go for ignoring
-      unused function results.
-    </p>
-
-    <div class="callout callout-mistake">
-      <div class="callout-title">Common mistake: shadowing with :=</div>
-      <p>
-        The short declaration <code>:=</code> creates a <strong>new</strong> variable. If you
-        use it inside an inner scope (inside an <code>if</code> block, for example) with a
-        name that already exists in an outer scope, you get a second, separate variable that
-        <em>shadows</em> the outer one &mdash; the outer variable is never modified, even
-        though it looks like you're reassigning it.
-      </p>
-
-      <div class="viz" data-viz="scope-shadow">
-        <div class="viz-stage">
-          <div class="scope-row">
-            <div class="scope-block">
-              <div class="scope-block-title">outer scope</div>
-              <div class="scope-var-row" data-role="outer-x">x = 10</div>
-              <div class="scope-inner">
-                <span style="font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--text-dim);">inner scope</span>
-                <div class="scope-var-row" data-role="inner-x">x = 20</div>
-              </div>
-              <div class="scope-caption" data-role="outer-note">x = 10 (unchanged)</div>
-              <div class="scope-caption" data-role="inner-note">x = 20</div>
-            </div>
+        <div class="iota-map" aria-label="How iota counts inside a const block">
+          <div class="iota-row iota-head">
+            <span>Line in const block</span>
+            <span>iota value</span>
+            <span>Constant result</span>
+          </div>
+          <div class="iota-row">
+            <code>Monday = iota</code>
+            <span class="iota-n">0</span>
+            <span class="chip tone-cyan">Monday = 0</span>
+          </div>
+          <div class="iota-row">
+            <code>Tuesday</code>
+            <span class="iota-n">1</span>
+            <span class="chip tone-green">Tuesday = 1</span>
+          </div>
+          <div class="iota-row">
+            <code>Wednesday</code>
+            <span class="iota-n">2</span>
+            <span class="chip tone-amber">Wednesday = 2</span>
+          </div>
+          <div class="iota-row">
+            <code>Thursday</code>
+            <span class="iota-n">3</span>
+            <span class="chip tone-violet">Thursday = 3</span>
           </div>
         </div>
-        <div class="viz-controls">
-          <button class="btn btn-primary" data-role="toggle">Show shadowing bug</button>
+
+        <div class="code">
+          <div class="code-head"><span class="code-title">iota.go (verified with Go 1.26)</span></div>
+          <pre><code class="language-go">package main
+
+import "fmt"
+
+const (
+	Monday = iota
+	Tuesday
+	Wednesday
+	Thursday
+)
+
+func main() {
+	fmt.Println(Monday, Tuesday, Wednesday, Thursday)
+}</code></pre>
+          <div class="code-out"><div class="code-out-label">Output</div><pre>0 1 2 3</pre></div>
         </div>
-        <div class="viz-caption" data-role="caption"></div>
-      </div>
 
-      <p>
-        The fix is straightforward: use <code>=</code> (not <code>:=</code>) when you intend
-        to reassign an existing variable. <code>:=</code> always declares something new;
-        <code>=</code> always assigns to something that already exists. The official Go tools
-        also provide the <code>shadow</code> analyzer (via <code>golang.org/x/tools/go/analysis/passes/shadow/cmd/shadow</code>
-        or <code>golangci-lint</code>) to catch accidental variable shadowing automatically.
-      </p>
-    </div>
-
-    <!-- ============================================================ -->
-    <h2 id="control-flow">Control flow</h2>
-    <p>
-      Go keeps this deliberately small: <code>if</code>/<code>else</code>,
-      <code>switch</code>, and exactly one looping keyword, <code>for</code>, which covers
-      what other languages split into <code>for</code>, <code>while</code>, and
-      infinite-loop forms. Conditions never need parentheses, and braces are mandatory
-      &mdash; there's no single-statement shortcut.
-    </p>
-
-    <div class="viz" data-viz="loop-step">
-      <div class="viz-stage">
-        <div class="loop-row">
-          <div class="loop-node"><div class="loop-dot">1</div><div class="loop-tag"></div></div>
-          <div class="loop-node"><div class="loop-dot">2</div><div class="loop-tag"></div></div>
-          <div class="loop-node"><div class="loop-dot">3</div><div class="loop-tag"></div></div>
-          <div class="loop-node"><div class="loop-dot">4</div><div class="loop-tag"></div></div>
-          <div class="loop-node"><div class="loop-dot">5</div><div class="loop-tag"></div></div>
+        <h3 id="type-conversion">Type conversion</h3>
+        <div class="prose">
+          <p>
+            Go does <strong>not</strong> automatically convert between types, even when the
+            conversion looks safe. If you have a <code>float64</code> and need an <code>int</code>,
+            you write the conversion explicitly as <code>int(x)</code>.
+          </p>
         </div>
-      </div>
-      <div class="viz-controls"><button class="btn btn-primary" data-role="step">Step</button></div>
-      <div class="viz-caption" data-role="caption">Click "Step" to run i := 1.</div>
-    </div>
 
-    <div class="code-panel">
-      <div class="code-panel-head">
-        <span class="code-panel-title">main.go</span>
-        <a class="btn btn-sm" href="https://go.dev/play/p/TKexp0x18MH" target="_blank" rel="noopener">Open in Go Playground &rarr;</a>
-      </div>
-      <pre><code><span class="tok-kw">package</span> main
+        <div class="code">
+          <div class="code-head">
+            <span class="code-title">main.go</span>
+            <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/nqV7_x2ckrp" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+          </div>
+          <pre><code class="language-go">package main
 
-<span class="tok-kw">import</span> <span class="tok-str">"fmt"</span>
+import (
+	"fmt"
+	"math"
+)
 
-<span class="tok-kw">func</span> main() {
-	<span class="tok-kw">for</span> i := 1; i &lt;= 5; i++ {
-		<span class="tok-kw">if</span> i%2 == 0 {
-			fmt.Println(i, <span class="tok-str">"even"</span>)
-		} <span class="tok-kw">else</span> {
-			fmt.Println(i, <span class="tok-str">"odd"</span>)
+func main() {
+	x := 3.14                       // float64 by default
+	y := int(x)                      // explicit float64 -&gt; int (truncates)
+	z := int(math.Round(x))          // properly rounded
+	n := float64(42)                 // int -&gt; float64
+	s := string(rune(65))              // rune -&gt; string
+	fmt.Println(x, y, z, n, s)
+}</code></pre>
+          <div class="code-out"><div class="code-out-label">Output</div><pre>3.14 3 3 42 A</pre></div>
+        </div>
+
+        <div class="callout note">
+          <div class="callout-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><circle cx="12" cy="7.5" r=".6" fill="currentColor"/></svg></div>
+          <div class="callout-body">
+            <span class="callout-title">Conversion is not casting</span>
+            <p>
+              In C or Java, a cast can reinterpret the same bits as another type. Go's
+              <code>T(x)</code> syntax always performs a <strong>real conversion</strong>, changing
+              the representation when needed or failing at compile time.
+            </p>
+          </div>
+        </div>
+
+        <h3 id="multiple-assignment">Multiple assignment</h3>
+        <div class="prose">
+          <p>
+            Go lets you assign several variables on one line. That pairs naturally with functions
+            that return multiple values (shown in the <a href="#functions">Functions</a> section
+            below) and lets you swap values without a temporary variable.
+          </p>
+        </div>
+
+        <div class="code">
+          <div class="code-head">
+            <span class="code-title">main.go</span>
+            <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/7-o90sx1WuR" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+          </div>
+          <pre><code class="language-go">package main
+
+import "fmt"
+
+func main() {
+	a, b, c := 1, "hello", true
+	fmt.Println(a, b, c)
+
+	// Swap without a temporary variable
+	x, y := 10, 20
+	x, y = y, x
+	fmt.Println("after swap:", x, y)
+
+	// Only use what you need
+	_, second := 1, 2
+	fmt.Println("second:", second)
+}</code></pre>
+          <div class="code-out"><div class="code-out-label">Output</div><pre>1 hello true
+after swap: 20 10
+second: 2</pre></div>
+        </div>
+
+        <div class="prose">
+          <p>
+            The <strong>blank identifier</strong> <code>_</code> discards a value you don't need.
+            Because unused variables are a compile error in Go, <code>_</code> is how you explicitly
+            ignore a return value.
+          </p>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <section class="lesson-section" id="fmt-verbs">
+        <h2>Formatting output with <code>fmt.Printf</code></h2>
+        <div class="prose">
+          <p>
+            <code>fmt.Println</code> separates values with spaces and adds a newline. When you want
+            exact control — rounding decimals, adding quotes, or checking a variable's type — use
+            <code>fmt.Printf</code> with a <span class="term" tabindex="0" data-def="A placeholder starting with % inside a fmt.Printf format string that controls how the matching argument is formatted.">format verb</span>.
+            Pick a value and a verb below to see what Go actually prints.
+          </p>
+        </div>
+
+        <div class="viz" data-viz="fmt-verbs">
+          <div class="viz-head">
+            <span class="viz-title">Format verb explorer</span>
+            <span class="viz-hint">Every output matches Go 1.26</span>
+          </div>
+          <div class="viz-stage">
+            <div class="fmt-wrap">
+              <div class="fmt-pickers">
+                <div class="fmt-pick">
+                  <span class="viz-label">Value</span>
+                  <div class="seg" data-pick="value" role="group" aria-label="Pick a value">
+                    <button type="button" class="is-on" data-k="0" aria-pressed="true">42</button>
+                    <button type="button" data-k="1" aria-pressed="false">3.14159</button>
+                    <button type="button" data-k="2" aria-pressed="false">"Gopher"</button>
+                    <button type="button" data-k="3" aria-pressed="false">true</button>
+                  </div>
+                </div>
+                <div class="fmt-pick">
+                  <span class="viz-label">Verb</span>
+                  <div class="seg" data-pick="verb" role="group" aria-label="Pick a format verb">
+                    <button type="button" class="is-on" data-k="0" aria-pressed="true">%v</button>
+                    <button type="button" data-k="1" aria-pressed="false">%d</button>
+                    <button type="button" data-k="2" aria-pressed="false">%.2f</button>
+                    <button type="button" data-k="3" aria-pressed="false">%s</button>
+                    <button type="button" data-k="4" aria-pressed="false">%q</button>
+                    <button type="button" data-k="5" aria-pressed="false">%T</button>
+                  </div>
+                </div>
+              </div>
+              <div class="fmt-line" data-role="line"></div>
+              <div class="out-panel">
+                <div class="out-label">Output</div>
+                <div data-role="out"></div>
+              </div>
+            </div>
+          </div>
+          <div class="viz-caption" data-role="caption"></div>
+        </div>
+
+        <div class="callout tip">
+          <div class="callout-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></div>
+          <div class="callout-body">
+            <span class="callout-title">Let <code>go vet</code> catch mismatched verbs</span>
+            <p>
+              A wrong format verb still compiles and prints <code>%!d(string=…)</code> at runtime.
+              Running <code>go vet ./...</code> (covered in <a href="start.html#go-vet">Lesson 1</a>)
+              catches mismatched verbs before your code ships.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <section class="lesson-section" id="scope">
+        <h2>Scope and shadowing</h2>
+        <div class="prose">
+          <p>
+            Every pair of curly braces <code>{ … }</code> creates a new <strong>block scope</strong>.
+            Code inside the block can see variables declared outside it, but variables declared
+            inside vanish at the closing brace.
+          </p>
+          <p>
+            That leads to one of Go's sneakiest beginner bugs: writing <code>:=</code> inside an
+            inner block creates a <strong>brand-new variable</strong> that hides (<em>shadows</em>)
+            the outer variable of the same name. Step through both modes below to compare
+            <code>price := price - 20</code> with <code>price = price - 20</code>.
+          </p>
+        </div>
+
+        <div class="viz" data-viz="scope-shadow">
+          <div class="viz-head">
+            <div class="seg" role="group" aria-label="Assignment operator">
+              <button type="button" class="is-on" data-mode="shadow" aria-pressed="true">price := … (shadows)</button>
+              <button type="button" data-mode="assign" aria-pressed="false">price = … (updates)</button>
+            </div>
+            <span class="viz-hint">Step through to watch both scopes</span>
+          </div>
+          <div class="viz-stage">
+            <div class="trace-grid">
+              <pre class="tcode"><code class="language-go">price := 100
+member := true
+
+if member {
+	price := price - 20
+	fmt.Println("inside:", price)
+}
+fmt.Println("outside:", price)</code></pre>
+              <div class="trace-side">
+                <div class="scopes" data-role="scopes"></div>
+                <div class="out-panel">
+                  <div class="out-label">Output</div>
+                  <div data-role="out"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="viz-caption" data-role="caption">Press <strong>Next step</strong> to run the code one line at a time.</div>
+          <div class="viz-controls">
+            <button class="btn btn-sm" type="button" data-act="back">Back</button>
+            <button class="btn btn-sm btn-primary" type="button" data-act="next">Next step</button>
+            <button class="btn btn-sm btn-accent" type="button" data-act="play">Play</button>
+            <button class="btn btn-sm btn-ghost" type="button" data-act="reset">Reset</button>
+            <span class="spacer"></span>
+            <span class="muted small" data-role="count"></span>
+          </div>
+        </div>
+
+        <div class="callout pitfall">
+          <div class="callout-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg></div>
+          <div class="callout-body">
+            <span class="callout-title">Rule of thumb: <code>:=</code> declares, <code>=</code> assigns</span>
+            <p>
+              Use <code>=</code> whenever you mean to update an existing variable. The official Go
+              tools also provide the <code>shadow</code> analyzer (via
+              <code>golang.org/x/tools/go/analysis/passes/shadow/cmd/shadow</code> or
+              <code>golangci-lint</code>) to flag accidental shadowing automatically.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <section class="lesson-section" id="control-flow">
+        <h2>Control flow</h2>
+        <div class="prose">
+          <p>
+            Go keeps control flow deliberately small: <code>if</code> / <code>else</code>,
+            <code>switch</code>, and a single looping keyword, <code>for</code>, which covers
+            counted loops, while-style loops, infinite loops, and ranging over collections.
+            Conditions never need parentheses, and curly braces are always required.
+          </p>
+        </div>
+
+        <h3 id="if-else">Decisions with <code>if</code> / <code>else</code></h3>
+        <div class="prose">
+          <p>
+            Go checks conditions from top to bottom and runs the <strong>first</strong> block whose
+            condition is true. Drag the temperature slider to watch which branch runs — and which
+            ones Go never even checks.
+          </p>
+        </div>
+
+        <div class="viz" data-viz="if-branch">
+          <div class="viz-head">
+            <span class="viz-title">Which branch runs?</span>
+            <span class="viz-hint">Drag the slider to test values of t</span>
+          </div>
+          <div class="viz-stage">
+            <div class="br-wrap">
+              <div class="br-input">
+                <label class="br-label" for="if-temp">Temperature <code>t</code> = <strong data-role="val">10</strong>°C</label>
+                <input id="if-temp" class="br-range" type="range" min="-10" max="40" value="10" data-role="input">
+                <div class="br-scale" aria-hidden="true"><span>-10</span><span>0</span><span>15</span><span>25</span><span>40</span></div>
+              </div>
+              <pre class="tcode"><code class="language-go">if t &lt; 0 {
+	fmt.Println("Freezing! Wear a heavy coat.")
+} else if t &lt; 15 {
+	fmt.Println("Chilly. Take a jacket.")
+} else if t &lt; 25 {
+	fmt.Println("Nice weather. Enjoy it!")
+} else {
+	fmt.Println("Hot! Drink plenty of water.")
+}</code></pre>
+              <div class="out-panel">
+                <div class="out-label">Output</div>
+                <div data-role="out"></div>
+              </div>
+            </div>
+          </div>
+          <div class="viz-caption" data-role="caption"></div>
+        </div>
+
+        <h3 id="if-init"><code>if</code> with initialization</h3>
+        <div class="prose">
+          <p>
+            Go lets you run a short statement right before the condition in an <code>if</code>.
+            This is everywhere in Go code for checking errors right where they happen:
+          </p>
+        </div>
+
+        <div class="code">
+          <div class="code-head">
+            <span class="code-title">main.go</span>
+            <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/UHhLhKcuZ-q" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+          </div>
+          <pre data-hl="10"><code class="language-go">package main
+
+import (
+	"fmt"
+	"strconv"
+)
+
+func main() {
+	input := "42"
+	if n, err := strconv.Atoi(input); err != nil {
+		fmt.Println("not a number:", err)
+	} else {
+		fmt.Println("parsed:", n)
+	}
+}</code></pre>
+          <div class="code-out"><div class="code-out-label">Output</div><pre>parsed: 42</pre></div>
+        </div>
+
+        <div class="prose">
+          <p>
+            <code>n</code> and <code>err</code> exist only inside that <code>if</code> /
+            <code>else</code> block — they don't clutter the rest of the function.
+          </p>
+        </div>
+
+        <h3 id="switch">Choosing a branch with <code>switch</code></h3>
+        <div class="prose">
+          <p>
+            When you compare one value against several possibilities, <code>switch</code> is cleaner
+            than a long <code>if / else if</code> chain. Unlike C or JavaScript, Go cases
+            <strong>break automatically</strong> — there is no accidental fall-through. A single
+            <code>case</code> can also list multiple comma-separated values.
+          </p>
+        </div>
+
+        <div class="viz" data-viz="switch-day">
+          <div class="viz-head">
+            <div class="seg" data-role="days" role="group" aria-label="Pick a day">
+              <button type="button" class="is-on" data-day="Saturday" aria-pressed="true">Saturday</button>
+              <button type="button" data-day="Sunday" aria-pressed="false">Sunday</button>
+              <button type="button" data-day="Friday" aria-pressed="false">Friday</button>
+              <button type="button" data-day="Monday" aria-pressed="false">Monday</button>
+              <button type="button" data-day="Wednesday" aria-pressed="false">Wednesday</button>
+            </div>
+            <span class="viz-hint">Pick a day</span>
+          </div>
+          <div class="viz-stage">
+            <div class="br-wrap">
+              <div class="br-input">
+                <p class="br-label"><code>day</code> = <strong data-role="val">"Saturday"</strong></p>
+              </div>
+              <pre class="tcode"><code class="language-go">switch day {
+case "Saturday", "Sunday":
+	fmt.Println("Weekend! Sleep in.")
+case "Friday":
+	fmt.Println("Almost the weekend.")
+default:
+	fmt.Println("Work day. Set an alarm.")
+}</code></pre>
+              <div class="out-panel">
+                <div class="out-label">Output</div>
+                <div data-role="out"></div>
+              </div>
+            </div>
+          </div>
+          <div class="viz-caption" data-role="caption"></div>
+        </div>
+
+        <h3 id="tagless-switch">Tagless <code>switch</code></h3>
+        <div class="prose">
+          <p>
+            A <code>switch</code> with no value after the keyword evaluates each case's boolean
+            condition from top to bottom and picks the first one that is true:
+          </p>
+        </div>
+
+        <div class="code">
+          <div class="code-head">
+            <span class="code-title">main.go</span>
+            <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/SfKTi74k4Wv" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+          </div>
+          <pre><code class="language-go">package main
+
+import "fmt"
+
+func classify(x int) string {
+	switch {
+	case x &lt; 0:
+		return "negative"
+	case x == 0:
+		return "zero"
+	case x &lt; 10:
+		return "small"
+	default:
+		return "large"
+	}
+}
+
+func main() {
+	for _, v := range []int{-5, 0, 3, 42} {
+		fmt.Println(v, classify(v))
+	}
+}</code></pre>
+          <div class="code-out"><div class="code-out-label">Output</div><pre>-5 negative
+0 zero
+3 small
+42 large</pre></div>
+        </div>
+
+        <h3 id="for-loops">Repeating work with <code>for</code></h3>
+        <div class="prose">
+          <p>
+            A classic <code>for</code> loop has three parts separated by semicolons: start, check,
+            and step. Press <strong>Next step</strong> or <strong>Play</strong> below to watch the
+            exact order Go runs them.
+          </p>
+        </div>
+
+        <div class="viz" data-viz="loop-step">
+          <div class="viz-head">
+            <span class="viz-title">Trace a <code>for</code> loop</span>
+            <span class="viz-hint">Step through each phase</span>
+          </div>
+          <div class="viz-stage">
+            <div class="trace">
+              <ol class="phases">
+                <li class="tone-cyan" data-phase="0"><b>Start</b><code>i := 1</code><small>runs once</small></li>
+                <li class="tone-violet" data-phase="1"><b>Check</b><code>i &lt;= 3</code><small>before each lap</small></li>
+                <li class="tone-green" data-phase="2"><b>Body</b><code>{ … }</code><small>if check is true</small></li>
+                <li class="tone-amber" data-phase="3"><b>Step</b><code>i++</code><small>after each lap</small></li>
+              </ol>
+              <div class="trace-grid">
+                <pre class="tcode"><code class="language-go">for i := 1; i &lt;= 3; i++ {
+	fmt.Println("Lap", i)
+}
+fmt.Println("Finished!")</code></pre>
+                <div class="trace-side">
+                  <div class="trace-vars" data-role="vars"></div>
+                  <div class="out-panel">
+                    <div class="out-label">Output</div>
+                    <div data-role="out"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="viz-caption" data-role="caption"></div>
+          <div class="viz-controls">
+            <button class="btn btn-sm" type="button" data-act="back">Back</button>
+            <button class="btn btn-sm btn-primary" type="button" data-act="next">Next step</button>
+            <button class="btn btn-sm btn-accent" type="button" data-act="play">Play</button>
+            <button class="btn btn-sm btn-ghost" type="button" data-act="reset">Reset</button>
+            <span class="spacer"></span>
+            <span class="muted small" data-role="count"></span>
+          </div>
+        </div>
+
+        <div class="prose">
+          <p>
+            A <code>for</code> with only a condition (<code>for n &lt; 3</code>) is Go's version of
+            a <code>while</code> loop. A bare <code>for { … }</code> loops forever until you exit
+            with <code>break</code> or <code>return</code>. Here is all three together with
+            <code>if</code> and <code>switch</code>:
+          </p>
+        </div>
+
+        <div class="code">
+          <div class="code-head">
+            <span class="code-title">main.go</span>
+            <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/TKexp0x18MH" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+          </div>
+          <pre><code class="language-go">package main
+
+import "fmt"
+
+func main() {
+	for i := 1; i &lt;= 5; i++ {
+		if i%2 == 0 {
+			fmt.Println(i, "even")
+		} else {
+			fmt.Println(i, "odd")
 		}
 	}
 
 	day := 3
-	<span class="tok-kw">switch</span> day {
-	<span class="tok-kw">case</span> 1, 7:
-		fmt.Println(<span class="tok-str">"weekend"</span>)
-	<span class="tok-kw">default</span>:
-		fmt.Println(<span class="tok-str">"weekday"</span>)
+	switch day {
+	case 1, 7:
+		fmt.Println("weekend")
+	default:
+		fmt.Println("weekday")
 	}
 
 	n := 0
-	<span class="tok-kw">for</span> n &lt; 3 {
-		fmt.Println(<span class="tok-str">"n is"</span>, n)
+	for n &lt; 3 {
+		fmt.Println("n is", n)
 		n++
 	}
 }</code></pre>
-      <div class="code-output show">1 odd
+          <div class="code-out"><div class="code-out-label">Output</div><pre>1 odd
 2 even
 3 odd
 4 even
@@ -479,678 +880,796 @@ second: 2</div>
 weekday
 n is 0
 n is 1
-n is 2</div>
-    </div>
+n is 2</pre></div>
+        </div>
 
-    <p>
-      Three things worth noticing: <code>switch</code> in Go does <strong>not</strong>
-      fall through to the next case by default (unlike C or JavaScript) &mdash; each case
-      breaks automatically. A <code>for</code> with just a condition (<code>for n &lt; 3</code>)
-      is Go's version of a <code>while</code> loop. And <code>for</code> with nothing at
-      all (<code>for { ... }</code>) is Go's infinite loop, typically exited with
-      <code>break</code> or <code>return</code>.
-    </p>
+        <div class="callout tip">
+          <div class="callout-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></div>
+          <div class="callout-body">
+            <span class="callout-title">Go 1.22+: each iteration gets its own loop variable</span>
+            <p>
+              Older tutorials warn that launching a goroutine inside a <code>for</code> loop capturing
+              <code>i</code> used to share a single variable across every iteration.
+              <strong>Go 1.22 fixed this:</strong> each iteration gets its own fresh copy, so
+              launching three goroutines capturing <code>i</code> prints <code>[0 10 20]</code> on
+              Go 1.26. Note that this depends on the <code>go</code> directive in your
+              <code>go.mod</code> — a module still declaring <code>go 1.21</code> or earlier keeps
+              the old sharing behavior.
+            </p>
+          </div>
+        </div>
 
-    <div class="callout callout-tip">
-      <div class="callout-title">Current as of Go 1.22: loop variables and goroutines</div>
-      <p>
-        If you read older Go tutorials or Stack Overflow answers, you'll likely see a
-        famous warning: launching a goroutine inside a <code>for</code> loop that
-        captures the loop variable (e.g. <code>go func() { use(i) }()</code>) used to be a
-        common bug, because every iteration shared the <em>same</em> <code>i</code>, so
-        the goroutines would typically all see its final value once the loop ended.
-        <strong>This was fixed in Go 1.22:</strong> each iteration now gets its own fresh
-        copy of the loop variable. We confirmed this ourselves &mdash; running a loop that
-        launches three goroutines each capturing <code>i</code> directly, with no
-        workaround, correctly and consistently prints <code>[0 10 20]</code> on this
-        site's Go 1.26 toolchain, never a jumbled or repeated result. One catch: this
-        depends on your module's declared Go version, not just your installed toolchain
-        &mdash; a <code>go.mod</code> that still declares <code>go 1.21</code> or earlier
-        keeps the old sharing behavior even when built with a Go 1.22+ toolchain. Check
-        (or bump) the <code>go</code> directive in <code>go.mod</code> if you're relying
-        on this.
-      </p>
-    </div>
+        <div class="callout note">
+          <div class="callout-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><circle cx="12" cy="7.5" r=".6" fill="currentColor"/></svg></div>
+          <div class="callout-body">
+            <span class="callout-title"><code>break</code> and <code>continue</code></span>
+            <p>
+              <code>break</code> exits the current loop immediately; <code>continue</code> skips the
+              rest of the current iteration and jumps to the next step.
+            </p>
+          </div>
+        </div>
 
-    <h3 style="margin-top:2em;">For-range: iterating over collections</h3>
-    <p>
-      The <code>for range</code> form iterates over elements of a slice, map, string, or
-      channel. What it yields as the two iteration values changes depending on the type
-      you're ranging over &mdash; a common point of confusion for newcomers.
-    </p>
+        <div class="callout pitfall">
+          <div class="callout-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg></div>
+          <div class="callout-body">
+            <span class="callout-title">Labeled <code>break</code> for nested loops</span>
+            <p>
+              A plain <code>break</code> inside a nested loop only exits the innermost loop. Label
+              the outer loop when you need to exit both (labels also work with <code>continue</code>):
+            </p>
+            <div class="code">
+              <div class="code-head"><span class="code-title">labeled-break.go (verified with Go 1.26)</span></div>
+              <pre data-hl="6,10"><code class="language-go">package main
 
-    <div class="viz" data-viz="range-decomp">
-      <div class="viz-stage">
-        <div class="range-row">
-          <div class="range-code" data-role="mode">for i, v := range []int{10, 20}</div>
-          <div class="range-decomp-row">
-            <div class="range-decomp-item" data-role="item" style="display:none;">
-              <span data-part="key">0</span>
-              <span data-part="val">10</span>
-              <span style="font-size:0.65rem; color:var(--text-dim); display:block;">key / index</span>
-            </div>
-            <div class="range-decomp-item" data-role="item" style="display:none;">
-              <span data-part="key">1</span>
-              <span data-part="val">20</span>
-              <span style="font-size:0.65rem; color:var(--text-dim); display:block;">val / element</span>
-            </div>
-            <div class="range-decomp-item" data-role="item" style="display:none;">
-              <span data-part="key"></span>
-              <span data-part="val"></span>
+import "fmt"
+
+func main() {
+outer:
+	for i := 0; i &lt; 3; i++ {
+		for j := 0; j &lt; 3; j++ {
+			if i == 1 &amp;&amp; j == 1 {
+				break outer // exits BOTH loops
+			}
+			fmt.Println(i, j)
+		}
+	}
+	fmt.Println("done")
+}</code></pre>
+              <div class="code-out"><div class="code-out-label">Output</div><pre>0 0
+0 1
+0 2
+1 0
+done</pre></div>
             </div>
           </div>
         </div>
-      </div>
-      <div class="viz-controls">
-        <button class="btn btn-primary" data-role="toggle">Show: map</button>
-      </div>
-      <div class="viz-caption" data-role="caption">Type: <strong>slice</strong>. Each <code>range</code> yields two values &mdash; check what changes per type.</div>
-    </div>
 
-    <div class="code-panel">
-      <div class="code-panel-head">
-        <span class="code-panel-title">main.go</span>
-        <a class="btn btn-sm" href="https://go.dev/play/p/ceMWkihZ_Na" target="_blank" rel="noopener">Open in Go Playground &rarr;</a>
-      </div>
-      <pre><code><span class="tok-kw">package</span> main
+        <h3 id="for-range"><code>for … range</code>: iterating over collections</h3>
+        <div class="prose">
+          <p>
+            <code>for … range</code> loops over slices, arrays, maps, strings, and channels. What
+            the two loop variables hold depends on the type you range over — switch tabs below to
+            compare slices, maps, and strings.
+          </p>
+        </div>
 
-<span class="tok-kw">import</span> <span class="tok-str">"fmt"</span>
+        <div class="viz" data-viz="range-decomp">
+          <div class="viz-head">
+            <div class="seg" role="group" aria-label="Collection type">
+              <button type="button" class="is-on" data-mode="slice" aria-pressed="true">slice</button>
+              <button type="button" data-mode="map" aria-pressed="false">map</button>
+              <button type="button" data-mode="string" aria-pressed="false">string</button>
+            </div>
+            <span class="viz-hint">What each iteration yields</span>
+          </div>
+          <div class="viz-stage">
+            <div class="rd-wrap">
+              <code class="rd-code" data-role="expr"></code>
+              <div class="rd-pairs" data-role="pairs"></div>
+            </div>
+          </div>
+          <div class="viz-caption" data-role="caption"></div>
+        </div>
 
-<span class="tok-kw">func</span> main() {
-	slice := []<span class="tok-type">string</span>{<span class="tok-str">"a"</span>, <span class="tok-str">"b"</span>, <span class="tok-str">"c"</span>}
-	<span class="tok-kw">for</span> i, v := <span class="tok-kw">range</span> slice {
+        <div class="code">
+          <div class="code-head">
+            <span class="code-title">main.go</span>
+            <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/ceMWkihZ_Na" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+          </div>
+          <pre><code class="language-go">package main
+
+import "fmt"
+
+func main() {
+	slice := []string{"a", "b", "c"}
+	for i, v := range slice {
 		fmt.Println(i, v)
 	}
 
-	letters := map[<span class="tok-type">string</span>]<span class="tok-type">int</span>{<span class="tok-str">"x"</span>: 1, <span class="tok-str">"y"</span>: 2}
-	<span class="tok-kw">for</span> k, v := <span class="tok-kw">range</span> letters {
-		fmt.Println(k, v) <span class="tok-com">// order is NOT guaranteed!</span>
+	letters := map[string]int{"x": 1, "y": 2}
+	for k, v := range letters {
+		fmt.Println(k, v) // order is NOT guaranteed!
 	}
 
-	text := <span class="tok-str">"Hi"</span>
-	<span class="tok-kw">for</span> pos, runeVal := <span class="tok-kw">range</span> text {
-		fmt.Printf(<span class="tok-str">"byte %d: %c\n"</span>, pos, runeVal)
+	text := "Hi"
+	for pos, runeVal := range text {
+		fmt.Printf("byte %d: %c\n", pos, runeVal)
 	}
 }</code></pre>
-      <div class="code-output show">0 a
+          <div class="code-out"><div class="code-out-label">Output</div><pre>0 a
 1 b
 2 c
 x 1
 y 2
 byte 0: H
-byte 1: i</div>
-    </div>
-
-    <p>
-      Notice the pattern changes per type: slices and arrays give you <strong>index, element</strong>,
-      maps give you <strong>key, value</strong>, and strings give you <strong>byte offset, rune</strong>
-      (Unicode code point). If you only need the element or key and can skip the index, use
-      <code>for _, v := range ...</code> with the blank identifier.
-    </p>
-
-    <h3 style="margin-top:2em;">If with initialization</h3>
-    <p>
-      Go allows a short statement before the condition in an <code>if</code>. This is most
-      commonly used for the "check, then handle" pattern that is everywhere in Go code:
-    </p>
-
-    <div class="code-panel">
-      <div class="code-panel-head">
-        <span class="code-panel-title">main.go</span>
-        <a class="btn btn-sm" href="https://go.dev/play/p/UHhLhKcuZ-q" target="_blank" rel="noopener">Open in Go Playground &rarr;</a>
-      </div>
-      <pre><code><span class="tok-kw">package</span> main
-
-<span class="tok-kw">import</span> (
-	<span class="tok-str">"fmt"</span>
-	<span class="tok-str">"strconv"</span>
-)
-
-<span class="tok-kw">func</span> main() {
-	input := <span class="tok-str">"42"</span>
-	<span class="tok-kw">if</span> n, err := strconv.Atoi(input); err != <span class="tok-kw">nil</span> {
-		fmt.Println(<span class="tok-str">"not a number:"</span>, err)
-	} <span class="tok-kw">else</span> {
-		fmt.Println(<span class="tok-str">"parsed:"</span>, n)
-	}
-}</code></pre>
-      <div class="code-output show">parsed: 42</div>
-    </div>
-
-    <p>
-      <code>n</code> and <code>err</code> are scoped to the <code>if/else</code> block &mdash;
-      they don't leak into the surrounding function. This is the most idiomatic Go error-handling
-      pattern, and you'll see it in virtually every function that can fail.
-    </p>
-
-    <h3 style="margin-top:2em;">Tagless switch</h3>
-    <p>
-      A <code>switch</code> with no value after the keyword evaluates each case's boolean
-      expression and picks the first true one. This is Go's idiomatic replacement for long
-      <code>if/else if</code> chains:
-    </p>
-
-    <div class="code-panel">
-      <div class="code-panel-head">
-        <span class="code-panel-title">main.go</span>
-        <a class="btn btn-sm" href="https://go.dev/play/p/SfKTi74k4Wv" target="_blank" rel="noopener">Open in Go Playground &rarr;</a>
-      </div>
-      <pre><code><span class="tok-kw">package</span> main
-
-<span class="tok-kw">import</span> <span class="tok-str">"fmt"</span>
-
-<span class="tok-kw">func</span> classify(x <span class="tok-type">int</span>) <span class="tok-type">string</span> {
-	<span class="tok-kw">switch</span> {
-	<span class="tok-kw">case</span> x &lt; 0:
-		<span class="tok-kw">return</span> <span class="tok-str">"negative"</span>
-	<span class="tok-kw">case</span> x == 0:
-		<span class="tok-kw">return</span> <span class="tok-str">"zero"</span>
-	<span class="tok-kw">case</span> x &lt; 10:
-		<span class="tok-kw">return</span> <span class="tok-str">"small"</span>
-	<span class="tok-kw">default</span>:
-		<span class="tok-kw">return</span> <span class="tok-str">"large"</span>
-	}
-}
-
-<span class="tok-kw">func</span> main() {
-	<span class="tok-kw">for</span> _, v := <span class="tok-kw">range</span> []<span class="tok-type">int</span>{-5, 0, 3, 42} {
-		fmt.Println(v, classify(v))
-	}
-}</code></pre>
-      <div class="code-output show">-5 negative
-0 zero
-3 small
-42 large</div>
-    </div>
-
-    <p>
-      Each case is checked top-to-bottom, and the first match wins &mdash; no <code>break</code>
-      needed. The <code>default</code> case matches if nothing else does, like a final <code>else</code>.
-    </p>
-
-    <div class="callout callout-mistake">
-      <div class="callout-title">Labeled break for nested loops</div>
-      <p>
-        A plain <code>break</code> inside a nested loop only exits the innermost loop. To
-        break out of an outer loop, label it:
-      </p>
-      <div class="code-panel" style="margin-top:0.7rem;">
-        <div class="code-panel-head"><span class="code-panel-title">main.go</span></div>
-        <pre><code><span class="tok-kw">package</span> main
-
-<span class="tok-kw">import</span> <span class="tok-str">"fmt"</span>
-
-<span class="tok-kw">func</span> main() {
-outer:
-	<span class="tok-kw">for</span> i := 0; i &lt; 3; i++ {
-		<span class="tok-kw">for</span> j := 0; j &lt; 3; j++ {
-			<span class="tok-kw">if</span> i == 1 &amp;&amp; j == 1 {
-				<span class="tok-kw">break</span> outer <span class="tok-com">// exits BOTH loops</span>
-			}
-			fmt.Println(i, j)
-		}
-	}
-	fmt.Println(<span class="tok-str">"done"</span>)
-}</code></pre>
-        <div class="code-output show">0 0
-0 1
-0 2
-1 0
-done</div>
-      </div>
-      <p style="margin-top:0.7rem;">
-        Without the <code>outer</code> label, <code>break</code> would only exit the inner
-        <code>j</code> loop and continue the <code>i</code> loop. Labels work with
-        <code>continue</code> too for skipping to the next iteration of a named loop.
-      </p>
-    </div>
-
-    <div class="callout callout-tip">
-      <div class="callout-title">Break and continue in a for loop</div>
-      <p>
-        <code>break</code> exits the loop immediately; <code>continue</code> skips the rest
-        of the current iteration and moves to the next one. Try them in the loop visual above
-        and watch how the remaining iterations change.
-      </p>
-    </div>
-
-    <!-- ============================================================ -->
-    <h2 id="functions">Functions</h2>
-    <p>
-      Functions can take any number of typed parameters, and &mdash; distinctively for a
-      mainstream language &mdash; return more than one value natively, with no wrapper
-      object or out-parameter required.
-    </p>
-
-    <div class="viz" data-viz="fn-flow">
-      <div class="viz-stage">
-        <div class="flow-io">
-          <div class="flow-box" data-role="input">a = 17</div>
-          <div class="flow-box" data-role="input">b = 5</div>
-          <span class="flow-arrow">&rarr;</span>
-          <div class="flow-fn">divmod(a, b)</div>
-          <span class="flow-arrow">&rarr;</span>
-          <div class="flow-box" data-role="output">3</div>
-          <div class="flow-box" data-role="output">2</div>
+byte 1: i</pre></div>
         </div>
-      </div>
-      <div class="viz-controls"><button class="btn btn-primary" data-role="call">Call divmod(17, 5)</button></div>
-      <div class="viz-caption" data-role="caption">Click to call the function below.</div>
-    </div>
 
-    <div class="code-panel">
-      <div class="code-panel-head">
-        <span class="code-panel-title">main.go</span>
-        <a class="btn btn-sm" href="https://go.dev/play/p/bdKyLyVf8i-" target="_blank" rel="noopener">Open in Go Playground &rarr;</a>
-      </div>
-      <pre><code><span class="tok-kw">package</span> main
+        <div class="prose">
+          <p>
+            If you only need the value (and not the index or key), skip the first variable with the
+            blank identifier: <code>for _, v := range slice</code>. We'll explore slices, maps, and
+            UTF-8 strings in depth in <a href="collections.html">Arrays, Slices &amp; Maps</a>.
+          </p>
+        </div>
+      </section>
 
-<span class="tok-kw">import</span> <span class="tok-str">"fmt"</span>
+      <!-- ============================================================ -->
+      <section class="lesson-section" id="functions">
+        <h2>Functions</h2>
+        <div class="prose">
+          <p>
+            Functions take typed parameters and — distinctively for a mainstream language — can
+            return <strong>more than one value</strong> natively, with no wrapper struct or
+            out-parameter needed. Step through calling <code>divmod(17, 5)</code> below.
+          </p>
+        </div>
 
-<span class="tok-kw">func</span> divmod(a, b <span class="tok-type">int</span>) (<span class="tok-type">int</span>, <span class="tok-type">int</span>) {
-	<span class="tok-kw">return</span> a / b, a % b
+        <div class="viz" data-viz="fn-flow">
+          <div class="viz-head">
+            <span class="viz-title">Multiple return values</span>
+            <span class="viz-hint">Step through divmod(17, 5)</span>
+          </div>
+          <div class="viz-stage">
+            <div class="fn-wrap">
+              <div class="fn-stage">
+                <div class="fn-group">
+                  <span class="viz-label">Inputs</span>
+                  <div class="fn-boxes">
+                    <div class="box sm tone-cyan" data-role="in-a">
+                      <div class="box-name">a <span class="box-type">int</span></div>
+                      <div class="box-val">17</div>
+                    </div>
+                    <div class="box sm tone-cyan" data-role="in-b">
+                      <div class="box-name">b <span class="box-type">int</span></div>
+                      <div class="box-val">5</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="fn-arrow" data-role="arrow-in"></div>
+                <div class="fn-core tone-violet" data-role="core">
+                  divmod(a, b)
+                  <small data-role="core-sub">ready to run</small>
+                </div>
+                <div class="fn-arrow" data-role="arrow-out"></div>
+                <div class="fn-group">
+                  <span class="viz-label">Returns</span>
+                  <div class="fn-boxes">
+                    <div class="box sm tone-green is-dim" data-role="out-q">
+                      <div class="box-name">q <span class="box-type">int</span></div>
+                      <div class="box-val">?</div>
+                    </div>
+                    <div class="box sm tone-amber is-dim" data-role="out-r">
+                      <div class="box-name">r <span class="box-type">int</span></div>
+                      <div class="box-val">?</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="viz-caption" data-role="caption"></div>
+          <div class="viz-controls">
+            <button class="btn btn-sm" type="button" data-act="back">Back</button>
+            <button class="btn btn-sm btn-primary" type="button" data-act="next">Next step</button>
+            <button class="btn btn-sm btn-accent" type="button" data-act="play">Play</button>
+            <button class="btn btn-sm btn-ghost" type="button" data-act="reset">Reset</button>
+            <span class="spacer"></span>
+            <span class="muted small" data-role="count"></span>
+          </div>
+        </div>
+
+        <div class="code">
+          <div class="code-head">
+            <span class="code-title">main.go</span>
+            <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/bdKyLyVf8i-" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+          </div>
+          <pre><code class="language-go">package main
+
+import "fmt"
+
+func divmod(a, b int) (int, int) {
+	return a / b, a % b
 }
 
-<span class="tok-kw">func</span> sum(nums ...<span class="tok-type">int</span>) <span class="tok-type">int</span> {
+func sum(nums ...int) int {
 	total := 0
-	<span class="tok-kw">for</span> _, n := <span class="tok-kw">range</span> nums {
+	for _, n := range nums {
 		total += n
 	}
-	<span class="tok-kw">return</span> total
+	return total
 }
 
-<span class="tok-kw">func</span> namedReturn(a, b <span class="tok-type">int</span>) (sum <span class="tok-type">int</span>, diff <span class="tok-type">int</span>) {
+func namedReturn(a, b int) (sum int, diff int) {
 	sum = a + b
 	diff = a - b
-	<span class="tok-kw">return</span>
+	return
 }
 
-<span class="tok-kw">func</span> main() {
+func main() {
 	q, r := divmod(17, 5)
 	fmt.Println(q, r)
 	fmt.Println(sum(1, 2, 3, 4))
 	s, d := namedReturn(10, 4)
 	fmt.Println(s, d)
 }</code></pre>
-      <div class="code-output show">3 2
+          <div class="code-out"><div class="code-out-label">Output</div><pre>3 2
 10
-14 6</div>
-    </div>
+14 6</pre></div>
+        </div>
 
-    <p>
-      <code>sum(nums ...int)</code> is a <strong>variadic</strong> parameter &mdash; call
-      it with any number of <code>int</code> arguments (<code>sum(1, 2, 3, 4)</code>), and
-      inside the function <code>nums</code> is just a slice. <code>namedReturn</code>
-      shows named return values: declaring <code>sum</code> and <code>diff</code> in the
-      signature itself means a bare <code>return</code> with no arguments sends back
-      whatever they currently hold.
-    </p>
+        <div class="prose">
+          <p>
+            <code>sum(nums ...int)</code> is a <strong>variadic</strong> parameter — call it with
+            any number of <code>int</code> arguments, and inside the function <code>nums</code> is a
+            slice. <code>namedReturn</code> shows <strong>named return values</strong>: declaring
+            <code>sum</code> and <code>diff</code> in the signature lets a bare <code>return</code>
+            send back whatever they currently hold.
+          </p>
+        </div>
 
-    <h3 style="margin-top:2em;">The (result, error) pattern</h3>
-    <p>
-      In Go, errors are returned values &mdash; not exceptions. The convention is to return an
-      extra <code>error</code> as the last return value, and have the caller check it
-      immediately. This is the single most common pattern in all of Go code:
-    </p>
+        <h3 id="result-error">The <code>(result, error)</code> pattern</h3>
+        <div class="prose">
+          <p>
+            In Go, errors are ordinary return values — not exceptions. The convention is to return
+            an <code>error</code> as the last value and check it immediately at the call site:
+          </p>
+        </div>
 
-    <div class="code-panel">
-      <div class="code-panel-head">
-        <span class="code-panel-title">main.go</span>
-        <a class="btn btn-sm" href="https://go.dev/play/p/MZQopyrQ8u5" target="_blank" rel="noopener">Open in Go Playground &rarr;</a>
-      </div>
-      <pre><code><span class="tok-kw">package</span> main
+        <div class="code">
+          <div class="code-head">
+            <span class="code-title">main.go</span>
+            <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/MZQopyrQ8u5" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+          </div>
+          <pre><code class="language-go">package main
 
-<span class="tok-kw">import</span> (
-	<span class="tok-str">"fmt"</span>
-	<span class="tok-str">"strconv"</span>
+import (
+	"fmt"
+	"strconv"
 )
 
-<span class="tok-kw">func</span> parseAndAdd(a, b <span class="tok-type">string</span>) (<span class="tok-type">int</span>, <span class="tok-type">error</span>) {
+func parseAndAdd(a, b string) (int, error) {
 	x, err := strconv.Atoi(a)
-	<span class="tok-kw">if</span> err != <span class="tok-kw">nil</span> {
-		<span class="tok-kw">return</span> 0, fmt.Errorf(<span class="tok-str">"parse a: %w"</span>, err)
+	if err != nil {
+		return 0, fmt.Errorf("parse a: %w", err)
 	}
 	y, err := strconv.Atoi(b)
-	<span class="tok-kw">if</span> err != <span class="tok-kw">nil</span> {
-		<span class="tok-kw">return</span> 0, fmt.Errorf(<span class="tok-str">"parse b: %w"</span>, err)
+	if err != nil {
+		return 0, fmt.Errorf("parse b: %w", err)
 	}
-	<span class="tok-kw">return</span> x + y, <span class="tok-kw">nil</span>
+	return x + y, nil
 }
 
-<span class="tok-kw">func</span> main() {
-	sum, err := parseAndAdd(<span class="tok-str">"10"</span>, <span class="tok-str">"32"</span>)
+func main() {
+	sum, err := parseAndAdd("10", "32")
 	fmt.Println(sum, err)
-	sum, err = parseAndAdd(<span class="tok-str">"10"</span>, <span class="tok-str">"abc"</span>)
+	sum, err = parseAndAdd("10", "abc")
 	fmt.Println(sum, err)
 }</code></pre>
-      <div class="code-output show">42 <nil>
-0 parse b: strconv.Atoi: parsing "abc": invalid syntax</div>
-    </div>
+          <div class="code-out"><div class="code-out-label">Output</div><pre>42 &lt;nil&gt;
+0 parse b: strconv.Atoi: parsing "abc": invalid syntax</pre></div>
+        </div>
 
-    <p>
-      The idiomatic Go pattern is <code>result, err := doSomething()</code>, then
-      <code>if err != nil { return ... }</code> on the next line. When there's no error,
-      you return the zero value for the other results (here, <code>0</code>), but you could
-      also return partial results with a wrapped error. Core.html has more on error wrapping
-      and <code>errors.Is</code>.
-    </p>
+        <div class="prose">
+          <p>
+            When there is no error, return the result and <code>nil</code>. When something fails,
+            return the zero value alongside a wrapped error (<code>%w</code>).
+          </p>
+        </div>
 
-    <h3 style="margin-top:2em;">Functions as values</h3>
-    <p>
-      In Go, functions are first-class values &mdash; you can store them in variables, pass
-      them as arguments, and return them from other functions. This is the foundation of
-      Go's approach to callbacks, middleware, and event handling:
-    </p>
+        <h3 id="first-class-functions">Functions as values</h3>
+        <div class="prose">
+          <p>
+            Functions are first-class values in Go — you can store them in variables, pass them as
+            arguments, and return them from other functions:
+          </p>
+        </div>
 
-    <div class="code-panel">
-      <div class="code-panel-head">
-        <span class="code-panel-title">main.go</span>
-        <a class="btn btn-sm" href="https://go.dev/play/p/TQoAwJ6Hp3u" target="_blank" rel="noopener">Open in Go Playground &rarr;</a>
-      </div>
-      <pre><code><span class="tok-kw">package</span> main
+        <div class="code">
+          <div class="code-head">
+            <span class="code-title">main.go</span>
+            <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/TQoAwJ6Hp3u" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+          </div>
+          <pre><code class="language-go">package main
 
-<span class="tok-kw">import</span> <span class="tok-str">"fmt"</span>
+import "fmt"
 
-<span class="tok-kw">func</span> apply(f <span class="tok-kw">func</span>(<span class="tok-type">int</span>) <span class="tok-type">int</span>, n <span class="tok-type">int</span>) <span class="tok-type">int</span> {
-	<span class="tok-kw">return</span> f(n)
+func apply(f func(int) int, n int) int {
+	return f(n)
 }
 
-<span class="tok-kw">func</span> main() {
-	double := <span class="tok-kw">func</span>(x <span class="tok-type">int</span>) <span class="tok-type">int</span> { <span class="tok-kw">return</span> x * 2 }
-	square := <span class="tok-kw">func</span>(x <span class="tok-type">int</span>) <span class="tok-type">int</span> { <span class="tok-kw">return</span> x * x }
+func main() {
+	double := func(x int) int { return x * 2 }
+	square := func(x int) int { return x * x }
 
 	fmt.Println(apply(double, 5))
 	fmt.Println(apply(square, 5))
 }</code></pre>
-      <div class="code-output show">10
-25</div>
-    </div>
+          <div class="code-out"><div class="code-out-label">Output</div><pre>10
+25</pre></div>
+        </div>
 
-    <p>
-      A <code>func(x int) int</code> is a <strong>function literal</strong> &mdash; an
-      anonymous function value that you can assign to a variable. This is used constantly
-      in HTTP handlers, goroutines, and as callbacks to library functions like
-      <code>sort.Slice</code>.
-    </p>
+        <h3 id="closures">Closures: functions that capture their environment</h3>
+        <div class="prose">
+          <p>
+            When a function literal uses a variable declared outside its body, it keeps a live
+            <strong>reference</strong> to that variable — even after the outer function returns.
+            That combination of function plus captured environment is called a
+            <strong>closure</strong>.
+          </p>
+        </div>
 
-    <h3 style="margin-top:2em;">Closures: functions that capture their environment</h3>
-    <p>
-      When a function literal references a variable defined outside its body, the function
-      doesn't get a <em>copy</em> &mdash; it holds a <strong>reference</strong> to the
-      original variable. This means the function can still read and modify that variable even
-      after the surrounding function has returned. This is called a <strong>closure</strong>.
-    </p>
-
-    <div class="viz" data-viz="closure-cap">
-      <div class="viz-stage">
-        <div class="closure-row">
-          <div class="closure-env">
-            <div class="closure-env-title">outer function (returned)</div>
-            <div class="closure-var" data-role="env-var">multiplier = 3</div>
+        <div class="viz" data-viz="closure-cap">
+          <div class="viz-head">
+            <span class="viz-title">How a closure captures a variable</span>
+            <span class="viz-hint">Step through makeTripler()</span>
           </div>
-          <div class="closure-arrow">&rarr;</div>
-          <div class="closure-env">
-            <div class="closure-env-title">closure</div>
-            <div class="closure-var" data-role="closure-var">func(x int) int { ... }</div>
+          <div class="viz-stage">
+            <div class="cl-wrap">
+              <div class="cl-row">
+                <div class="cl-scope tone-amber" data-role="outer">
+                  <span class="scope-label" data-role="outer-label">makeTripler()</span>
+                  <div class="scope-vars" data-role="outer-vars"></div>
+                </div>
+                <div class="cl-link">
+                  <span data-role="link-text">waiting</span>
+                  <div class="fn-arrow" data-role="link-arrow"></div>
+                </div>
+                <div class="cl-scope tone-violet" data-role="closure">
+                  <span class="scope-label">returned closure</span>
+                  <div class="cl-fn" data-role="closure-body">not returned yet</div>
+                </div>
+              </div>
+              <div class="out-panel">
+                <div class="out-label">Output</div>
+                <div data-role="out"></div>
+              </div>
+            </div>
+          </div>
+          <div class="viz-caption" data-role="caption"></div>
+          <div class="viz-controls">
+            <button class="btn btn-sm" type="button" data-act="back">Back</button>
+            <button class="btn btn-sm btn-primary" type="button" data-act="next">Next step</button>
+            <button class="btn btn-sm btn-accent" type="button" data-act="play">Play</button>
+            <button class="btn btn-sm btn-ghost" type="button" data-act="reset">Reset</button>
+            <span class="spacer"></span>
+            <span class="muted small" data-role="count"></span>
           </div>
         </div>
-      </div>
-      <div class="viz-controls"><button class="btn btn-primary" data-role="call">Call makeTripler()</button></div>
-      <div class="viz-caption" data-role="caption">Click to see what the closure captures.</div>
-    </div>
 
-    <div class="code-panel">
-      <div class="code-panel-head">
-        <span class="code-panel-title">main.go</span>
-        <a class="btn btn-sm" href="https://go.dev/play/p/jL_Eo86JBTF" target="_blank" rel="noopener">Open in Go Playground &rarr;</a>
-      </div>
-      <pre><code><span class="tok-kw">package</span> main
+        <div class="code">
+          <div class="code-head">
+            <span class="code-title">main.go</span>
+            <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/jL_Eo86JBTF" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+          </div>
+          <pre><code class="language-go">package main
 
-<span class="tok-kw">import</span> <span class="tok-str">"fmt"</span>
+import "fmt"
 
-<span class="tok-kw">func</span> makeTripler() <span class="tok-kw">func</span>(<span class="tok-type">int</span>) <span class="tok-type">int</span> {
+func makeTripler() func(int) int {
 	multiplier := 3
-	<span class="tok-kw">return</span> <span class="tok-kw">func</span>(x <span class="tok-type">int</span>) <span class="tok-type">int</span> {
-		<span class="tok-kw">return</span> multiplier * x
+	return func(x int) int {
+		return multiplier * x
 	}
 }
 
-<span class="tok-kw">func</span> main() {
+func main() {
 	triple := makeTripler()
 	fmt.Println(triple(7))
 	fmt.Println(triple(3))
 }</code></pre>
-      <div class="code-output show">21
-9</div>
-    </div>
-
-    <p>
-      <code>makeTripler()</code> runs, creates <code>multiplier</code> with value 3, then
-      returns a function that closes over it. The returned function "remembers"
-      <code>multiplier</code> is 3 long after <code>makeTripler()</code> has returned and
-      the variable would normally be out of scope. This is the foundation of Go's
-      middleware pattern and goroutine-friendly callbacks.
-    </p>
-
-    <div class="predict-box" data-predict="defer-order">
-      <div class="predict-header">
-        <span aria-hidden="true" style="font-size:1.1rem;">🔮</span>
-        <span class="predict-badge">Predict first</span>
-      </div>
-      <div class="predict-prompt">
-        If a function executes <code>defer fmt.Println("A")</code>, followed by <code>defer fmt.Println("B")</code>, followed by <code>defer fmt.Println("C")</code> &mdash; in what order do they print when the function returns?
-      </div>
-      <div class="predict-input-row">
-        <input class="predict-input" placeholder="Type your prediction (e.g., A B C or C B A)..." aria-label="your prediction">
-        <button class="btn btn-sm btn-primary" data-role="predict-reveal" type="button">Reveal Answer</button>
-      </div>
-      <div class="predict-user-guess"></div>
-      <div class="predict-reveal-area">
-        <strong>Answer: C, then B, then A.</strong><br>
-        Deferred functions are pushed onto a LIFO (Last-In, First-Out) call stack. When the outer function returns, the runtime pops and executes them in reverse order. Step through the visual below to watch the stack in action.
-        <button class="btn btn-sm" data-role="predict-hide" type="button" style="margin-top:0.6rem; padding:0.2em 0.6em; font-size:0.75rem;">Hide</button>
-      </div>
-    </div>
-
-    <div class="viz" data-viz="defer-stack">
-      <div class="viz-stage">
-        <div class="defer-stage">
-          <div style="font-size:0.78rem; font-weight:700; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.04em;">defer stack</div>
-          <div class="defer-stack">
-            <div class="defer-frame" style="border-left:3px solid var(--danger);">close(file) ← push 1</div>
-            <div class="defer-frame" style="border-left:3px solid var(--warn);">release(lock) ← push 2</div>
-            <div class="defer-frame" style="border-left:3px solid var(--accent);">disconnect(ctx) ← push 3</div>
-          </div>
-          <div class="defer-label" data-role="label">pushing (0/3 pushed)</div>
+          <div class="code-out"><div class="code-out-label">Output</div><pre>21
+9</pre></div>
         </div>
-      </div>
-      <div class="viz-controls"><button class="btn btn-primary" data-role="step">Step</button></div>
-      <div class="viz-caption" data-role="caption">Click "Step" to push the first <code>defer</code> onto the stack.</div>
-    </div>
 
-    <div class="code-panel">
-      <div class="code-panel-head">
-        <span class="code-panel-title">main.go</span>
-        <a class="btn btn-sm" href="https://go.dev/play/p/FDcvsulPyjM" target="_blank" rel="noopener">Open in Go Playground &rarr;</a>
-      </div>
-      <pre><code><span class="tok-kw">package</span> main
+        <h3 id="defer">Running cleanup later with <code>defer</code></h3>
+        <div class="prose">
+          <p>
+            <code>defer</code> schedules a function call to run right before the surrounding
+            function returns. Before stepping through the visual, predict what this program prints:
+          </p>
+        </div>
 
-<span class="tok-kw">import</span> <span class="tok-str">"fmt"</span>
+        <div class="code predict" data-predict>
+          <div class="code-head">
+            <span class="code-title">main.go</span>
+            <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/FDcvsulPyjM" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+          </div>
+          <pre><code class="language-go">package main
 
-<span class="tok-kw">func</span> main() {
-	<span class="tok-kw">defer</span> fmt.Println(<span class="tok-str">"cleanup file"</span>)
-	<span class="tok-kw">defer</span> fmt.Println(<span class="tok-str">"release lock"</span>)
-	<span class="tok-kw">defer</span> fmt.Println(<span class="tok-str">"close connection"</span>)
+import "fmt"
 
-	fmt.Println(<span class="tok-str">"main work"</span>)
+func main() {
+	defer fmt.Println("cleanup file")
+	defer fmt.Println("release lock")
+	defer fmt.Println("close connection")
+
+	fmt.Println("main work")
 }</code></pre>
-      <div class="code-output show">main work
+          <div class="predict-actions"><span>Make a guess, then check.</span><button class="btn" data-reveal>Show output</button></div>
+          <div class="code-out"><div class="code-out-label">Output</div><pre>main work
 close connection
 release lock
-cleanup file</div>
+cleanup file</pre></div>
+        </div>
+
+        <div class="prose">
+          <p>
+            Deferred calls are pushed onto a <strong>LIFO</strong> (last-in, first-out) stack. When
+            <code>main</code> finishes its own work and returns, Go pops and runs them in reverse
+            order — newest first.
+          </p>
+        </div>
+
+        <div class="viz" data-viz="defer-stack">
+          <div class="viz-head">
+            <span class="viz-title">The <code>defer</code> stack (LIFO)</span>
+            <span class="viz-hint">Last pushed runs first</span>
+          </div>
+          <div class="viz-stage">
+            <div class="trace-grid">
+              <pre class="tcode"><code class="language-go">func main() {
+	defer fmt.Println("cleanup file")
+	defer fmt.Println("release lock")
+	defer fmt.Println("close connection")
+
+	fmt.Println("main work")
+}</code></pre>
+              <div class="trace-side">
+                <div class="df-stack-panel">
+                  <span class="viz-label">defer stack · <span data-role="label">0 deferred</span></span>
+                  <div class="stack" data-role="stack"></div>
+                </div>
+                <div class="out-panel df-out">
+                  <div class="out-label">Output</div>
+                  <div data-role="out"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="viz-caption" data-role="caption"></div>
+          <div class="viz-controls">
+            <button class="btn btn-sm" type="button" data-act="back">Back</button>
+            <button class="btn btn-sm btn-primary" type="button" data-act="next">Next step</button>
+            <button class="btn btn-sm btn-accent" type="button" data-act="play">Play</button>
+            <button class="btn btn-sm btn-ghost" type="button" data-act="reset">Reset</button>
+            <span class="spacer"></span>
+            <span class="muted small" data-role="count"></span>
+          </div>
+        </div>
+
+        <div class="callout tip">
+          <div class="callout-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></div>
+          <div class="callout-body">
+            <span class="callout-title">Deferred function arguments are evaluated immediately</span>
+            <p>
+              Only the function <em>call</em> is postponed — its arguments are evaluated right when
+              the <code>defer</code> statement executes. That means deferring inside a loop captures
+              each iteration's argument value at the time <code>defer</code> ran.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <section class="lesson-section" id="check">
+        <h2>Check your understanding</h2>
+
+        <div class="quiz" data-quiz>
+          <span class="quiz-tag">Question 1 of 3</span>
+          <p class="quiz-q">If you declare <code>var count int</code> and <code>var ready bool</code> with no starting values, what do they hold?</p>
+          <div class="quiz-options">
+            <button class="quiz-option" data-why="Go never leaves declared variables with undefined or random memory.">Random memory values</button>
+            <button class="quiz-option" data-correct><code>0</code> and <code>false</code></button>
+            <button class="quiz-option" data-why="nil is the zero value for pointers, slices, maps, channels, interfaces and functions — not int or bool."><code>nil</code> and <code>nil</code></button>
+          </div>
+          <div class="quiz-feedback">Every type has a zero value in Go: <code>0</code> for numbers, <code>""</code> for strings, and <code>false</code> for booleans.</div>
+        </div>
+
+        <div class="quiz" data-quiz>
+          <span class="quiz-tag">Question 2 of 3</span>
+          <p class="quiz-q">Why did <code>price := price - 20</code> inside <code>if member { … }</code> leave the outer <code>price</code> equal to <code>100</code>?</p>
+          <div class="quiz-options">
+            <button class="quiz-option" data-why="if blocks can read and modify outer variables when you use = instead of :=.">Variables outside an <code>if</code> are read-only</button>
+            <button class="quiz-option" data-correct><code>:=</code> declared a new, shadowed variable local to the <code>if</code> block</button>
+            <button class="quiz-option" data-why="Go evaluates price - 20 normally as 80, but stores it in a separate inner variable.">Go skips subtraction inside <code>if</code> blocks</button>
+          </div>
+          <div class="quiz-feedback"><code>:=</code> declares a new variable in the current block scope, hiding the outer one. Use <code>=</code> to update an existing variable.</div>
+        </div>
+
+        <div class="quiz" data-quiz>
+          <span class="quiz-tag">Question 3 of 3</span>
+          <p class="quiz-q">A function runs <code>defer fmt.Println("A")</code>, then <code>defer fmt.Println("B")</code>, then <code>fmt.Println("C")</code>. What prints?</p>
+          <div class="quiz-options">
+            <button class="quiz-option" data-why="Deferred calls wait until the function returns, so C prints first.">A, B, C</button>
+            <button class="quiz-option" data-why="Deferred calls run in LIFO (last-in, first-out) order, so B runs before A.">C, A, B</button>
+            <button class="quiz-option" data-correct>C, B, A</button>
+          </div>
+          <div class="quiz-feedback">Normal code runs first (<code>C</code>), then deferred calls are popped off the LIFO stack in reverse order (<code>B</code>, then <code>A</code>).</div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <section class="lesson-section" id="recap">
+        <div class="recap">
+          <h2 class="recap-title">Key takeaways</h2>
+          <ol>
+            <li>Every variable has a fixed type. Uninitialized variables get their type's <strong>zero value</strong> (<code>0</code>, <code>""</code>, <code>false</code>, or <code>nil</code>).</li>
+            <li>Use <code>const</code> for fixed compile-time values (and <code>iota</code> to count inside a <code>const</code> block). Type conversions like <code>int(x)</code> are always explicit.</li>
+            <li>Use <code>fmt.Printf</code> verbs (<code>%v</code>, <code>%d</code>, <code>%.2f</code>, <code>%s</code>, <code>%q</code>, <code>%T</code>) for formatted output, and run <code>go vet</code> to catch mismatches.</li>
+            <li><code>:=</code> always declares a new variable in the current block; <code>=</code> assigns to an existing one. Watch out for accidental shadowing inside <code>if</code> blocks.</li>
+            <li><code>if</code> and <code>switch</code> skip parentheses and break automatically. <code>for</code> is Go's only loop keyword — covering counted, condition-only, infinite, and <code>range</code> loops.</li>
+            <li>Functions can return multiple values (commonly <code>result, err</code>), capture outer variables as closures, and schedule LIFO cleanup with <code>defer</code>.</li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <section class="lesson-section" id="interview-questions">
+        <h2>Interview questions</h2>
+        <div class="prose">
+          <p>
+            Common interview questions about Go basics — syntax, variables, control flow, and
+            functions — organized by experience level. Pick a tab to filter.
+          </p>
+        </div>
+
+        <div class="tabs" data-tabs>
+          <div class="tab-list">
+            <button class="tab" data-tab="beginner" aria-selected="true">Beginner</button>
+            <button class="tab" data-tab="intermediate">Intermediate</button>
+            <button class="tab" data-tab="advanced">Advanced</button>
+          </div>
+
+          <div class="tab-panel" data-panel="beginner">
+            <div class="faq">
+              <details>
+                <summary>Q1. What must every executable Go program have, and what does <code>func main</code> do? <span class="badge tone-green faq-level">Beginner</span></summary>
+                <div class="faq-body">
+                  <p>Every executable Go program must belong to <code>package main</code> and define a <code>func main()</code> with no arguments and no return value. <code>main</code> is the entry point — execution starts there once the runtime has initialized package-level variables and run any <code>init</code> functions.</p>
+                </div>
+              </details>
+              <details>
+                <summary>Q2. What is the difference between declaring a variable with <code>var</code> and with <code>:=</code>? <span class="badge tone-green faq-level">Beginner</span></summary>
+                <div class="faq-body">
+                  <p><code>var x int = 5</code> is an explicit declaration that can appear at package or function scope and works even with no initial value (it gets the zero value). <code>x := 5</code> is short variable declaration — it infers the type from the right-hand side and can only be used inside a function body, never at package scope.</p>
+                </div>
+              </details>
+              <details>
+                <summary>Q3. What is a "zero value" in Go? Give an example. <span class="badge tone-green faq-level">Beginner</span></summary>
+                <div class="faq-body">
+                  <p>A zero value is the default value a variable gets when it's declared without an explicit initializer. For example, <code>var n int</code> is <code>0</code>, <code>var s string</code> is <code>""</code>, <code>var b bool</code> is <code>false</code>, and <code>var p *int</code> is <code>nil</code>. Go has no concept of an uninitialized variable.</p>
+                </div>
+              </details>
+              <details>
+                <summary>Q4. Name some of Go's basic scalar types. <span class="badge tone-green faq-level">Beginner</span></summary>
+                <div class="faq-body">
+                  <p><code>int</code> and <code>float64</code> for numbers, <code>string</code> for text, <code>bool</code> for true/false, <code>byte</code> (an alias for <code>uint8</code>) for raw bytes, and <code>rune</code> (an alias for <code>int32</code>) for a single Unicode code point.</p>
+                </div>
+              </details>
+              <details>
+                <summary>Q5. What is the difference between <code>const</code> and <code>var</code>? <span class="badge tone-green faq-level">Beginner</span></summary>
+                <div class="faq-body">
+                  <p><code>const</code> declares a value that is fixed at compile time and can never be reassigned; <code>var</code> declares a variable whose value can change at runtime. Constants can only be numbers, strings, characters, or booleans — you cannot declare a <code>const</code> slice, map, or struct.</p>
+                </div>
+              </details>
+              <details>
+                <summary>Q6. Does Go require parentheses around <code>if</code> and <code>for</code> conditions? <span class="badge tone-green faq-level">Beginner</span></summary>
+                <div class="faq-body">
+                  <p>No — Go does not use parentheses around conditions, for example <code>if x &gt; 0 { ... }</code> not <code>if (x &gt; 0)</code>. Braces around the body, however, are mandatory, even for a single statement.</p>
+                </div>
+              </details>
+              <details>
+                <summary>Q7. What forms can Go's <code>for</code> loop take? <span class="badge tone-green faq-level">Beginner</span></summary>
+                <div class="faq-body">
+                  <p>Go has a single looping keyword, <code>for</code>, with four forms: the classic three-clause <code>for i := 0; i &lt; n; i++</code>, a condition-only form that acts like a <code>while</code> loop, a bare <code>for {}</code> for an infinite loop, and <code>for i, v := range collection</code> to iterate over arrays, slices, strings, maps, or channels.</p>
+                </div>
+              </details>
+              <details>
+                <summary>Q8. Does a Go <code>switch</code> fall through to the next case by default? <span class="badge tone-green faq-level">Beginner</span></summary>
+                <div class="faq-body">
+                  <p>No. Unlike C or Java, each <code>case</code> in a Go <code>switch</code> breaks automatically after its statements run. You must use the explicit <code>fallthrough</code> keyword if you want execution to continue into the next case.</p>
+                </div>
+              </details>
+              <details>
+                <summary>Q9. Can a Go function return more than one value? Give a common use case. <span class="badge tone-green faq-level">Beginner</span></summary>
+                <div class="faq-body">
+                  <p>Yes — Go functions can return multiple values, declared in the signature like <code>func divide(a, b int) (int, error)</code>. The most common use is returning a result alongside an <code>error</code>, which is Go's idiomatic replacement for exceptions.</p>
+                </div>
+              </details>
+            </div>
+          </div>
+
+          <div class="tab-panel" data-panel="intermediate" hidden>
+            <div class="faq">
+              <details>
+                <summary>Q1. Why does <code>x := 5</code> followed by another <code>x := 10</code> in the same scope fail to compile, but <code>x, y := 5, 6</code> work after <code>x</code> already exists? <span class="badge tone-amber faq-level">Intermediate</span></summary>
+                <div class="faq-body">
+                  <p><code>:=</code> requires at least one new variable on the left-hand side in the current scope; if all variables already exist, it's a plain redeclaration and the compiler rejects it as unused syntax. When mixed with a new variable like <code>y</code>, Go treats the already-declared <code>x</code> as a plain assignment and only declares <code>y</code> — this only applies within the same block scope, not across nested scopes.</p>
+                </div>
+              </details>
+              <details>
+                <summary>Q2. When are a deferred function's arguments evaluated — at the <code>defer</code> statement or when the function actually runs? <span class="badge tone-amber faq-level">Intermediate</span></summary>
+                <div class="faq-body">
+                  <p>Arguments to a deferred call are evaluated immediately, at the point the <code>defer</code> statement executes — only the actual call is postponed until the surrounding function returns. So <code>for i := 0; i &lt; 3; i++ { defer fmt.Println(i) }</code> prints <code>2 1 0</code>, each with the value <code>i</code> had at the time of that iteration's <code>defer</code>, not at the end of the loop.</p>
+                </div>
+              </details>
+              <details>
+                <summary>Q3. What's the gotcha with writing <code>if err := doWork(); err != nil { ... }</code> when there's already an <code>err</code> in the outer scope? <span class="badge tone-amber faq-level">Intermediate</span></summary>
+                <div class="faq-body">
+                  <p>The <code>if</code> statement's initializer introduces a new scope, so <code>err := doWork()</code> declares a fresh, shadowed <code>err</code> local to that <code>if</code> block rather than reusing the outer one. Code after the <code>if</code> block that reads the outer <code>err</code> won't see this new value, which is a common source of "why didn't my error get set" bugs.</p>
+                </div>
+              </details>
+              <details>
+                <summary>Q4. What is a named return value, and what's a common gotcha with it? <span class="badge tone-amber faq-level">Intermediate</span></summary>
+                <div class="faq-body">
+                  <p>A named return, like <code>func f() (result int)</code>, pre-declares the return variable so a bare <code>return</code> statement sends back its current value. The gotcha is that using <code>:=</code> inside a nested block (like an <code>if</code>) to compute the result creates a new shadowed variable instead of assigning the named return, so a bare <code>return</code> afterward sends back the zero value instead of what you computed.</p>
+                </div>
+              </details>
+              <details>
+                <summary>Q5. How does <code>iota</code> work inside a <code>const</code> block? <span class="badge tone-amber faq-level">Intermediate</span></summary>
+                <div class="faq-body">
+                  <p><code>iota</code> starts at <code>0</code> and increments by one for each <code>ConstSpec</code> line within a single <code>const (...)</code> block, then resets to <code>0</code> in the next block. It's commonly used to build simple enumerations, such as <code>const ( Sun = iota; Mon; Tue )</code>, without writing out each value.</p>
+                </div>
+              </details>
+              <details>
+                <summary>Q6. What's the difference between ranging over a <code>string</code> byte-by-byte versus with <code>range</code>? <span class="badge tone-amber faq-level">Intermediate</span></summary>
+                <div class="faq-body">
+                  <p><code>for i, r := range s</code> decodes the string as UTF-8 and yields the byte index where each rune starts along with its decoded <code>rune</code> value, so multi-byte characters are handled correctly and the index can skip values. Indexing the string directly with <code>s[i]</code> instead gives you the raw <code>byte</code> at that position, which can split a multi-byte character.</p>
+                </div>
+              </details>
+              <details>
+                <summary>Q7. How do you pass an existing slice into a variadic function's <code>...T</code> parameter? <span class="badge tone-amber faq-level">Intermediate</span></summary>
+                <div class="faq-body">
+                  <p>You append <code>...</code> after the slice at the call site, e.g. <code>nums := []int{1,2,3}; sum(nums...)</code>, which passes the slice directly instead of wrapping it in another one. Without the trailing <code>...</code>, a slice can't be passed where individual variadic arguments are expected — it's a compile error.</p>
+                </div>
+              </details>
+              <details>
+                <summary>Q8. Can a <code>switch</code> case match multiple values, and how does explicit <code>fallthrough</code> work? <span class="badge tone-amber faq-level">Intermediate</span></summary>
+                <div class="faq-body">
+                  <p>Yes — a case can list several comma-separated values, like <code>case "a", "b":</code>, and it matches if any of them equal the switch expression. <code>fallthrough</code> as the last statement in a case unconditionally executes the next case's body regardless of whether its own condition matches.</p>
+                </div>
+              </details>
+              <details>
+                <summary>Q9. What's the difference between a typed and an untyped constant? <span class="badge tone-amber faq-level">Intermediate</span></summary>
+                <div class="faq-body">
+                  <p>An untyped constant, like <code>const Pi = 3.14159</code>, has no fixed type and implicitly converts to whatever numeric type it's used with, as long as the value fits. A typed constant, like <code>const Pi float32 = 3.14159</code>, is locked to that type and requires explicit conversion to use with another numeric type.</p>
+                </div>
+              </details>
+            </div>
+          </div>
+
+          <div class="tab-panel" data-panel="advanced" hidden>
+            <div class="faq">
+              <details>
+                <summary>Q1. Go 1.22 changed how <code>for</code> loop variables work — what changed, and why did it matter? <span class="badge tone-coral faq-level">Advanced</span></summary>
+                <div class="faq-body">
+                  <p>Before Go 1.22, a <code>for</code> loop's index and range variables were single variables reused across every iteration; since 1.22, each iteration gets its own fresh copy. This mattered because a closure created inside the loop body — for example one launched as a goroutine or stored for later — used to capture the shared variable and could observe the loop's final value instead of the value at the iteration it was created for, a very common bug source that the language change eliminated at the source.</p>
+                </div>
+              </details>
+              <details>
+                <summary>Q2. What are "open-coded defers" and when do they not apply? <span class="badge tone-coral faq-level">Advanced</span></summary>
+                <div class="faq-body">
+                  <p>Since Go 1.14, the compiler can inline the execution of <code>defer</code> calls directly at the return points of a function instead of pushing a defer record onto a runtime-managed list, avoiding that allocation and bookkeeping overhead. This optimization only applies to functions with a bounded number of defers (at most 8) that aren't inside a loop; a <code>defer</code> called in a loop body always falls back to the slower, heap-tracked defer path since the compiler can't know the count ahead of time.</p>
+                </div>
+              </details>
+              <details>
+                <summary>Q3. Can a deferred function modify a named return value after <code>return</code> has already executed? <span class="badge tone-coral faq-level">Advanced</span></summary>
+                <div class="faq-body">
+                  <p>Yes — a <code>return</code> statement in a function with named results first assigns those results, then runs deferred calls, and only then actually returns to the caller. A deferred function that references the named return variable can therefore still change it, which is exactly how the common <code>defer func() { if r := recover(); r != nil { err = fmt.Errorf(...) } }()</code> pattern converts a panic into an error result.</p>
+                </div>
+              </details>
+              <details>
+                <summary>Q4. How can <code>iota</code> be used for bit-flag constants or with skipped values? <span class="badge tone-coral faq-level">Advanced</span></summary>
+                <div class="faq-body">
+                  <p><code>iota</code> can be used in arbitrary expressions, so <code>const ( _ = iota; KB = 1 &lt;&lt; (10 * iota); MB; GB )</code> skips the first value with <code>_</code> and produces power-of-two byte sizes by shifting per iteration. The same trick, <code>1 &lt;&lt; iota</code>, is the standard idiom for generating a set of distinct bit-flag constants (<code>1, 2, 4, 8, ...</code>) that can be combined with bitwise OR.</p>
+                </div>
+              </details>
+              <details>
+                <summary>Q5. When you <code>range</code> over a slice of structs, does modifying the loop variable change the underlying slice? <span class="badge tone-coral faq-level">Advanced</span></summary>
+                <div class="faq-body">
+                  <p>No — <code>for _, v := range structs</code> copies each element by value into <code>v</code>, so mutating fields on <code>v</code> has no effect on the original slice. To mutate in place you need to index the slice directly, <code>structs[i].Field = ...</code>, or range over a slice of pointers.</p>
+                </div>
+              </details>
+              <details>
+                <summary>Q6. What's the tradeoff in choosing named returns over ordinary returns? <span class="badge tone-coral faq-level">Advanced</span></summary>
+                <div class="faq-body">
+                  <p>Named returns can improve readability at the call-signature level (documenting what each return value means) and are required if a deferred function needs to modify the result before it's returned to the caller. The tradeoff is the shadowing risk when a nested block reassigns the name with <code>:=</code> instead of <code>=</code>, silently discarding the intended update — for short functions, explicit <code>return x, err</code> is usually clearer.</p>
+                </div>
+              </details>
+              <details>
+                <summary>Q7. Why can an untyped constant expression represent a value that would overflow any of Go's runtime numeric types? <span class="badge tone-coral faq-level">Advanced</span></summary>
+                <div class="faq-body">
+                  <p>Untyped constants are evaluated by the compiler with arbitrary precision arithmetic, not with the fixed bit width of a concrete type, so intermediate expressions can temporarily exceed what any real numeric type could hold. The value only has to fit once it's actually assigned to a typed variable or used in a typed context — if it doesn't fit at that point, it's a compile-time error, not a runtime overflow.</p>
+                </div>
+              </details>
+              <details>
+                <summary>Q8. What's the aliasing risk when passing a slice into a variadic parameter with <code>...</code>? <span class="badge tone-coral faq-level">Advanced</span></summary>
+                <div class="faq-body">
+                  <p>Passing <code>nums...</code> hands the callee a slice header that points at the same underlying array as the caller's slice, it is not copied. If the variadic function writes to elements of its parameter slice (rather than appending beyond its length), those writes are visible back in the caller's original slice.</p>
+                </div>
+              </details>
+              <details>
+                <summary>Q9. How does a tagless <code>switch { case cond1: ...; case cond2: ... }</code> behave compared to <code>switch true</code>? <span class="badge tone-coral faq-level">Advanced</span></summary>
+                <div class="faq-body">
+                  <p>A <code>switch</code> with no tag expression is exactly equivalent to <code>switch true</code> — each <code>case</code> holds a boolean expression, evaluated top-to-bottom, and the first one that evaluates to <code>true</code> runs. It's a common, more readable idiom for chains of conditions that would otherwise be a long <code>if / else if</code> ladder.</p>
+                </div>
+              </details>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div data-pager></div>
     </div>
+  </main>
 
-    <p>
-      Notice the output order: <code>"main work"</code> prints first, then the defers run in
-      reverse order &mdash; <code>"close connection"</code> (the last defer pushed) runs first,
-      then <code>"release lock"</code>, then <code>"cleanup file"</code>. The practical rule:
-      <strong>defer cleanup in the order you'd naturally clean up</strong> (outermost last),
-      because LIFO will execute it in reverse &mdash; first-in, last-out &mdash; which is
-      typically the correct cleanup order for nested resources.
-    </p>
-
-    <div class="callout callout-tip">
-      <div class="callout-title">Deferred function arguments are evaluated immediately</div>
-      <p>
-        The function call is deferred, but its arguments are evaluated right away. In the
-        code above, <code>fmt.Println("close connection")</code> captures the string
-        <em>now</em> &mdash; the defer only affects when the function <em>runs</em>, not when
-        its inputs are evaluated. This matters when you defer a loop body: the arguments
-        are evaluated once per iteration, which is almost always the correct behavior.
-      </p>
-    </div>
-
-    <!-- ============================================================ -->
-    <h2 id="interview-questions">Interview Questions</h2>
-    <p>
-      Common interview questions about Go basics &mdash; syntax, variables, control flow, and
-      functions &mdash; organized by experience level. Click a tab to filter.
-    </p>
-
-    <div class="interview-tabs" data-viz="interview-qa">
-      <div class="interview-tab-buttons">
-        <button class="interview-tab-btn active" data-level="beginner" type="button">Beginner</button>
-        <button class="interview-tab-btn" data-level="intermediate" type="button">Intermediate</button>
-        <button class="interview-tab-btn" data-level="advanced" type="button">Advanced</button>
-      </div>
-      <div class="interview-qa-panel" data-level-panel="beginner">
-        <div class="interview-qa-item">
-          <p class="interview-q">Q1. What must every executable Go program have, and what does <code>func main</code> do?</p>
-          <p class="interview-a">Every executable Go program must belong to <code>package main</code> and define a <code>func main()</code> with no arguments and no return value. <code>main</code> is the entry point &mdash; execution starts there once the runtime has initialized package-level variables and run any <code>init</code> functions.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q2. What is the difference between declaring a variable with <code>var</code> and with <code>:=</code>?</p>
-          <p class="interview-a"><code>var x int = 5</code> is an explicit declaration that can appear at package or function scope and works even with no initial value (it gets the zero value). <code>x := 5</code> is short variable declaration &mdash; it infers the type from the right-hand side and can only be used inside a function body, never at package scope.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q3. What is a "zero value" in Go? Give an example.</p>
-          <p class="interview-a">A zero value is the default value a variable gets when it's declared without an explicit initializer. For example, <code>var n int</code> is <code>0</code>, <code>var s string</code> is <code>""</code>, <code>var b bool</code> is <code>false</code>, and <code>var p *int</code> is <code>nil</code>. Go has no concept of an uninitialized variable.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q4. Name some of Go's basic scalar types.</p>
-          <p class="interview-a"><code>int</code> and <code>float64</code> for numbers, <code>string</code> for text, <code>bool</code> for true/false, <code>byte</code> (an alias for <code>uint8</code>) for raw bytes, and <code>rune</code> (an alias for <code>int32</code>) for a single Unicode code point.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q5. What is the difference between <code>const</code> and <code>var</code>?</p>
-          <p class="interview-a"><code>const</code> declares a value that is fixed at compile time and can never be reassigned; <code>var</code> declares a variable whose value can change at runtime. Constants can only be numbers, strings, characters, or booleans &mdash; you cannot declare a <code>const</code> slice, map, or struct.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q6. Does Go require parentheses around <code>if</code> and <code>for</code> conditions?</p>
-          <p class="interview-a">No &mdash; Go does not use parentheses around conditions, for example <code>if x &gt; 0 { ... }</code> not <code>if (x &gt; 0)</code>. Braces around the body, however, are mandatory, even for a single statement.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q7. What forms can Go's <code>for</code> loop take?</p>
-          <p class="interview-a">Go has a single looping keyword, <code>for</code>, with four forms: the classic three-clause <code>for i := 0; i &lt; n; i++</code>, a condition-only form that acts like a <code>while</code> loop, a bare <code>for {}</code> for an infinite loop, and <code>for i, v := range collection</code> to iterate over arrays, slices, strings, maps, or channels.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q8. Does a Go <code>switch</code> fall through to the next case by default?</p>
-          <p class="interview-a">No. Unlike C or Java, each <code>case</code> in a Go <code>switch</code> breaks automatically after its statements run. You must use the explicit <code>fallthrough</code> keyword if you want execution to continue into the next case.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q9. Can a Go function return more than one value? Give a common use case.</p>
-          <p class="interview-a">Yes &mdash; Go functions can return multiple values, declared in the signature like <code>func divide(a, b int) (int, error)</code>. The most common use is returning a result alongside an <code>error</code>, which is Go's idiomatic replacement for exceptions.</p>
-        </div>
-      </div>
-      <div class="interview-qa-panel" data-level-panel="intermediate" hidden>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q1. Why does <code>x := 5</code> followed by another <code>x := 10</code> in the same scope fail to compile, but <code>x, y := 5, 6</code> work after <code>x</code> already exists?</p>
-          <p class="interview-a"><code>:=</code> requires at least one new variable on the left-hand side in the current scope; if all variables already exist, it's a plain redeclaration and the compiler rejects it as unused syntax. When mixed with a new variable like <code>y</code>, Go treats the already-declared <code>x</code> as a plain assignment and only declares <code>y</code> &mdash; this only applies within the same block scope, not across nested scopes.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q2. When are a deferred function's arguments evaluated &mdash; at the <code>defer</code> statement or when the function actually runs?</p>
-          <p class="interview-a">Arguments to a deferred call are evaluated immediately, at the point the <code>defer</code> statement executes &mdash; only the actual call is postponed until the surrounding function returns. So <code>for i := 0; i &lt; 3; i++ { defer fmt.Println(i) }</code> prints <code>2 1 0</code>, each with the value <code>i</code> had at the time of that iteration's <code>defer</code>, not at the end of the loop.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q3. What's the gotcha with writing <code>if err := doWork(); err != nil { ... }</code> when there's already an <code>err</code> in the outer scope?</p>
-          <p class="interview-a">The <code>if</code> statement's initializer introduces a new scope, so <code>err := doWork()</code> declares a fresh, shadowed <code>err</code> local to that <code>if</code> block rather than reusing the outer one. Code after the <code>if</code> block that reads the outer <code>err</code> won't see this new value, which is a common source of "why didn't my error get set" bugs.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q4. What is a named return value, and what's a common gotcha with it?</p>
-          <p class="interview-a">A named return, like <code>func f() (result int)</code>, pre-declares the return variable so a bare <code>return</code> statement sends back its current value. The gotcha is that using <code>:=</code> inside a nested block (like an <code>if</code>) to compute the result creates a new shadowed variable instead of assigning the named return, so a bare <code>return</code> afterward sends back the zero value instead of what you computed.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q5. How does <code>iota</code> work inside a <code>const</code> block?</p>
-          <p class="interview-a"><code>iota</code> starts at <code>0</code> and increments by one for each <code>ConstSpec</code> line within a single <code>const (...)</code> block, then resets to <code>0</code> in the next block. It's commonly used to build simple enumerations, such as <code>const ( Sun = iota; Mon; Tue )</code>, without writing out each value.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q6. What's the difference between ranging over a <code>string</code> byte-by-byte versus with <code>range</code>?</p>
-          <p class="interview-a"><code>for i, r := range s</code> decodes the string as UTF-8 and yields the byte index where each rune starts along with its decoded <code>rune</code> value, so multi-byte characters are handled correctly and the index can skip values. Indexing the string directly with <code>s[i]</code> instead gives you the raw <code>byte</code> at that position, which can split a multi-byte character.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q7. How do you pass an existing slice into a variadic function's <code>...T</code> parameter?</p>
-          <p class="interview-a">You append <code>...</code> after the slice at the call site, e.g. <code>nums := []int{1,2,3}; sum(nums...)</code>, which passes the slice directly instead of wrapping it in another one. Without the trailing <code>...</code>, a slice can't be passed where individual variadic arguments are expected &mdash; it's a compile error.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q8. Can a <code>switch</code> case match multiple values, and how does explicit <code>fallthrough</code> work?</p>
-          <p class="interview-a">Yes &mdash; a case can list several comma-separated values, like <code>case "a", "b":</code>, and it matches if any of them equal the switch expression. <code>fallthrough</code> as the last statement in a case unconditionally executes the next case's body regardless of whether its own condition matches.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q9. What's the difference between a typed and an untyped constant?</p>
-          <p class="interview-a">An untyped constant, like <code>const Pi = 3.14159</code>, has no fixed type and implicitly converts to whatever numeric type it's used with, as long as the value fits. A typed constant, like <code>const Pi float32 = 3.14159</code>, is locked to that type and requires explicit conversion to use with another numeric type.</p>
-        </div>
-      </div>
-      <div class="interview-qa-panel" data-level-panel="advanced" hidden>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q1. Go 1.22 changed how <code>for</code> loop variables work &mdash; what changed, and why did it matter?</p>
-          <p class="interview-a">Before Go 1.22, a <code>for</code> loop's index and range variables were single variables reused across every iteration; since 1.22, each iteration gets its own fresh copy. This mattered because a closure created inside the loop body &mdash; for example one launched as a goroutine or stored for later &mdash; used to capture the shared variable and could observe the loop's final value instead of the value at the iteration it was created for, a very common bug source that the language change eliminated at the source.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q2. What are "open-coded defers" and when do they not apply?</p>
-          <p class="interview-a">Since Go 1.14, the compiler can inline the execution of <code>defer</code> calls directly at the return points of a function instead of pushing a defer record onto a runtime-managed list, avoiding that allocation and bookkeeping overhead. This optimization only applies to functions with a bounded number of defers (at most 8) that aren't inside a loop; a <code>defer</code> called in a loop body always falls back to the slower, heap-tracked defer path since the compiler can't know the count ahead of time.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q3. Can a deferred function modify a named return value after <code>return</code> has already executed?</p>
-          <p class="interview-a">Yes &mdash; a <code>return</code> statement in a function with named results first assigns those results, then runs deferred calls, and only then actually returns to the caller. A deferred function that references the named return variable can therefore still change it, which is exactly how the common <code>defer func() { if r := recover(); r != nil { err = fmt.Errorf(...) } }()</code> pattern converts a panic into an error result.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q4. How can <code>iota</code> be used for bit-flag constants or with skipped values?</p>
-          <p class="interview-a"><code>iota</code> can be used in arbitrary expressions, so <code>const ( _ = iota; KB = 1 &lt;&lt; (10 * iota); MB; GB )</code> skips the first value with <code>_</code> and produces power-of-two byte sizes by shifting per iteration. The same trick, <code>1 &lt;&lt; iota</code>, is the standard idiom for generating a set of distinct bit-flag constants (<code>1, 2, 4, 8, ...</code>) that can be combined with bitwise OR.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q5. When you <code>range</code> over a slice of structs, does modifying the loop variable change the underlying slice?</p>
-          <p class="interview-a">No &mdash; <code>for _, v := range structs</code> copies each element by value into <code>v</code>, so mutating fields on <code>v</code> has no effect on the original slice. To mutate in place you need to index the slice directly, <code>structs[i].Field = ...</code>, or range over a slice of pointers.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q6. What's the tradeoff in choosing named returns over ordinary returns?</p>
-          <p class="interview-a">Named returns can improve readability at the call-signature level (documenting what each return value means) and are required if a deferred function needs to modify the result before it's returned to the caller. The tradeoff is the shadowing risk when a nested block reassigns the name with <code>:=</code> instead of <code>=</code>, silently discarding the intended update &mdash; for short functions, explicit <code>return x, err</code> is usually clearer.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q7. Why can an untyped constant expression represent a value that would overflow any of Go's runtime numeric types?</p>
-          <p class="interview-a">Untyped constants are evaluated by the compiler with arbitrary precision arithmetic, not with the fixed bit width of a concrete type, so intermediate expressions can temporarily exceed what any real numeric type could hold. The value only has to fit once it's actually assigned to a typed variable or used in a typed context &mdash; if it doesn't fit at that point, it's a compile-time error, not a runtime overflow.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q8. What's the aliasing risk when passing a slice into a variadic parameter with <code>...</code>?</p>
-          <p class="interview-a">Passing <code>nums...</code> hands the callee a slice header that points at the same underlying array as the caller's slice, it is not copied. If the variadic function writes to elements of its parameter slice (rather than appending beyond its length), those writes are visible back in the caller's original slice.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q9. How does a tagless <code>switch { case cond1: ...; case cond2: ... }</code> behave compared to <code>switch true</code>?</p>
-          <p class="interview-a">A <code>switch</code> with no tag expression is exactly equivalent to <code>switch true</code> &mdash; each <code>case</code> holds a boolean expression, evaluated top-to-bottom, and the first one that evaluates to <code>true</code> runs. It's a common, more readable idiom for chains of conditions that would otherwise be a long <code>if / else if</code> ladder.</p>
-        </div>
-      </div>
-    </div>
-
-    <p style="margin-top:3rem;">
-      <a class="btn" href="core.html">Continue to Core &rarr;</a>
-    </p>
-  </div>
-</main>
+  <nav class="toc" data-toc aria-label="On this page"></nav>
+</div>
 
 <footer class="site-footer">
-  Every code example on this page was run against a real Go 1.26 toolchain before publishing.
-  "Open in Go Playground" links go to the real, official go.dev Playground.
+  <div class="footer-inner">
+    <div class="footer-about">
+      <a class="brand" href="index.html"><span class="brand-mark">Go</span><span class="brand-name">Learn Go, <span>Visually</span></span></a>
+      <p>A free, visual course that teaches Go from zero, with interactive diagrams and real, tested code.</p>
+    </div>
+    <div>
+      <h4>Learn the language</h4>
+      <ul>
+        <li><a href="start.html">Getting Started</a></li>
+        <li><a href="basics.html">Variables, Types &amp; Control Flow</a></li>
+        <li><a href="functions.html">Functions</a></li>
+        <li><a href="collections.html">Arrays, Slices &amp; Maps</a></li>
+        <li><a href="core.html">Structs, Pointers &amp; Methods</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Keep going</h4>
+      <ul>
+        <li><a href="interfaces.html">Interfaces</a></li>
+        <li><a href="errors.html">Error Handling</a></li>
+        <li><a href="concurrency.html">Goroutines &amp; Channels</a></li>
+        <li><a href="advanced.html">Generics, Context &amp; Testing</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Build &amp; practice</h4>
+      <ul>
+        <li><a href="rest-api.html">Build a REST API</a></li>
+        <li><a href="grpc-api.html">gRPC Services</a></li>
+        <li><a href="operators.html">Kubernetes Operators</a></li>
+        <li><a href="coding-interview.html">Practice Problems</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-note">
+    <span class="verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Every example on this page was compiled and run with Go 1.26 before publishing.</span>
+    <span>Made by <a href="https://github.com/r4rajat">Rajat Gupta</a> · Not affiliated with the Go project</span>
+  </div>
 </footer>
 
-<script src="assets/js/theme.js"></script>
+<script src="assets/js/ui.js"></script>
 <script src="assets/js/basics.js"></script>
 </body>
 </html>

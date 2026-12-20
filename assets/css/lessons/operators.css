@@ -1,0 +1,644 @@
+/* Kubernetes Operators — lesson-specific visuals (design tokens from style.css only) */
+
+/* Callout lists */
+.callout-body ul,
+.callout-body ol {
+  margin: 0.4rem 0 0.75rem;
+  padding-left: 1.35rem;
+}
+.callout-body li {
+  margin: 0.35rem 0;
+}
+.callout-body > ul:last-child,
+.callout-body > ol:last-child {
+  margin-bottom: 0;
+}
+
+/* Compact monospace status counter in viz-head */
+.ec2-step-counter {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-3);
+}
+
+/* Flush progress bar under .viz-head */
+.viz-progress-track {
+  height: 4px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+.viz-progress-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--cyan), var(--violet));
+  transition: width 0.35s var(--ease);
+}
+
+/* Slightly tighter stage padding on wide interactive simulators */
+.viz.wide .viz-stage {
+  padding: clamp(1rem, 2.2vw, 1.5rem);
+}
+
+/* Destructive action button */
+.ec2-btn-delete {
+  color: var(--coral-ink);
+  border-color: color-mix(in srgb, var(--coral) 45%, var(--border));
+}
+.ec2-btn-delete:hover:not(:disabled) {
+  background: var(--coral-soft);
+  border-color: var(--coral);
+  color: var(--coral-ink);
+}
+
+/* ---------- 1. Admission Controller Webhooks Simulator ---------- */
+.webhook-wrap {
+  width: 100%;
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+.webhook-scenarios {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  justify-content: center;
+}
+.webhook-pipeline {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 0.35rem;
+  min-width: 0;
+}
+.webhook-stage {
+  flex: 1 1 0;
+  min-width: 0;
+  border: 1.5px solid var(--border);
+  border-radius: var(--r);
+  background: var(--surface);
+  padding: 0.75rem 0.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: center;
+  gap: 0.25rem;
+  box-shadow: var(--shadow-xs);
+  transition: border-color var(--dur) ease, background-color var(--dur) ease, box-shadow var(--dur) ease;
+}
+.webhook-stage-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.12rem;
+  min-width: 0;
+}
+.webhook-stage-num {
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-3);
+}
+.webhook-stage-icon {
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+.webhook-stage-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.25;
+}
+.webhook-stage-status {
+  margin-top: auto;
+  font-size: 0.68rem;
+  font-family: var(--font-mono);
+  font-weight: 650;
+  padding: 0.2rem 0.45rem;
+  border-radius: var(--r-xs);
+  background: var(--slate-soft);
+  color: var(--slate-ink);
+  line-height: 1.25;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.webhook-stage.active {
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 3px var(--cyan-soft);
+}
+.webhook-stage.passed {
+  border-color: color-mix(in srgb, var(--green) 60%, var(--border));
+  background: color-mix(in srgb, var(--green-soft) 55%, var(--surface));
+}
+.webhook-stage.passed .webhook-stage-status {
+  background: var(--green-soft);
+  color: var(--green-ink);
+}
+.webhook-stage.mutated {
+  border-color: color-mix(in srgb, var(--violet) 65%, var(--border));
+  background: color-mix(in srgb, var(--violet-soft) 60%, var(--surface));
+}
+.webhook-stage.mutated .webhook-stage-status {
+  background: var(--violet-soft);
+  color: var(--violet-ink);
+}
+.webhook-stage.rejected {
+  border-color: color-mix(in srgb, var(--coral) 65%, var(--border));
+  background: color-mix(in srgb, var(--coral-soft) 60%, var(--surface));
+}
+.webhook-stage.rejected .webhook-stage-status {
+  background: var(--coral-soft);
+  color: var(--coral-ink);
+}
+.webhook-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-3);
+  font-size: 0.95rem;
+  font-weight: 700;
+  flex: none;
+  padding: 0 0.05rem;
+}
+
+.webhook-decision-banner {
+  padding: 0.8rem 1.05rem;
+  border-radius: var(--r);
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.5;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+}
+.webhook-decision-banner.success {
+  background: var(--green-soft);
+  border-color: color-mix(in srgb, var(--green) 42%, transparent);
+  color: var(--green-ink);
+}
+.webhook-decision-banner.rejected {
+  background: var(--coral-soft);
+  border-color: color-mix(in srgb, var(--coral) 42%, transparent);
+  color: var(--coral-ink);
+}
+
+.webhook-payload-viewer {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+  min-width: 0;
+}
+.webhook-payload-pane {
+  min-width: 0;
+  border: 1px solid var(--code-border);
+  border-radius: var(--r);
+  background: var(--code-bg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.webhook-payload-title {
+  padding: 0.55rem 0.9rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--code-dim);
+  background: var(--code-head);
+  border-bottom: 1px solid var(--code-border);
+}
+.webhook-payload-pane pre {
+  margin: 0;
+  padding: 0.9rem 1rem;
+  background: transparent;
+  border: 0;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  line-height: 1.6;
+  color: var(--code-text);
+  scrollbar-width: thin;
+  scrollbar-color: var(--code-border) transparent;
+}
+.webhook-payload-pane code {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font-size: inherit;
+  white-space: pre;
+}
+
+/* ---------- 2. AWS EC2 Operator Interactive Simulator ---------- */
+.ec2-sim-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.85rem;
+  width: 100%;
+  min-width: 0;
+}
+.ec2-sim-col {
+  min-width: 0;
+  border: 1.5px solid var(--border);
+  border-radius: var(--r);
+  background: var(--surface);
+  padding: 0.95rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  box-shadow: var(--shadow-xs);
+  transition: border-color var(--dur) ease, box-shadow var(--dur) ease;
+}
+.ec2-sim-col.active {
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 3px var(--cyan-soft), var(--shadow-sm);
+}
+.ec2-sim-col-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.5rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid var(--border);
+}
+.ec2-sim-col-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--text);
+}
+.ec2-sim-badge {
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.2rem 0.5rem;
+  border-radius: var(--r-xs);
+  white-space: nowrap;
+}
+.ec2-badge-k8s {
+  background: var(--cyan-soft);
+  color: var(--cyan-ink);
+  border: 1px solid color-mix(in srgb, var(--cyan) 32%, transparent);
+}
+.ec2-badge-ctrl {
+  background: var(--violet-soft);
+  color: var(--violet-ink);
+  border: 1px solid color-mix(in srgb, var(--violet) 32%, transparent);
+}
+.ec2-badge-aws {
+  background: var(--amber-soft);
+  color: var(--amber-ink);
+  border: 1px solid color-mix(in srgb, var(--amber) 35%, transparent);
+}
+
+.ec2-prop-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  min-width: 0;
+}
+.ec2-prop-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.5rem;
+  padding: 0.35rem 0.55rem;
+  border-radius: var(--r-xs);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  min-width: 0;
+}
+.ec2-prop-label {
+  color: var(--text-3);
+  font-size: 0.72rem;
+}
+.ec2-prop-val {
+  color: var(--text);
+  font-weight: 650;
+  font-size: 0.76rem;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.ec2-prop-val.is-cyan { color: var(--cyan-ink); }
+.ec2-prop-val.is-green { color: var(--green-ink); }
+.ec2-prop-val.is-sm { font-size: 0.71rem; }
+.ec2-deletion-ts { color: var(--coral-ink); }
+
+.ec2-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.16rem 0.55rem;
+  border-radius: var(--r-full);
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.ec2-status-none {
+  background: var(--slate-soft);
+  color: var(--slate-ink);
+  border: 1px solid color-mix(in srgb, var(--slate) 25%, transparent);
+}
+.ec2-status-pending {
+  background: var(--amber-soft);
+  color: var(--amber-ink);
+  border: 1px solid color-mix(in srgb, var(--amber) 38%, transparent);
+}
+.ec2-status-running {
+  background: var(--green-soft);
+  color: var(--green-ink);
+  border: 1px solid color-mix(in srgb, var(--green) 38%, transparent);
+}
+.ec2-status-stopped {
+  background: var(--coral-soft);
+  color: var(--coral-ink);
+  border: 1px solid color-mix(in srgb, var(--coral) 38%, transparent);
+}
+.ec2-status-terminated {
+  background: var(--slate-soft);
+  color: var(--slate-ink);
+  border: 1px solid color-mix(in srgb, var(--slate) 30%, transparent);
+  text-decoration: line-through;
+}
+
+.ec2-finalizer-tag {
+  font-size: 0.69rem;
+  font-family: var(--font-mono);
+  padding: 0.2rem 0.45rem;
+  border-radius: var(--r-xs);
+  background: var(--violet-soft);
+  color: var(--violet-ink);
+  border: 1px dashed color-mix(in srgb, var(--violet) 50%, transparent);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  overflow-wrap: anywhere;
+}
+.ec2-finalizer-tag.none {
+  opacity: 0.7;
+  border-style: dotted;
+  border-color: var(--border-strong);
+  background: transparent;
+  color: var(--text-3);
+}
+
+.ec2-callout-bubble {
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--r-xs);
+  background: var(--accent-softer);
+  border: 1px solid color-mix(in srgb, var(--cyan) 22%, transparent);
+  border-left: 3px solid var(--cyan);
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--text-2);
+  font-family: var(--font-sans);
+}
+
+/* ---------- 3. Reconcile Timeline ---------- */
+.ec2-timeline-flow {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+.ec2-timeline-step {
+  display: flex;
+  gap: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 1.1rem 1.25rem;
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+  align-items: flex-start;
+}
+.ec2-timeline-badge {
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 0.88rem;
+  background: linear-gradient(135deg, var(--cyan), var(--violet));
+  color: #ffffff;
+}
+.ec2-timeline-content {
+  flex: 1;
+  min-width: 0;
+}
+.ec2-timeline-title {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 0.35rem;
+}
+.ec2-timeline-desc {
+  font-size: 0.94rem;
+  color: var(--text-2);
+  line-height: 1.65;
+}
+.ec2-timeline-desc strong {
+  color: var(--text);
+}
+
+/* ---------- 4. Single-Field Reconcile Loop Visualizer ---------- */
+.recon-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  width: 100%;
+}
+.recon-box {
+  min-width: 220px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--r);
+  padding: 1rem 1.2rem;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  transition: border-color var(--dur) ease;
+}
+.recon-box-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-3);
+  margin-bottom: 0.65rem;
+}
+.recon-field {
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.3rem 0;
+  color: var(--text-2);
+}
+.recon-field + .recon-field {
+  border-top: 1px solid var(--border);
+}
+.recon-field .val {
+  font-weight: 700;
+  color: var(--text);
+}
+.recon-field .val.drift {
+  color: var(--amber-ink);
+  background: var(--amber-soft);
+  padding: 0 0.45rem;
+  border-radius: var(--r-xs);
+}
+.recon-field .val.match {
+  color: var(--green-ink);
+  background: var(--green-soft);
+  padding: 0 0.45rem;
+  border-radius: var(--r-xs);
+}
+.recon-loop-icon {
+  font-size: 1.9rem;
+  color: var(--text-3);
+  line-height: 1;
+  transition: transform 0.5s var(--ease), color var(--dur) ease;
+}
+.recon-loop-icon.spin {
+  animation: recon-spin 0.6s linear;
+  color: var(--cyan);
+}
+@keyframes recon-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* ---------- 5. OwnerReference Tree Visualizer ---------- */
+.ctx-tree {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+  width: 100%;
+}
+.ctx-node {
+  padding: 0.65rem 1.15rem;
+  border-radius: var(--r);
+  border: 1.5px solid var(--cyan);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  font-weight: 650;
+  box-shadow: var(--shadow-xs);
+  text-align: center;
+  transition: opacity var(--dur) ease, border-color var(--dur) ease, color var(--dur) ease, background-color var(--dur) ease;
+}
+.ctx-node.gc-deleted {
+  opacity: 0.42;
+  border-style: dashed;
+  border-color: var(--coral);
+  background: var(--coral-soft);
+  color: var(--coral-ink);
+  text-decoration: line-through;
+}
+.ctx-children {
+  display: flex;
+  gap: 1.75rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.ctx-branch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+}
+.ctx-line {
+  width: 2px;
+  height: 22px;
+  background: var(--border-strong);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 760px) {
+  .webhook-pipeline {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.55rem;
+  }
+  .webhook-stage {
+    flex: 1 1 155px;
+    max-width: 240px;
+  }
+  .webhook-arrow {
+    display: none;
+  }
+  .webhook-payload-viewer {
+    grid-template-columns: 1fr;
+  }
+  .ec2-sim-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .webhook-pipeline {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.4rem;
+  }
+  .webhook-stage {
+    flex: none;
+    max-width: none;
+    flex-direction: row;
+    align-items: center;
+    text-align: left;
+    gap: 0.7rem;
+    padding: 0.65rem 0.85rem;
+  }
+  .webhook-stage-meta {
+    align-items: flex-start;
+  }
+  .webhook-stage-status {
+    margin-top: 0;
+    margin-left: auto;
+    flex: none;
+  }
+  .webhook-arrow {
+    display: block;
+    transform: rotate(90deg);
+    text-align: center;
+    line-height: 1;
+    padding: 0.1rem 0;
+  }
+  .ec2-timeline-step {
+    padding: 0.95rem 1rem;
+    gap: 0.8rem;
+  }
+  .recon-row {
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+  .recon-box {
+    min-width: 0;
+    width: 100%;
+  }
+  .recon-loop-icon {
+    transform: rotate(90deg);
+  }
+  .ctx-children {
+    gap: 1rem;
+  }
+}

@@ -1,0 +1,2014 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arrays, Slices &amp; Maps — Learn Go, Visually</title>
+<meta name="description" content="Keep many values together in Go: fixed-size arrays, growable slices, key-value maps and UTF-8 strings. Learn append, len and cap, shared backing arrays, the comma-ok idiom and for-range, with visuals and verified code.">
+<meta name="theme-color" content="#00add8">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/lessons/collections.css">
+<script src="assets/js/theme.js"></script>
+</head>
+<body data-lesson="collections">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <button class="icon-btn menu-toggle" type="button" data-menu-toggle aria-label="Open lessons menu" aria-expanded="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+  </button>
+  <a class="brand" href="index.html"><span class="brand-mark">Go</span><span class="brand-name">Learn Go, <span>Visually</span></span></a>
+  <nav class="header-nav" aria-label="Main">
+    <a href="index.html#curriculum" class="active">Lessons</a>
+    <a href="rest-api.html">Build</a>
+    <a href="coding-interview.html">Practice</a>
+  </nav>
+  <div class="header-actions">
+    <button class="search-trigger" type="button" data-search aria-label="Search lessons">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <span class="search-label">Search lessons</span><span class="kbd">Ctrl K</span>
+    </button>
+    <a class="icon-btn" href="https://github.com/r4rajat/learn-go-visually" target="_blank" rel="noopener" aria-label="Source code on GitHub">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>
+    </a>
+    <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Toggle color theme">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    </button>
+  </div>
+  <div class="progress-bar" aria-hidden="true"></div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" data-sidebar></aside>
+
+  <main class="lesson" id="main">
+    <div class="lesson-inner">
+
+      <header class="lesson-hero">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html#curriculum">Lessons</a><span class="sep">/</span><span>Learn the language</span>
+        </nav>
+        <span class="eyebrow">Lesson 4 · Learn the language</span>
+        <h1>Arrays, Slices &amp; Maps</h1>
+        <p class="lead">
+          Real programs work with lots of values at once: a shopping list, a week of temperatures,
+          the stock in a shop. In this lesson you'll learn Go's built-in ways to keep many values
+          together, and how to loop over them.
+        </p>
+        <div class="lesson-meta">
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>About 40 minutes</span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20h20"/><path d="M5 20V10"/><path d="M12 20V4"/><path d="M19 20v-7"/></svg>Beginner — builds on lessons 1–3</span>
+        </div>
+
+        <div class="learn-box">
+          <p class="learn-box-title">In this lesson you'll learn</p>
+          <ul>
+            <li>The difference between an array and a slice</li>
+            <li>How <code>append</code> grows a slice, and what <code>len</code> and <code>cap</code> mean</li>
+            <li>Why two slices can share the same data, and how to avoid surprises</li>
+            <li>How to store and look up values by key with maps</li>
+            <li>Why a string's length counts bytes, not letters</li>
+            <li>How to loop over any collection with <code>for … range</code></li>
+          </ul>
+        </div>
+      </header>
+
+      <!-- ============================================================ -->
+      <section class="lesson-section" id="why">
+        <h2>Why collections?</h2>
+        <div class="prose">
+          <p>
+            A variable holds one value. That's fine for a name or a price, but what about a whole
+            shopping list? You could write <code>item1</code>, <code>item2</code>, <code>item3</code>…
+            but then you'd have to know in advance how many items there will be, and you couldn't
+            loop over them.
+          </p>
+          <p>
+            A <strong>collection</strong> is a single variable that holds many values. Go has three
+            kinds built into the language:
+          </p>
+        </div>
+
+        <div class="grid-3">
+          <div class="card tone-slate">
+            <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2" y="8" width="6" height="8" rx="1.5"/><rect x="9" y="8" width="6" height="8" rx="1.5"/><rect x="16" y="8" width="6" height="8" rx="1.5"/></svg></div>
+            <h3>Array</h3>
+            <p>A fixed number of values in a row, like the seven days of a week. Its size can never change.</p>
+            <p class="card-code"><code>[7]float64</code></p>
+          </div>
+          <div class="card tone-cyan">
+            <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="8" width="6" height="8" rx="1.5"/><rect x="9" y="8" width="6" height="8" rx="1.5"/><path d="M19 9v6M16 12h6"/></svg></div>
+            <h3>Slice</h3>
+            <p>A list that can grow and shrink, like a shopping list. This is the one you'll use most.</p>
+            <p class="card-code"><code>[]string</code></p>
+          </div>
+          <div class="card tone-violet">
+            <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 20 3"/><path d="m16 7 3 3"/><path d="m14 9 2 2"/></svg></div>
+            <h3>Map</h3>
+            <p>Values you look up by a key, like a word in a dictionary or a price on a menu.</p>
+            <p class="card-code"><code>map[string]int</code></p>
+          </div>
+        </div>
+
+        <div class="prose">
+          <p>
+            Strings belong here too. A string is really a read-only sequence of bytes, and at the end
+            of this lesson you'll see why that matters as soon as your text contains a letter like
+            <em>é</em>.
+          </p>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <section class="lesson-section" id="arrays">
+        <h2>Arrays: a fixed-size row</h2>
+        <div class="prose">
+          <p>
+            An <strong>array</strong> holds a fixed number of values, all of the same type, side by side.
+            You write the length in square brackets before the type, so <code>[7]float64</code> means
+            "seven <code>float64</code> values". Each value is called an <strong>element</strong>, and
+            you reach it by its <span class="term" tabindex="0" data-def="The position of an element. Go counts from 0, so the first element is at index 0 and the last is at index len − 1.">index</span>:
+            its position, counting from 0.
+          </p>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title">main.go</span>
+            <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/jkZHhZvieO4" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+          </div>
+          <pre data-hl="7,14,18"><code class="language-go">package main
+
+import "fmt"
+
+func main() {
+	// A week of daily high temperatures, in °C.
+	var temps [7]float64
+	temps[0] = 21.5
+	temps[1] = 23
+	fmt.Println(temps)
+	fmt.Println("days:", len(temps))
+
+	// An array literal lists the values in braces.
+	lights := [3]string{"red", "amber", "green"}
+	fmt.Println(lights[0], "then", lights[2])
+
+	// [...] tells Go to count the values for you.
+	primes := [...]int{2, 3, 5, 7}
+	fmt.Println(len(primes))
+}</code></pre>
+          <div class="code-out"><div class="code-out-label">Output</div><pre>[21.5 23 0 0 0 0 0]
+days: 7
+red then green
+4</pre></div>
+        </div>
+        <div class="prose">
+          <p>
+            Elements you don't set start at their <a href="basics.html">zero value</a>, which is
+            <code>0</code> for numbers. The built-in <code>len</code> function tells you how many elements
+            there are. Here is the <code>lights</code> array laid out with its indexes:
+          </p>
+        </div>
+
+        <figure class="figure">
+          <div class="cl-figure">
+            <div class="cl-figure-row">
+              <span class="cl-varname">lights</span>
+              <div class="cells tone-cyan">
+                <div class="cell is-on"><span class="cell-val">"red"</span><span class="cell-idx">0</span></div>
+                <div class="cell is-on"><span class="cell-val">"amber"</span><span class="cell-idx">1</span></div>
+                <div class="cell is-on"><span class="cell-val">"green"</span><span class="cell-idx">2</span></div>
+              </div>
+            </div>
+          </div>
+          <figcaption><code>lights[0]</code> is the first element and <code>lights[2]</code> is the last. There is no <code>lights[3]</code>: asking for it is a compile error.</figcaption>
+        </figure>
+
+        <h3 id="array-length">The length is part of the type</h3>
+        <div class="prose">
+          <p>
+            <code>[3]int</code> and <code>[4]int</code> are two <em>different</em> types, as different
+            as <code>int</code> and <code>string</code>. You can't assign one to the other, and an array
+            can never grow or shrink:
+          </p>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title is-error">main.go — does not compile</span>
+            <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/oFm9Aj7Xv5Y" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+          </div>
+          <pre data-hl-bad="8"><code class="language-go">package main
+
+import "fmt"
+
+func main() {
+	var small [3]int
+	var big [4]int
+	small = big
+	fmt.Println(small)
+}</code></pre>
+          <div class="code-out is-error"><div class="code-out-label">Compiler error</div><pre>./main.go:8:10: cannot use big (variable of type [4]int) as [3]int value in assignment</pre></div>
+        </div>
+
+        <h3 id="array-copy">Assigning an array copies it</h3>
+        <div class="prose">
+          <p>
+            When you assign an array to another variable, Go copies <strong>every element</strong>.
+            Afterwards the two variables are completely independent. Press the buttons to see it happen:
+          </p>
+        </div>
+
+        <div class="viz" data-viz="array-copy">
+          <div class="viz-head"><span class="viz-title">Copying an array</span><span class="viz-hint">Press the buttons in order</span></div>
+          <div class="viz-stage">
+            <div class="ac">
+              <div class="ac-row">
+                <span class="cl-varname">scores</span>
+                <div class="cells tone-cyan" data-role="a"></div>
+              </div>
+              <div class="ac-row is-hidden" data-role="b-row">
+                <span class="cl-varname">backup</span>
+                <div class="cells tone-amber" data-role="b"></div>
+              </div>
+            </div>
+          </div>
+          <div class="viz-caption" data-role="caption"><code>scores</code> is an array of three numbers.</div>
+          <div class="viz-controls">
+            <button class="btn btn-sm btn-accent" type="button" data-act="copy"><code>backup := scores</code></button>
+            <button class="btn btn-sm" type="button" data-act="change"><code>backup[0] = 100</code></button>
+            <span class="spacer"></span>
+            <button class="btn btn-sm btn-ghost" type="button" data-act="reset">Reset</button>
+          </div>
+        </div>
+
+        <div class="code">
+          <div class="code-head"><span class="code-title">main.go</span>
+            <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/VqYYraYb_1Q" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+          </div>
+          <pre data-hl="8-9"><code class="language-go">package main
+
+import "fmt"
+
+func main() {
+	scores := [3]int{90, 75, 88}
+
+	backup := scores // copies all three numbers
+	backup[0] = 100
+
+	fmt.Println("scores:", scores)
+	fmt.Println("backup:", backup)
+}</code></pre>
+          <div class="code-out"><div class="code-out-label">Output</div><pre>scores: [90 75 88]
+backup: [100 75 88]</pre></div>
+        </div>
+
+        <div class="callout note">
+          <div class="callout-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><circle cx="12" cy="7.5" r=".6" fill="currentColor"/></svg></div>
+          <div class="callout-body">
+            <span class="callout-title">You won't use arrays very often</span>
+            <p>Because their size is fixed, arrays are awkward for most jobs. Everyday Go code uses <strong>slices</strong> instead. Arrays still matter, though: every slice has an array underneath, and that explains most of how slices behave.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <section class="lesson-section" id="slices">
+        <h2>Slices: lists that can grow</h2>
+        <div class="prose">
+          <p>
+            A <strong>slice</strong> is like an array without a fixed length. Its type has empty brackets:
+            <code>[]string</code> means "a slice of strings". To add an element to the end, use the
+            built-in <code>append</code> function.
+          </p>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title">main.go</span>
+            <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/uuQV6DgnrFP" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+          </div>
+          <pre data-hl="7,11-12"><code class="language-go">package main
+
+import "fmt"
+
+func main() {
+	// A shopping list. No length inside the [ ] means "slice".
+	list := []string{"milk", "eggs"}
+	fmt.Println(list, len(list))
+
+	// append adds to the end and gives back the updated slice.
+	list = append(list, "bread")
+	list = append(list, "apples", "rice")
+	fmt.Println(list, len(list))
+
+	// Reading and changing elements works just like an array.
+	fmt.Println("first:", list[0])
+	list[1] = "free-range eggs"
+	fmt.Println(list)
+}</code></pre>
+          <div class="code-out"><div class="code-out-label">Output</div><pre>[milk eggs] 2
+[milk eggs bread apples rice] 5
+first: milk
+[milk free-range eggs bread apples rice]</pre></div>
+        </div>
+
+        <div class="callout pitfall">
+          <div class="callout-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg></div>
+          <div class="callout-body">
+            <span class="callout-title">Always write <code>list = append(list, …)</code></span>
+            <p><code>append</code> doesn't change <code>list</code> by itself. It <em>returns</em> the updated slice, and you store that result back in the variable. Forget the <code>list =</code> part and Go refuses to compile:</p>
+            <div class="code">
+              <div class="code-head"><span class="code-title is-error">main.go — does not compile</span>
+                <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/7SyZZn6hoSM" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+              </div>
+              <pre data-hl-bad="7"><code class="language-go">package main
+
+import "fmt"
+
+func main() {
+	list := []string{"milk", "eggs"}
+	append(list, "bread")
+	fmt.Println(list)
+}</code></pre>
+              <div class="code-out is-error"><div class="code-out-label">Compiler error</div><pre>./main.go:7:2: append(list, "bread") (value of type []string) is not used</pre></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="prose">
+          <p>
+            Go checks every index while your program runs. Asking for an element that doesn't exist
+            stops the program with a <span class="term" tabindex="0" data-def="A run-time error that stops the program and prints what went wrong and where.">panic</span>
+            instead of reading some random memory:
+          </p>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title is-error">main.go — panics</span>
+            <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/CRVIUDymLJk" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+          </div>
+          <pre data-hl-bad="8"><code class="language-go">package main
+
+import "fmt"
+
+func main() {
+	list := []string{"milk", "eggs", "bread"}
+	i := 3
+	fmt.Println(list[i])
+}</code></pre>
+          <div class="code-out is-error"><div class="code-out-label">Runtime panic (trimmed)</div><pre>panic: runtime error: index out of range [3] with length 3
+
+goroutine 1 [running]:
+...</pre></div>
+        </div>
+        <div class="prose">
+          <p>A slice of length 3 has indexes 0, 1 and 2. The last valid index is always <code>len(list) - 1</code>.</p>
+        </div>
+
+        <h3 id="make">Making a slice with <code>make</code></h3>
+        <div class="prose">
+          <p>
+            When you don't have the values yet, create the slice with <code>make</code>. You give it the
+            type and a length, and optionally a <strong>capacity</strong>: how much room to set aside.
+          </p>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title">main.go</span>
+            <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/E1vqvytVUhp" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+          </div>
+          <pre data-hl="7,11"><code class="language-go">package main
+
+import "fmt"
+
+func main() {
+	// make([]T, length): a slice of 3 zero values.
+	scores := make([]int, 3)
+	fmt.Println(scores, len(scores), cap(scores))
+
+	// make([]T, length, capacity): empty, with room for 10.
+	names := make([]string, 0, 10)
+	fmt.Println(names, len(names), cap(names))
+}</code></pre>
+          <div class="code-out"><div class="code-out-label">Output</div><pre>[0 0 0] 3 3
+[] 0 10</pre></div>
+        </div>
+
+        <h3 id="len-cap">Length and capacity</h3>
+        <div class="prose">
+          <p>
+            Every slice has two sizes. <code>len(s)</code> is how many elements are in it right now.
+            <code>cap(s)</code> is how many elements fit in the array underneath it before Go has to find
+            a bigger one.
+          </p>
+        </div>
+        <div class="callout analogy">
+          <div class="callout-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.9 4.9 1.8-4.9 1.8L12 16.4l-1.8-4.9-4.9-1.8 4.9-1.8z"/><path d="M19 15l.8 2.2 2.2.8-2.2.8L19 21l-.8-2.2-2.2-.8 2.2-.8z"/></svg></div>
+          <div class="callout-body">
+            <span class="callout-title">Think of a group booking at a cinema</span>
+            <p>You reserve a row of seats. <strong>Length</strong> is how many friends have sat down. <strong>Capacity</strong> is how many seats you reserved. While there are empty reserved seats, a new friend can sit straight away. When the row is full, the whole group has to move to a bigger row, and that takes a moment.</p>
+          </div>
+        </div>
+
+        <h3 id="append-grow">What <code>append</code> does when the slice is full</h3>
+        <div class="prose">
+          <p>Step through what happens as we append four numbers to a slice that has room for two:</p>
+        </div>
+
+        <div class="stepper" data-stepper data-title="Appending to a slice">
+          <div class="step">
+            <div class="step-visual">
+              <div class="grow">
+                <code class="grow-code">s := make([]int, 0, 2)</code>
+                <div class="grow-row">
+                  <div class="sh tone-cyan"><span class="sh-name">s</span><span class="sh-row">len <b>0</b></span><span class="sh-row">cap <b>2</b></span></div>
+                  <span class="sh-arrow" aria-hidden="true"></span>
+                  <div class="cells tone-cyan">
+                    <div class="cell is-empty"><span class="cell-val">·</span><span class="cell-idx">0</span></div>
+                    <div class="cell is-empty"><span class="cell-val">·</span><span class="cell-idx">1</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="step-text">
+              <h4>1. Room for two, nothing in it yet</h4>
+              <p><code>make</code> creates an array with two slots and a slice that points at it. The slice is empty (length 0) but has a capacity of 2.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-visual">
+              <div class="grow">
+                <code class="grow-code">s = append(s, 10)</code>
+                <div class="grow-row">
+                  <div class="sh tone-cyan"><span class="sh-name">s</span><span class="sh-row">len <b class="is-changed">1</b></span><span class="sh-row">cap <b>2</b></span></div>
+                  <span class="sh-arrow" aria-hidden="true"></span>
+                  <div class="cells tone-cyan">
+                    <div class="cell is-on is-hot"><span class="cell-val">10</span><span class="cell-idx">0</span></div>
+                    <div class="cell is-empty"><span class="cell-val">·</span><span class="cell-idx">1</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="step-text">
+              <h4>2. There's room, so 10 goes straight in</h4>
+              <p>The array has a free slot, so <code>append</code> writes 10 into it and returns a slice with length 1. No new memory was needed.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-visual">
+              <div class="grow">
+                <code class="grow-code">s = append(s, 20)</code>
+                <div class="grow-row">
+                  <div class="sh tone-cyan"><span class="sh-name">s</span><span class="sh-row">len <b class="is-changed">2</b></span><span class="sh-row">cap <b>2</b></span></div>
+                  <span class="sh-arrow" aria-hidden="true"></span>
+                  <div class="cells tone-cyan">
+                    <div class="cell is-on"><span class="cell-val">10</span><span class="cell-idx">0</span></div>
+                    <div class="cell is-on is-hot"><span class="cell-val">20</span><span class="cell-idx">1</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="step-text">
+              <h4>3. Now the slice is full</h4>
+              <p>20 fills the last free slot. Length and capacity are both 2, so the next <code>append</code> has nowhere to put its value.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-visual">
+              <div class="grow">
+                <code class="grow-code">s = append(s, 30)</code>
+                <div class="grow-row">
+                  <div class="sh tone-cyan"><span class="sh-name">s</span><span class="sh-row">len <b class="is-changed">3</b></span><span class="sh-row">cap <b class="is-changed">4</b></span></div>
+                  <span class="sh-arrow" aria-hidden="true"></span>
+                  <div class="cells tone-cyan">
+                    <div class="cell is-on"><span class="cell-val">10</span><span class="cell-idx">0</span></div>
+                    <div class="cell is-on"><span class="cell-val">20</span><span class="cell-idx">1</span></div>
+                    <div class="cell is-on is-hot"><span class="cell-val">30</span><span class="cell-idx">2</span></div>
+                    <div class="cell is-empty"><span class="cell-val">·</span><span class="cell-idx">3</span></div>
+                  </div>
+                </div>
+                <div class="grow-row is-old">
+                  <span class="grow-tag">old array</span>
+                  <div class="cells tone-slate">
+                    <div class="cell"><span class="cell-val">10</span><span class="cell-idx">0</span></div>
+                    <div class="cell"><span class="cell-val">20</span><span class="cell-idx">1</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="step-text">
+              <h4>4. No room: Go moves everything to a bigger array</h4>
+              <p><code>append</code> creates a new, larger array (here with room for 4), <strong>copies</strong> 10 and 20 across, then adds 30. The slice it returns points at the new array. Nothing uses the old array any more, so Go frees its memory automatically later.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-visual">
+              <div class="grow">
+                <code class="grow-code">s = append(s, 40)</code>
+                <div class="grow-row">
+                  <div class="sh tone-cyan"><span class="sh-name">s</span><span class="sh-row">len <b class="is-changed">4</b></span><span class="sh-row">cap <b>4</b></span></div>
+                  <span class="sh-arrow" aria-hidden="true"></span>
+                  <div class="cells tone-cyan">
+                    <div class="cell is-on"><span class="cell-val">10</span><span class="cell-idx">0</span></div>
+                    <div class="cell is-on"><span class="cell-val">20</span><span class="cell-idx">1</span></div>
+                    <div class="cell is-on"><span class="cell-val">30</span><span class="cell-idx">2</span></div>
+                    <div class="cell is-on is-hot"><span class="cell-val">40</span><span class="cell-idx">3</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="step-text">
+              <h4>5. The bigger array has room again</h4>
+              <p>40 fits in the new array's spare slot, so this <code>append</code> is quick. This is why you must always write <code>s = append(s, …)</code>: after step 4, the old <code>s</code> pointed at an array that is no longer used.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="prose">
+          <p>Here is the same program for real, printing <code>len</code>, <code>cap</code> and the contents after each step:</p>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title">main.go</span>
+            <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/smevVKEwxJ2" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+          </div>
+          <pre data-hl="15"><code class="language-go">package main
+
+import "fmt"
+
+func main() {
+	s := make([]int, 0, 2)
+	fmt.Println(len(s), cap(s), s)
+
+	s = append(s, 10)
+	fmt.Println(len(s), cap(s), s)
+
+	s = append(s, 20)
+	fmt.Println(len(s), cap(s), s)
+
+	s = append(s, 30) // no room left: Go moves to a bigger array
+	fmt.Println(len(s), cap(s), s)
+
+	s = append(s, 40)
+	fmt.Println(len(s), cap(s), s)
+}</code></pre>
+          <div class="code-out"><div class="code-out-label">Output</div><pre>0 2 []
+1 2 [10]
+2 2 [10 20]
+3 4 [10 20 30]
+4 4 [10 20 30 40]</pre></div>
+        </div>
+
+        <div class="callout tip">
+          <div class="callout-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></div>
+          <div class="callout-body">
+            <span class="callout-title">Know the size? Say so up front</span>
+            <p>If you know roughly how many elements you'll add, give <code>make</code> that capacity: <code>make([]string, 0, 1000)</code>. Then <code>append</code> never has to move the data to a bigger array.</p>
+          </div>
+        </div>
+
+        <details class="deep-dive">
+          <summary><span class="dd-tag">Deep dive</span>How much bigger does the new array get?</summary>
+          <div class="deep-dive-body prose">
+            <p>The Go language specification doesn't promise any growth formula; it's a detail of the Go runtime and has changed between versions. This program appends 5,000 numbers to an empty slice and prints the capacity every time it changes:</p>
+            <div class="code">
+              <div class="code-head"><span class="code-title">main.go</span>
+                <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/678NlbAsCTW" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+              </div>
+              <pre><code class="language-go">package main
+
+import "fmt"
+
+func main() {
+	var s []int
+	last := cap(s)
+	for i := 0; i &lt; 5000; i++ {
+		s = append(s, i)
+		if cap(s) != last {
+			fmt.Printf("len %4d: cap %4d -&gt; %4d (x%.2f)\n", len(s), last, cap(s), float64(cap(s))/float64(max(last, 1)))
+			last = cap(s)
+		}
+	}
+}</code></pre>
+              <div class="code-out"><div class="code-out-label">Output</div><pre>len    1: cap    0 -&gt;    4 (x4.00)
+len    5: cap    4 -&gt;    8 (x2.00)
+len    9: cap    8 -&gt;   16 (x2.00)
+len   17: cap   16 -&gt;   32 (x2.00)
+len   33: cap   32 -&gt;   64 (x2.00)
+len   65: cap   64 -&gt;  128 (x2.00)
+len  129: cap  128 -&gt;  256 (x2.00)
+len  257: cap  256 -&gt;  512 (x2.00)
+len  513: cap  512 -&gt;  848 (x1.66)
+len  849: cap  848 -&gt; 1280 (x1.51)
+len 1281: cap 1280 -&gt; 1792 (x1.40)
+len 1793: cap 1792 -&gt; 2560 (x1.43)
+len 2561: cap 2560 -&gt; 3408 (x1.33)
+len 3409: cap 3408 -&gt; 5120 (x1.50)</pre></div>
+            </div>
+            <p>With Go 1.26, small slices double their capacity each time. After 256 elements the growth factor gets smaller, which avoids wasting lots of memory on very large slices. The exact numbers are also rounded to suit Go's memory allocator. Never write code that depends on a particular capacity.</p>
+          </div>
+        </details>
+
+        <h3 id="slicing">Slicing: a window onto the same array</h3>
+        <div class="prose">
+          <p>
+            You can take part of a slice with <code>s[low:high]</code>. The result starts at index
+            <code>low</code> and stops <em>just before</em> <code>high</code>. This is called
+            <strong>slicing</strong>, and it's where slices get interesting: the new slice is
+            <strong>not a copy</strong>. It's a window onto the same array, so both slices see the
+            same elements.
+          </p>
+          <p>Move the window and then write to it:</p>
+        </div>
+
+        <div class="viz" data-viz="slice-window">
+          <div class="viz-head"><span class="viz-title">Two slices, one array</span><span class="viz-hint">Change low and high, then write</span></div>
+          <div class="viz-stage">
+            <div class="sw">
+              <code class="sw-code" data-role="code">part := nums[1:4]</code>
+              <div class="sw-body">
+                <div class="sw-heads">
+                  <div class="sh tone-cyan"><span class="sh-name">nums</span><span class="sh-row">len <b>6</b></span><span class="sh-row">cap <b>6</b></span></div>
+                  <div class="sh tone-violet"><span class="sh-name">part</span><span class="sh-row">len <b data-role="plen">3</b></span><span class="sh-row">cap <b data-role="pcap">5</b></span></div>
+                </div>
+                <div class="sw-grid" data-role="grid"></div>
+              </div>
+              <div class="legend">
+                <span class="tone-violet"><i></i>in <code>part</code></span>
+                <span class="tone-violet"><i class="is-dashed"></i>spare capacity of <code>part</code></span>
+              </div>
+            </div>
+          </div>
+          <div class="viz-caption" data-role="caption"></div>
+          <div class="viz-controls">
+            <span class="sw-ctl">low
+              <button class="btn btn-sm" type="button" data-act="low-" aria-label="Decrease low">−</button>
+              <button class="btn btn-sm" type="button" data-act="low+" aria-label="Increase low">+</button>
+            </span>
+            <span class="sw-ctl">high
+              <button class="btn btn-sm" type="button" data-act="high-" aria-label="Decrease high">−</button>
+              <button class="btn btn-sm" type="button" data-act="high+" aria-label="Increase high">+</button>
+            </span>
+            <button class="btn btn-sm btn-accent" type="button" data-act="write"><code>part[0] = 99</code></button>
+            <span class="spacer"></span>
+            <button class="btn btn-sm btn-ghost" type="button" data-act="reset">Reset</button>
+          </div>
+        </div>
+
+        <div class="code">
+          <div class="code-head"><span class="code-title">main.go</span>
+            <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/YgMyOtXyWV2" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+          </div>
+          <pre data-hl="8,11"><code class="language-go">package main
+
+import "fmt"
+
+func main() {
+	nums := []int{10, 20, 30, 40, 50, 60}
+
+	part := nums[1:4] // elements at index 1, 2 and 3
+	fmt.Println(part, "len:", len(part), "cap:", cap(part))
+
+	part[0] = 99 // writes into the array that both slices share
+	fmt.Println("part:", part)
+	fmt.Println("nums:", nums)
+}</code></pre>
+          <div class="code-out"><div class="code-out-label">Output</div><pre>[20 30 40] len: 3 cap: 5
+part: [99 30 40]
+nums: [10 99 30 40 50 60]</pre></div>
+        </div>
+        <div class="prose">
+          <p>
+            <code>part</code> has length 3 (<code>4 - 1</code>) and capacity 5, because its window can
+            stretch from index 1 to the end of the array. Writing <code>part[0]</code> changed
+            <code>nums[1]</code>, because they are the same element.
+          </p>
+          <p>You can leave out either number. A missing <code>low</code> means "from the start", and a missing <code>high</code> means "to the end":</p>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title">main.go</span>
+            <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/kbOYZGGBUWD" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+          </div>
+          <pre><code class="language-go">package main
+
+import "fmt"
+
+func main() {
+	week := []string{"Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"}
+
+	fmt.Println(week[0:5]) // index 0 up to (not including) 5
+	fmt.Println(week[:2])  // leave out the start: from the beginning
+	fmt.Println(week[5:])  // leave out the end: all the way to the end
+}</code></pre>
+          <div class="code-out"><div class="code-out-label">Output</div><pre>[Mon Tue Wed Thu Fri]
+[Mon Tue]
+[Sat Sun]</pre></div>
+        </div>
+
+        <h3 id="copy">Making an independent copy</h3>
+        <div class="prose">
+          <p>
+            When you want a slice that <em>doesn't</em> share its array, copy the elements. The built-in
+            <code>copy(dst, src)</code> copies into a slice you've already made and returns how many
+            elements it copied. <code>slices.Clone</code> from the standard library does the whole job
+            in one call.
+          </p>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title">main.go</span>
+            <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/tyNukzgTkDp" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+          </div>
+          <pre data-hl="12-13,20"><code class="language-go">package main
+
+import (
+	"fmt"
+	"slices"
+)
+
+func main() {
+	original := []int{1, 2, 3}
+
+	// copy(dst, src) copies elements into a slice you made yourself.
+	clone := make([]int, len(original))
+	n := copy(clone, original)
+	clone[0] = 100
+	fmt.Println("copied", n, "elements")
+	fmt.Println("original:", original)
+	fmt.Println("clone:   ", clone)
+
+	// slices.Clone does the make + copy in one step.
+	another := slices.Clone(original)
+	another[2] = 300
+	fmt.Println("another: ", another)
+}</code></pre>
+          <div class="code-out"><div class="code-out-label">Output</div><pre>copied 3 elements
+original: [1 2 3]
+clone:    [100 2 3]
+another:  [1 2 300]</pre></div>
+        </div>
+
+        <h3 id="append-gotcha">The <code>append</code> surprise</h3>
+        <div class="prose">
+          <p>
+            Put the last few ideas together and you get the most famous slice gotcha. Two slices are made
+            by appending to the same <code>base</code>. What do you think this prints?
+          </p>
+        </div>
+        <div class="code predict" data-predict>
+          <div class="code-head"><span class="code-title">main.go</span>
+            <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/lNa35s5j591" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+          </div>
+          <pre data-hl="9-10"><code class="language-go">package main
+
+import "fmt"
+
+func main() {
+	base := make([]string, 0, 4)
+	base = append(base, "home", "docs")
+
+	work := append(base, "work")
+	games := append(base, "games")
+
+	fmt.Println(work)
+	fmt.Println(games)
+}</code></pre>
+          <div class="predict-actions"><span>Make a guess, then check.</span><button class="btn" data-reveal>Show output</button></div>
+          <div class="code-out"><div class="code-out-label">Output</div><pre>[home docs games]
+[home docs games]</pre></div>
+        </div>
+
+        <div class="prose">
+          <p>
+            Both lines print <code>games</code>. <code>base</code> has spare capacity, so neither
+            <code>append</code> needed a new array. Step through it:
+          </p>
+        </div>
+
+        <div class="stepper" data-stepper data-title="Why work changed">
+          <div class="step">
+            <div class="step-visual">
+              <div class="grow">
+                <code class="grow-code">base = append(base, "home", "docs")</code>
+                <div class="grow-row">
+                  <div class="sh-stack">
+                    <div class="sh tone-cyan"><span class="sh-name">base</span><span class="sh-row">len <b>2</b></span><span class="sh-row">cap <b>4</b></span></div>
+                  </div>
+                  <span class="sh-arrow" aria-hidden="true"></span>
+                  <div class="cells tone-cyan">
+                    <div class="cell is-on"><span class="cell-val">home</span><span class="cell-idx">0</span></div>
+                    <div class="cell is-on"><span class="cell-val">docs</span><span class="cell-idx">1</span></div>
+                    <div class="cell is-empty"><span class="cell-val">·</span><span class="cell-idx">2</span></div>
+                    <div class="cell is-empty"><span class="cell-val">·</span><span class="cell-idx">3</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="step-text">
+              <h4>1. <code>base</code> has two elements and two free slots</h4>
+              <p>The array underneath has room for 4, but <code>base</code> only uses the first 2.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-visual">
+              <div class="grow">
+                <code class="grow-code">work := append(base, "work")</code>
+                <div class="grow-row">
+                  <div class="sh-stack">
+                    <div class="sh tone-cyan"><span class="sh-name">base</span><span class="sh-row">len <b>2</b></span><span class="sh-row">cap <b>4</b></span></div>
+                    <div class="sh tone-green"><span class="sh-name">work</span><span class="sh-row">len <b>3</b></span><span class="sh-row">cap <b>4</b></span></div>
+                  </div>
+                  <span class="sh-arrow" aria-hidden="true"></span>
+                  <div class="cells tone-cyan">
+                    <div class="cell is-on"><span class="cell-val">home</span><span class="cell-idx">0</span></div>
+                    <div class="cell is-on"><span class="cell-val">docs</span><span class="cell-idx">1</span></div>
+                    <div class="cell is-on is-hot tone-green"><span class="cell-val">work</span><span class="cell-idx">2</span></div>
+                    <div class="cell is-empty"><span class="cell-val">·</span><span class="cell-idx">3</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="step-text">
+              <h4>2. "work" goes into the free slot</h4>
+              <p>There was room, so <code>append</code> wrote "work" into slot 2 of the <em>same</em> array. <code>work</code> is a slice of length 3 over that array. <code>base</code> still has length 2.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-visual">
+              <div class="grow">
+                <code class="grow-code">games := append(base, "games")</code>
+                <div class="grow-row">
+                  <div class="sh-stack">
+                    <div class="sh tone-cyan"><span class="sh-name">base</span><span class="sh-row">len <b>2</b></span><span class="sh-row">cap <b>4</b></span></div>
+                    <div class="sh tone-green"><span class="sh-name">work</span><span class="sh-row">len <b>3</b></span><span class="sh-row">cap <b>4</b></span></div>
+                    <div class="sh tone-coral"><span class="sh-name">games</span><span class="sh-row">len <b>3</b></span><span class="sh-row">cap <b>4</b></span></div>
+                  </div>
+                  <span class="sh-arrow" aria-hidden="true"></span>
+                  <div class="cells tone-cyan">
+                    <div class="cell is-on"><span class="cell-val">home</span><span class="cell-idx">0</span></div>
+                    <div class="cell is-on"><span class="cell-val">docs</span><span class="cell-idx">1</span></div>
+                    <div class="cell is-on is-hot tone-coral"><span class="cell-val">games</span><span class="cell-idx">2</span></div>
+                    <div class="cell is-empty"><span class="cell-val">·</span><span class="cell-idx">3</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="step-text">
+              <h4>3. "games" overwrites "work"</h4>
+              <p><code>base</code> still says "my length is 2", so this <code>append</code> also writes into slot 2, replacing "work". All three slices share one array, so <code>work</code> now reads <code>[home docs games]</code> too.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="prose">
+          <p>The fix is to give each new slice its own array, by cloning <code>base</code> before appending:</p>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title">main.go</span>
+            <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/olRK6kWa8vC" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+          </div>
+          <pre data-hl-good="12-13"><code class="language-go">package main
+
+import (
+	"fmt"
+	"slices"
+)
+
+func main() {
+	base := make([]string, 0, 4)
+	base = append(base, "home", "docs")
+
+	work := append(slices.Clone(base), "work")
+	games := append(slices.Clone(base), "games")
+
+	fmt.Println(work)
+	fmt.Println(games)
+}</code></pre>
+          <div class="code-out"><div class="code-out-label">Output</div><pre>[home docs work]
+[home docs games]</pre></div>
+        </div>
+
+        <div class="callout tip">
+          <div class="callout-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></div>
+          <div class="callout-body">
+            <span class="callout-title">A simple rule</span>
+            <p>Most of the time you write <code>s = append(s, x)</code> and keep using only the new <code>s</code>. That is always safe. Be careful when you append to one slice and then keep using the <em>original</em> as well: clone it first.</p>
+          </div>
+        </div>
+
+        <details class="deep-dive">
+          <summary><span class="dd-tag">Deep dive</span>Limiting capacity with <code>s[low:high:max]</code></summary>
+          <div class="deep-dive-body prose">
+            <p>A slice expression can take a third number: the index where the new slice's capacity ends. <code>base[:2:2]</code> gives a slice of length 2 <em>and</em> capacity 2, so any <code>append</code> to it has no spare room and must copy to a new array. Library code uses this to make sure callers can't overwrite each other's data.</p>
+            <div class="code">
+              <div class="code-head"><span class="code-title">main.go</span>
+                <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/n9w-JaWUC0U" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+              </div>
+              <pre data-hl="10"><code class="language-go">package main
+
+import "fmt"
+
+func main() {
+	base := make([]string, 0, 4)
+	base = append(base, "home", "docs")
+
+	// base[:2:2] means: elements 0 to 2, and capacity also ends at 2.
+	limited := base[:2:2]
+	fmt.Println(len(limited), cap(limited))
+
+	work := append(limited, "work") // no spare room: append must copy
+	games := append(limited, "games")
+	fmt.Println(work)
+	fmt.Println(games)
+}</code></pre>
+              <div class="code-out"><div class="code-out-label">Output</div><pre>2 2
+[home docs work]
+[home docs games]</pre></div>
+            </div>
+          </div>
+        </details>
+
+        <h3 id="nil-slices">nil slices and empty slices</h3>
+        <div class="prose">
+          <p>
+            A slice variable that you declare but never assign is <code>nil</code>: it has no array at all.
+            An empty literal like <code>[]int{}</code> is not <code>nil</code>, but it has no elements.
+          </p>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title">main.go</span>
+            <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/bK5lfOXJA_P" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+          </div>
+          <pre data-hl="6-7"><code class="language-go">package main
+
+import "fmt"
+
+func main() {
+	var a []int  // nil: no backing array at all
+	b := []int{} // empty, but not nil
+
+	fmt.Println(a, len(a), a == nil)
+	fmt.Println(b, len(b), b == nil)
+
+	a = append(a, 1) // append works fine on a nil slice
+	fmt.Println(a)
+}</code></pre>
+          <div class="code-out"><div class="code-out-label">Output</div><pre>[] 0 true
+[] 0 false
+[1]</pre></div>
+        </div>
+        <div class="prose">
+          <p>
+            In practice you can treat them the same: both have length 0, a <code>for</code> loop over
+            either runs zero times, and <code>append</code> works on both. To check whether a slice has
+            anything in it, write <code>len(s) == 0</code> rather than <code>s == nil</code>, so you
+            handle both cases.
+          </p>
+          <p>
+            One place you'll notice a difference is JSON, which you'll meet in the
+            <a href="rest-api.html">REST API lesson</a>: a nil slice is encoded as <code>null</code>,
+            and an empty slice as <code>[]</code>.
+          </p>
+        </div>
+
+        <h3 id="slices-package">Handy helpers in the <code>slices</code> package</h3>
+        <div class="prose">
+          <p>
+            The standard library's <code>slices</code> package has ready-made functions for the jobs you
+            do all the time, so you don't have to write the loops yourself:
+          </p>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title">main.go</span>
+            <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/FRnTwfoAO5F" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+          </div>
+          <pre><code class="language-go">package main
+
+import (
+	"fmt"
+	"slices"
+)
+
+func main() {
+	scores := []int{72, 95, 58, 81}
+
+	fmt.Println(slices.Contains(scores, 95)) // is 95 in there?
+	fmt.Println(slices.Index(scores, 58))    // where is 58? (-1 if missing)
+	fmt.Println(slices.Max(scores))          // the biggest value
+
+	slices.Sort(scores) // sorts in place, smallest first
+	fmt.Println(scores)
+
+	todo := []string{"wash up", "call Sam", "pay rent"}
+	todo = slices.Delete(todo, 1, 2) // remove index 1 (up to, not including, 2)
+	fmt.Println(todo)
+}</code></pre>
+          <div class="code-out"><div class="code-out-label">Output</div><pre>true
+2
+95
+[58 72 81 95]
+[wash up pay rent]</pre></div>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>Function</th><th>What it does</th></tr></thead>
+            <tbody>
+              <tr><td><code>slices.Contains(s, v)</code></td><td>Reports whether <code>v</code> is in <code>s</code>.</td></tr>
+              <tr><td><code>slices.Index(s, v)</code></td><td>Returns the index of the first <code>v</code>, or <code>-1</code> if it isn't there.</td></tr>
+              <tr><td><code>slices.Sort(s)</code></td><td>Sorts <code>s</code> in place, smallest first.</td></tr>
+              <tr><td><code>slices.Max(s)</code> / <code>slices.Min(s)</code></td><td>Returns the largest / smallest element. Panics if <code>s</code> is empty.</td></tr>
+              <tr><td><code>slices.Reverse(s)</code></td><td>Reverses <code>s</code> in place.</td></tr>
+              <tr><td><code>slices.Delete(s, i, j)</code></td><td>Removes <code>s[i:j]</code> and returns the shorter slice.</td></tr>
+              <tr><td><code>slices.Insert(s, i, v)</code></td><td>Inserts <code>v</code> at index <code>i</code> and returns the longer slice.</td></tr>
+              <tr><td><code>slices.Equal(a, b)</code></td><td>Reports whether two slices have the same length and elements.</td></tr>
+              <tr><td><code>slices.Clone(s)</code></td><td>Returns a copy with its own array.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="prose">
+          <p>
+            These functions work with slices of any element type. They are written with
+            <strong>generics</strong>, which you'll learn about in <a href="advanced.html#generics">lesson 9</a>.
+          </p>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <section class="lesson-section" id="range">
+        <h2>Looping with <code>for … range</code></h2>
+        <div class="prose">
+          <p>
+            You know the <code>for</code> loop from <a href="basics.html">lesson 2</a>. To visit every
+            element of a collection, Go has a shorter form: <code>for … range</code>. Each time round
+            the loop, <code>range</code> gives you two values: the <strong>index</strong> and a
+            <strong>copy of the element</strong> at that index.
+          </p>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title">main.go</span>
+            <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/XseU2pl1nlb" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+          </div>
+          <pre data-hl="8"><code class="language-go">package main
+
+import "fmt"
+
+func main() {
+	fruits := []string{"apple", "banana", "cherry"}
+
+	for i, fruit := range fruits {
+		fmt.Println(i, fruit)
+	}
+}</code></pre>
+          <div class="code-out"><div class="code-out-label">Output</div><pre>0 apple
+1 banana
+2 cherry</pre></div>
+        </div>
+
+        <div class="viz" data-viz="range-step" data-kind="slice">
+          <div class="viz-head"><span class="viz-title">Stepping through a slice</span><span class="viz-hint">One iteration at a time</span></div>
+          <div class="viz-stage"></div>
+          <div class="viz-caption" data-role="caption"></div>
+          <div class="viz-controls">
+            <button class="btn btn-sm btn-accent" type="button" data-act="next">Next iteration</button>
+            <button class="btn btn-sm" type="button" data-act="all">Run to the end</button>
+            <span class="spacer"></span>
+            <button class="btn btn-sm btn-ghost" type="button" data-act="reset">Reset</button>
+          </div>
+        </div>
+
+        <div class="prose">
+          <p>
+            Go doesn't allow unused variables, so if you only need one of the two values, say so. Use the
+            <span class="term" tabindex="0" data-def="The underscore _ is the blank identifier: a placeholder for a value you want to throw away.">blank identifier</span>
+            <code>_</code> to skip the index, or leave the second variable out to get only the index:
+          </p>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title">main.go</span>
+            <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/u3UfK-mT-ew" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+          </div>
+          <pre data-hl="10,16"><code class="language-go">package main
+
+import "fmt"
+
+func main() {
+	prices := []float64{2.50, 1.25, 4.00}
+
+	// Only need the values? Use _ for the index.
+	total := 0.0
+	for _, p := range prices {
+		total += p
+	}
+	fmt.Println("total:", total)
+
+	// Only need the index? Leave the second variable out.
+	for i := range prices {
+		fmt.Println("item", i)
+	}
+}</code></pre>
+          <div class="code-out"><div class="code-out-label">Output</div><pre>total: 7.75
+item 0
+item 1
+item 2</pre></div>
+        </div>
+
+        <h3 id="range-copy">The loop variable is a copy</h3>
+        <div class="prose">
+          <p>This one catches a lot of people. We try to double every price. What gets printed?</p>
+        </div>
+        <div class="code predict" data-predict>
+          <div class="code-head"><span class="code-title">main.go</span>
+            <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/bAVh-XCpK4S" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+          </div>
+          <pre data-hl-bad="9" data-hl-good="14"><code class="language-go">package main
+
+import "fmt"
+
+func main() {
+	prices := []float64{2.50, 1.25, 4.00}
+
+	for _, p := range prices {
+		p = p * 2 // changes the copy in p, not the slice
+	}
+	fmt.Println(prices)
+
+	for i := range prices {
+		prices[i] = prices[i] * 2 // changes the slice itself
+	}
+	fmt.Println(prices)
+}</code></pre>
+          <div class="predict-actions"><span>Make a guess, then check.</span><button class="btn" data-reveal>Show output</button></div>
+          <div class="code-out"><div class="code-out-label">Output</div><pre>[2.5 1.25 4]
+[5 2.5 8]</pre></div>
+        </div>
+        <div class="prose">
+          <p>
+            In the first loop, <code>p</code> is a copy of each price. Doubling the copy changes nothing
+            in the slice. To change the elements themselves, use the index: <code>prices[i] = …</code>.
+          </p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>You range over…</th><th>First value</th><th>Second value</th></tr></thead>
+            <tbody>
+              <tr><td>a slice or array</td><td>index</td><td>a copy of the element</td></tr>
+              <tr><td>a <a href="#maps">map</a></td><td>key</td><td>a copy of the value</td></tr>
+              <tr><td>a <a href="#strings">string</a></td><td>byte index where a character starts</td><td>the character, as a <code>rune</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="prose">
+          <p>You'll see the map and string versions in the next two sections.</p>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <section class="lesson-section" id="maps">
+        <h2>Maps: look up values by key</h2>
+        <div class="prose">
+          <p>
+            A slice finds things by <em>position</em>. Often you want to find them by <em>name</em>
+            instead: the price of a product, a friend's phone number, how many apples are in stock.
+            That's what a <strong>map</strong> is for. It stores pairs of a <strong>key</strong> and a
+            <strong>value</strong>, and finds the value for a key straight away, however many pairs it holds.
+          </p>
+        </div>
+        <div class="callout analogy">
+          <div class="callout-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.9 4.9 1.8-4.9 1.8L12 16.4l-1.8-4.9-4.9-1.8 4.9-1.8z"/><path d="M19 15l.8 2.2 2.2.8-2.2.8L19 21l-.8-2.2-2.2-.8 2.2-.8z"/></svg></div>
+          <div class="callout-body">
+            <span class="callout-title">A map works like a dictionary</span>
+            <p>You look up a word (the key) and get its definition (the value). You don't read the dictionary from the first page; you go straight to the word. Each word appears only once.</p>
+          </div>
+        </div>
+        <div class="prose">
+          <p>
+            The type <code>map[string]int</code> means "keys are strings, values are ints". Create a map
+            with a literal, then add, change, read and delete entries with square brackets:
+          </p>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title">main.go</span>
+            <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/J_foLan9_4v" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+          </div>
+          <pre data-hl="7,13-14,18"><code class="language-go">package main
+
+import "fmt"
+
+func main() {
+	// Stock levels in a small shop: fruit name → how many are left.
+	stock := map[string]int{
+		"apple":  5,
+		"banana": 12,
+		"pear":   0,
+	}
+
+	stock["kiwi"] = 7  // add a new key
+	stock["apple"] = 4 // update an existing key
+	fmt.Println(stock["banana"])
+	fmt.Println(len(stock))
+
+	delete(stock, "banana")
+	fmt.Println(stock)
+}</code></pre>
+          <div class="code-out"><div class="code-out-label">Output</div><pre>12
+4
+map[apple:4 kiwi:7 pear:0]</pre></div>
+        </div>
+        <div class="prose">
+          <p>
+            Notice that <code>fmt.Println</code> printed the keys in alphabetical order. That's
+            <code>fmt</code> being helpful when it prints a map; the map itself keeps no order, as you'll
+            see shortly. Try the operations yourself:
+          </p>
+        </div>
+
+        <div class="viz" data-viz="map-ops">
+          <div class="viz-head"><span class="viz-title">Working with a map</span><span class="viz-hint">Click an operation</span></div>
+          <div class="viz-stage">
+            <div class="mo">
+              <div class="mo-map">
+                <div class="mo-head"><code>stock</code><span>map[string]int</span></div>
+                <div class="mo-rows" data-role="rows"></div>
+              </div>
+              <div class="mo-out" aria-live="polite">
+                <div class="mo-out-label">Result</div>
+                <div class="mo-out-code" data-role="out-code">&nbsp;</div>
+                <div class="mo-out-val" data-role="out-val">Pick an operation below.</div>
+              </div>
+            </div>
+          </div>
+          <div class="viz-caption" data-role="caption">The map starts with three entries. Pears are sold out, so <code>"pear"</code> is in the map with the value 0.</div>
+          <div class="viz-controls mo-ops">
+            <button class="btn btn-sm" type="button" data-op="get:apple"><code>stock["apple"]</code></button>
+            <button class="btn btn-sm" type="button" data-op="get:kiwi"><code>stock["kiwi"]</code></button>
+            <button class="btn btn-sm" type="button" data-op="ok:kiwi"><code>n, ok := stock["kiwi"]</code></button>
+            <button class="btn btn-sm" type="button" data-op="ok:pear"><code>n, ok := stock["pear"]</code></button>
+            <button class="btn btn-sm" type="button" data-op="set:kiwi:7"><code>stock["kiwi"] = 7</code></button>
+            <button class="btn btn-sm" type="button" data-op="del:banana"><code>delete(stock, "banana")</code></button>
+            <button class="btn btn-sm" type="button" data-op="len"><code>len(stock)</code></button>
+            <span class="spacer"></span>
+            <button class="btn btn-sm btn-ghost" type="button" data-act="reset">Reset</button>
+          </div>
+        </div>
+
+        <h3 id="comma-ok">Missing keys and the comma-ok idiom</h3>
+        <div class="prose">
+          <p>
+            Reading a key that isn't in the map is not an error. You simply get the
+            <a href="basics.html">zero value</a> of the value type, which is <code>0</code> for an
+            <code>int</code>. That's convenient, but it means you can't tell "not in the map" apart from
+            "in the map with the value 0".
+          </p>
+          <p>
+            For that, read with two variables. The second one, conventionally called <code>ok</code>,
+            is <code>true</code> if the key was found. Go programmers call this the
+            <strong>comma-ok idiom</strong>.
+          </p>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title">main.go</span>
+            <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/0IJg-XH2XH3" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+          </div>
+          <pre data-hl="11,13,16"><code class="language-go">package main
+
+import "fmt"
+
+func main() {
+	stock := map[string]int{"apple": 5, "pear": 0}
+
+	fmt.Println(stock["mango"]) // mango isn't in the map at all
+	fmt.Println(stock["pear"])  // pear is in the map: sold out
+
+	n, ok := stock["mango"]
+	fmt.Println(n, ok)
+	n, ok = stock["pear"]
+	fmt.Println(n, ok)
+
+	if n, ok := stock["apple"]; ok {
+		fmt.Println("apples left:", n)
+	}
+}</code></pre>
+          <div class="code-out"><div class="code-out-label">Output</div><pre>0
+0
+0 false
+0 true
+apples left: 5</pre></div>
+        </div>
+        <div class="prose">
+          <p>
+            The last lines use an <code>if</code> with a short statement before the condition: the
+            lookup runs first, then <code>ok</code> is checked. The variables <code>n</code> and
+            <code>ok</code> only exist inside that <code>if</code>. You'll see this pattern all the time.
+          </p>
+        </div>
+
+        <h3 id="counting">Counting things with a map</h3>
+        <div class="prose">
+          <p>Because a missing key reads as 0, counting is one line. Here we count votes for dinner:</p>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title">main.go</span>
+            <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/t7SgRJa4PmO" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+          </div>
+          <pre data-hl="10"><code class="language-go">package main
+
+import "fmt"
+
+func main() {
+	votes := []string{"pizza", "tacos", "pizza", "sushi", "pizza", "tacos"}
+
+	counts := make(map[string]int)
+	for _, food := range votes {
+		counts[food]++ // a missing key starts at 0, so this just works
+	}
+	fmt.Println(counts)
+}</code></pre>
+          <div class="code-out"><div class="code-out-label">Output</div><pre>map[pizza:3 sushi:1 tacos:2]</pre></div>
+        </div>
+
+        <h3 id="map-order">The order of a map is not fixed</h3>
+        <div class="prose">
+          <p>
+            <code>for … range</code> works on maps too, giving you each key and its value. But a map has
+            <strong>no order</strong>. Go deliberately doesn't promise one, and the order can change from
+            one run of your program to the next.
+          </p>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title">main.go</span>
+            <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/hCW-j0xOzc2" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+          </div>
+          <pre data-hl="13"><code class="language-go">package main
+
+import "fmt"
+
+func main() {
+	capitals := map[string]string{
+		"France": "Paris",
+		"Japan":  "Tokyo",
+		"Kenya":  "Nairobi",
+		"Peru":   "Lima",
+	}
+
+	for country, city := range capitals {
+		fmt.Println(country, "→", city)
+	}
+}</code></pre>
+          <div class="code-out"><div class="code-out-label">Output</div><pre>France → Paris
+Japan → Tokyo
+Kenya → Nairobi
+Peru → Lima</pre></div>
+        </div>
+        <div class="prose">
+          <p>Here are two real runs of that same program on our machine:</p>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title is-shell">Terminal</span></div>
+          <pre><code class="language-sh">$ go run .
+France → Paris
+Japan → Tokyo
+Kenya → Nairobi
+Peru → Lima
+$ go run .
+Japan → Tokyo
+Kenya → Nairobi
+Peru → Lima
+France → Paris</code></pre>
+        </div>
+
+        <div class="viz" data-viz="range-step" data-kind="map">
+          <div class="viz-head"><span class="viz-title">Ranging over a map</span><span class="viz-hint">Reset and run again to see a different order</span></div>
+          <div class="viz-stage"></div>
+          <div class="viz-caption" data-role="caption"></div>
+          <div class="viz-controls">
+            <button class="btn btn-sm btn-accent" type="button" data-act="next">Next iteration</button>
+            <button class="btn btn-sm" type="button" data-act="all">Run to the end</button>
+            <span class="spacer"></span>
+            <button class="btn btn-sm btn-ghost" type="button" data-act="reset">Reset</button>
+          </div>
+        </div>
+
+        <div class="prose">
+          <p>When you need a predictable order, for example to print a report, collect the keys into a slice, sort it, and loop over the sorted keys:</p>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title">main.go</span>
+            <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/YVO89lFrklt" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+          </div>
+          <pre data-hl="18-21,24,27"><code class="language-go">package main
+
+import (
+	"fmt"
+	"maps"
+	"slices"
+)
+
+func main() {
+	capitals := map[string]string{
+		"France": "Paris",
+		"Japan":  "Tokyo",
+		"Kenya":  "Nairobi",
+		"Peru":   "Lima",
+	}
+
+	// 1. Collect the keys into a slice.
+	keys := make([]string, 0, len(capitals))
+	for country := range capitals {
+		keys = append(keys, country)
+	}
+
+	// 2. Sort the slice.
+	slices.Sort(keys)
+
+	// 3. Loop over the sorted keys.
+	for _, country := range keys {
+		fmt.Println(country, "→", capitals[country])
+	}
+
+	// Steps 1 and 2 in one line:
+	fmt.Println(slices.Sorted(maps.Keys(capitals)))
+}</code></pre>
+          <div class="code-out"><div class="code-out-label">Output</div><pre>France → Paris
+Japan → Tokyo
+Kenya → Nairobi
+Peru → Lima
+[France Japan Kenya Peru]</pre></div>
+        </div>
+        <div class="prose">
+          <p>
+            The last line does steps 1 and 2 at once: <code>maps.Keys</code> produces the keys one by one,
+            and <code>slices.Sorted</code> collects them into a sorted slice.
+          </p>
+        </div>
+
+        <h3 id="nil-map">Writing to a nil map panics</h3>
+        <div class="prose">
+          <p>
+            A map variable that's declared but never created is <code>nil</code>. Reading from it is fine
+            (every key is "missing"), but writing to it panics:
+          </p>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title is-error">main.go — panics</span>
+            <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/BuLgs0XjZMV" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+          </div>
+          <pre data-hl-bad="10"><code class="language-go">package main
+
+import "fmt"
+
+func main() {
+	var stock map[string]int // declared, but never made
+
+	fmt.Println(stock["apple"], len(stock)) // reading is fine
+
+	stock["apple"] = 5 // writing panics
+}</code></pre>
+          <div class="code-out is-error"><div class="code-out-label">Output and runtime panic (trimmed)</div><pre>0 0
+panic: assignment to entry in nil map
+
+goroutine 1 [running]:
+...</pre></div>
+        </div>
+        <div class="prose">
+          <p>Create the map before you write to it, with <code>make(map[string]int)</code> or a literal like <code>map[string]int{}</code>.</p>
+        </div>
+
+        <div class="callout note">
+          <div class="callout-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><circle cx="12" cy="7.5" r=".6" fill="currentColor"/></svg></div>
+          <div class="callout-body">
+            <span class="callout-title">Passing slices and maps to functions</span>
+            <p>When you pass a map or a slice to a function, the function works on the <em>same</em> entries or array as the caller, so changes it makes to them are visible afterwards. (Appending inside the function is different: as you saw, <code>append</code> can switch to a new array.) You'll see exactly why in the next lesson on <a href="core.html#pointers">pointers</a>.</p>
+            <div class="code">
+              <div class="code-head"><span class="code-title">main.go</span>
+                <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/yVPe2iz2YjQ" target="_blank" rel="noopener" aria-label="Run this example in the Go Playground"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run</span></a></div>
+              </div>
+              <pre><code class="language-go">package main
+
+import "fmt"
+
+func restock(stock map[string]int, fruit string) {
+	stock[fruit] += 10
+}
+
+func discount(prices []float64) {
+	for i := range prices {
+		prices[i] = prices[i] * 0.9
+	}
+}
+
+func main() {
+	stock := map[string]int{"apple": 5}
+	restock(stock, "apple")
+	fmt.Println(stock)
+
+	prices := []float64{10, 20}
+	discount(prices)
+	fmt.Println(prices)
+}</code></pre>
+              <div class="code-out"><div class="code-out-label">Output</div><pre>map[apple:15]
+[9 18]</pre></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <section class="lesson-section" id="strings">
+        <h2>Strings, bytes and runes</h2>
+        <div class="prose">
+          <p>
+            You've used strings since lesson 1. Under the hood, a Go string is a read-only sequence of
+            <strong>bytes</strong>. That has two consequences that surprise people coming from other
+            languages.
+          </p>
+        </div>
+
+        <h3 id="immutable">Strings can't be changed</h3>
+        <div class="prose">
+          <p>You can read the bytes of a string, but you can't change them:</p>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title is-error">main.go — does not compile</span>
+            <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/Rdwk902i4UJ" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+          </div>
+          <pre data-hl-bad="5"><code class="language-go">package main
+
+func main() {
+	word := "hello"
+	word[0] = 'H'
+}</code></pre>
+          <div class="code-out is-error"><div class="code-out-label">Compiler error</div><pre>./main.go:5:2: cannot assign to word[0] (neither addressable nor a map index expression)</pre></div>
+        </div>
+        <div class="prose">
+          <p>
+            Instead, you build a <em>new</em> string. Functions like <code>strings.ToUpper</code> never
+            change the string you give them; they return a new one.
+          </p>
+        </div>
+
+        <h3 id="utf8">Bytes, runes and UTF-8</h3>
+        <div class="prose">
+          <p>
+            Computers store text as numbers. Go stores strings using
+            <span class="term" tabindex="0" data-def="The most common way to store text as bytes. Plain English letters take 1 byte each; other characters take 2, 3 or 4 bytes.">UTF-8</span>,
+            where a plain English letter takes one byte but a letter like <em>è</em> takes two, and many
+            characters in other scripts take three or four. Go has a type for each idea:
+          </p>
+          <ul>
+            <li><code>byte</code> is one byte, a number from 0 to 255. (It's another name for <code>uint8</code>.)</li>
+            <li><code>rune</code> is one character, or more precisely one Unicode <span class="term" tabindex="0" data-def="The number Unicode gives to a character. For example, è is U+00E8.">code point</span>. (It's another name for <code>int32</code>.) Rune values are written in single quotes: <code>'è'</code>.</li>
+          </ul>
+          <p>So "how long is this string?" has two answers:</p>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title">main.go</span>
+            <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/_gTk7hZmdp0" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+          </div>
+          <pre data-hl="11-12"><code class="language-go">package main
+
+import (
+	"fmt"
+	"unicode/utf8"
+)
+
+func main() {
+	word := "crème"
+
+	fmt.Println(len(word))                    // bytes
+	fmt.Println(utf8.RuneCountInString(word)) // characters (runes)
+}</code></pre>
+          <div class="code-out"><div class="code-out-label">Output</div><pre>6
+5</pre></div>
+        </div>
+
+        <div class="viz" data-viz="utf8">
+          <div class="viz-head"><span class="viz-title">Characters vs bytes</span><span class="viz-hint">Click a character or a byte</span></div>
+          <div class="viz-stage">
+            <div class="u8">
+              <div class="u8-scroll"><div class="u8-grid" data-role="grid"></div></div>
+              <div class="u8-stats">
+                <span class="u8-stat"><code>len(s)</code><b data-role="nbytes">6</b> bytes</span>
+                <span class="u8-stat"><code>utf8.RuneCountInString(s)</code><b data-role="nrunes">5</b> runes</span>
+              </div>
+            </div>
+          </div>
+          <div class="viz-caption" data-role="caption"></div>
+          <div class="viz-controls">
+            <div class="seg" role="group" aria-label="Example word">
+              <button type="button" class="is-on" aria-pressed="true" data-word="crème">crème</button>
+              <button type="button" aria-pressed="false" data-word="Go">Go</button>
+              <button type="button" aria-pressed="false" data-word="日本">日本</button>
+            </div>
+            <label class="u8-input"><span>Try your own</span><input type="text" maxlength="8" data-role="input" placeholder="naïve" autocomplete="off" spellcheck="false"></label>
+          </div>
+        </div>
+
+        <div class="prose">
+          <p>
+            Indexing a string with <code>s[i]</code> gives you a single <strong>byte</strong>, not a
+            character. For <em>è</em> that's only half of it:
+          </p>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title">main.go</span>
+            <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/4qRI5_pQq3y" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+          </div>
+          <pre data-hl="10"><code class="language-go">package main
+
+import "fmt"
+
+func main() {
+	word := "crème"
+
+	fmt.Println(word[0])          // a byte: the number 99
+	fmt.Println(string(word[0]))  // that byte as text: "c"
+	fmt.Println(word[2], word[3]) // the two bytes that make up "è"
+	fmt.Println([]byte(word))     // every byte
+}</code></pre>
+          <div class="code-out"><div class="code-out-label">Output</div><pre>99
+c
+195 168
+[99 114 195 168 109 101]</pre></div>
+        </div>
+        <div class="prose">
+          <p>
+            <code>for … range</code> on a string is smarter: it decodes the UTF-8 for you and gives you one
+            <strong>rune</strong> at a time, together with the byte index where that rune starts. Watch
+            the index jump from 2 to 4, because <em>è</em> takes two bytes:
+          </p>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title">main.go</span>
+            <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/350dQLfCTpt" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+          </div>
+          <pre data-hl="8"><code class="language-go">package main
+
+import "fmt"
+
+func main() {
+	word := "crème"
+
+	for i, r := range word {
+		fmt.Printf("byte %d: %c\n", i, r)
+	}
+}</code></pre>
+          <div class="code-out"><div class="code-out-label">Output</div><pre>byte 0: c
+byte 1: r
+byte 2: è
+byte 4: m
+byte 5: e</pre></div>
+        </div>
+
+        <div class="viz" data-viz="range-step" data-kind="string">
+          <div class="viz-head"><span class="viz-title">Ranging over a string</span><span class="viz-hint">Watch <code>i</code> skip a byte</span></div>
+          <div class="viz-stage"></div>
+          <div class="viz-caption" data-role="caption"></div>
+          <div class="viz-controls">
+            <button class="btn btn-sm btn-accent" type="button" data-act="next">Next iteration</button>
+            <button class="btn btn-sm" type="button" data-act="all">Run to the end</button>
+            <span class="spacer"></span>
+            <button class="btn btn-sm btn-ghost" type="button" data-act="reset">Reset</button>
+          </div>
+        </div>
+
+        <div class="prose">
+          <p>If you need to work with characters by position, convert the string to a <code>[]rune</code> first. You get a slice with one element per character, which you can change and turn back into a string:</p>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title">main.go</span>
+            <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/AmE7OsbmTP0" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+          </div>
+          <pre data-hl="8,13"><code class="language-go">package main
+
+import "fmt"
+
+func main() {
+	word := "crème"
+
+	runes := []rune(word) // one element per character
+	fmt.Println(len(runes))
+	fmt.Println(string(runes[2])) // the third character
+
+	runes[0] = 'C'
+	fmt.Println(string(runes)) // back to a (new) string
+	fmt.Println(word)          // the original is unchanged
+}</code></pre>
+          <div class="code-out"><div class="code-out-label">Output</div><pre>5
+è
+Crème
+crème</pre></div>
+        </div>
+
+        <h3 id="strings-package">The <code>strings</code> package</h3>
+        <div class="prose">
+          <p>The <code>strings</code> package has the everyday tools for text. Here are the ones you'll reach for most, cleaning up a line of input:</p>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title">main.go</span>
+            <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/BZ3jicdPsuy" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+          </div>
+          <pre><code class="language-go">package main
+
+import (
+	"fmt"
+	"strings"
+)
+
+func main() {
+	line := "  milk, eggs, bread  "
+
+	clean := strings.TrimSpace(line)
+	fmt.Println(clean)
+	fmt.Println(strings.ToUpper(clean))
+	fmt.Println(strings.Contains(clean, "eggs"))
+	fmt.Println(strings.HasPrefix(clean, "milk"))
+	fmt.Println(strings.Index(clean, "bread"))
+
+	items := strings.Split(clean, ", ")
+	fmt.Println(len(items), items)
+	fmt.Println(strings.Join(items, " + "))
+	fmt.Println(strings.ReplaceAll(clean, ", ", " / "))
+}</code></pre>
+          <div class="code-out"><div class="code-out-label">Output</div><pre>milk, eggs, bread
+MILK, EGGS, BREAD
+true
+true
+12
+3 [milk eggs bread]
+milk + eggs + bread
+milk / eggs / bread</pre></div>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>Function</th><th>What it does</th></tr></thead>
+            <tbody>
+              <tr><td><code>strings.TrimSpace(s)</code></td><td>Removes spaces, tabs and newlines from both ends.</td></tr>
+              <tr><td><code>strings.ToUpper(s)</code> / <code>ToLower</code></td><td>Returns an upper- or lower-case copy.</td></tr>
+              <tr><td><code>strings.Contains(s, sub)</code></td><td>Reports whether <code>sub</code> appears in <code>s</code>.</td></tr>
+              <tr><td><code>strings.HasPrefix(s, p)</code> / <code>HasSuffix</code></td><td>Reports whether <code>s</code> starts / ends with <code>p</code>.</td></tr>
+              <tr><td><code>strings.Index(s, sub)</code></td><td>Byte index of the first <code>sub</code>, or <code>-1</code>.</td></tr>
+              <tr><td><code>strings.Split(s, sep)</code></td><td>Cuts <code>s</code> at every <code>sep</code> and returns a <code>[]string</code>.</td></tr>
+              <tr><td><code>strings.Join(parts, sep)</code></td><td>Glues a <code>[]string</code> together with <code>sep</code> between the parts.</td></tr>
+              <tr><td><code>strings.ReplaceAll(s, old, new)</code></td><td>Replaces every <code>old</code> with <code>new</code>.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 id="builder">Building a string piece by piece</h3>
+        <div class="prose">
+          <p>
+            Because strings can't change, every <code>s = s + "more"</code> creates a brand-new string and
+            copies everything into it. That's fine a few times, but in a long loop it gets slow. A
+            <code>strings.Builder</code> collects the pieces efficiently and gives you the finished string
+            at the end:
+          </p>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-title">main.go</span>
+            <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/9htmRYQjuCX" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+          </div>
+          <pre data-hl="11,14,16"><code class="language-go">package main
+
+import (
+	"fmt"
+	"strings"
+)
+
+func main() {
+	items := []string{"milk", "eggs", "bread"}
+
+	var b strings.Builder
+	b.WriteString("Shopping list:\n")
+	for i, item := range items {
+		b.WriteString(fmt.Sprintf("%d. %s\n", i+1, item))
+	}
+	fmt.Print(b.String())
+}</code></pre>
+          <div class="code-out"><div class="code-out-label">Output</div><pre>Shopping list:
+1. milk
+2. eggs
+3. bread</pre></div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <section class="lesson-section" id="choosing">
+        <h2>Which one should I use?</h2>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>You need…</th><th>Use</th><th>Example</th></tr></thead>
+            <tbody>
+              <tr><td>A list of things, in order, that may grow</td><td>a slice</td><td><code>[]string</code> for a to-do list</td></tr>
+              <tr><td>To find a value by a name or ID</td><td>a map</td><td><code>map[string]float64</code> for prices</td></tr>
+              <tr><td>To count things, or remember which ones you've seen</td><td>a map</td><td><code>map[string]int</code> for votes</td></tr>
+              <tr><td>An exact number of values that never changes</td><td>an array</td><td><code>[7]float64</code> for a week</td></tr>
+              <tr><td>Text</td><td>a string</td><td><code>"crème"</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="prose">
+          <p>When in doubt, start with a slice. It's the most common collection in Go code by far.</p>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <section class="lesson-section" id="check">
+        <h2>Check your understanding</h2>
+
+        <div class="quiz" data-quiz>
+          <span class="quiz-tag">Question 1 of 5</span>
+          <p class="quiz-q">What are <code>len(part)</code> and <code>cap(part)</code>?</p>
+          <div class="code"><div class="code-head"><span class="code-title">snippet</span></div>
+            <pre><code class="language-go">nums := []int{1, 2, 3, 4, 5}
+part := nums[1:3]</code></pre>
+          </div>
+          <div class="quiz-options">
+            <button class="quiz-option" data-why="The length is right (3 − 1 = 2), but the capacity runs from index 1 to the end of the array, not just to index 3.">2 and 2</button>
+            <button class="quiz-option" data-correct>2 and 4</button>
+            <button class="quiz-option" data-why="The high index is not included: nums[1:3] contains the elements at index 1 and 2 only.">3 and 4</button>
+          </div>
+          <div class="quiz-feedback">Length is <code>high − low</code> = 2. Capacity counts from <code>low</code> to the end of the array: 5 − 1 = 4.</div>
+        </div>
+
+        <div class="quiz" data-quiz>
+          <span class="quiz-tag">Question 2 of 5</span>
+          <p class="quiz-q">What does this print?</p>
+          <div class="code"><div class="code-head"><span class="code-title">snippet</span></div>
+            <pre><code class="language-go">a := [3]int{1, 2, 3}
+b := a
+b[0] = 9
+fmt.Println(a[0])</code></pre>
+          </div>
+          <div class="quiz-options">
+            <button class="quiz-option" data-correct><code>1</code></button>
+            <button class="quiz-option" data-why="That would be true for slices, which share an array. a and b are arrays, and assigning an array copies every element."><code>9</code></button>
+            <button class="quiz-option" data-why="Assigning one [3]int to another is allowed: they have exactly the same type.">It doesn't compile</button>
+          </div>
+          <div class="quiz-feedback"><code>b := a</code> copies the whole array, so changing <code>b</code> leaves <code>a</code> alone.</div>
+        </div>
+
+        <div class="quiz" data-quiz>
+          <span class="quiz-tag">Question 3 of 5</span>
+          <p class="quiz-q"><code>stock := map[string]int{"apple": 5}</code>. What is the value of <code>stock["kiwi"]</code>?</p>
+          <div class="quiz-options">
+            <button class="quiz-option" data-why="Reading a missing key never panics. Only writing to a nil map does.">The program panics</button>
+            <button class="quiz-option" data-correct><code>0</code></button>
+            <button class="quiz-option" data-why="The value type is int, and an int can't be nil. You get int's zero value."><code>nil</code></button>
+          </div>
+          <div class="quiz-feedback">A missing key gives the zero value of the value type. Use <code>n, ok := stock["kiwi"]</code> to find out whether the key was really there.</div>
+        </div>
+
+        <div class="quiz" data-quiz>
+          <span class="quiz-tag">Question 4 of 5</span>
+          <p class="quiz-q">What is <code>len("héllo")</code>?</p>
+          <div class="quiz-options">
+            <button class="quiz-option" data-why="That's the number of characters (runes). len counts bytes, and é takes two bytes in UTF-8."><code>5</code></button>
+            <button class="quiz-option" data-correct><code>6</code></button>
+            <button class="quiz-option" data-why="Only é needs more than one byte. h, l, l and o take one byte each."><code>10</code></button>
+          </div>
+          <div class="quiz-feedback"><code>len</code> counts bytes: four one-byte letters plus two bytes for <em>é</em>. <code>utf8.RuneCountInString</code> would give 5.</div>
+        </div>
+
+        <div class="quiz" data-quiz>
+          <span class="quiz-tag">Question 5 of 5</span>
+          <p class="quiz-q">Which line correctly adds <code>"tea"</code> to the slice <code>drinks</code>?</p>
+          <div class="quiz-options">
+            <button class="quiz-option" data-why="append returns the new slice and Go won't let you ignore it: this is a compile error."><code>append(drinks, "tea")</code></button>
+            <button class="quiz-option" data-why="There is no element at index len(drinks), so this panics with &quot;index out of range&quot;."><code>drinks[len(drinks)] = "tea"</code></button>
+            <button class="quiz-option" data-correct><code>drinks = append(drinks, "tea")</code></button>
+          </div>
+          <div class="quiz-feedback"><code>append</code> returns the updated slice, which may use a new, bigger array. Always store the result.</div>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="recap">
+        <div class="recap">
+          <h2 class="recap-title">Key takeaways</h2>
+          <ol>
+            <li>An <strong>array</strong> has a fixed length that is part of its type. Assigning an array copies every element.</li>
+            <li>A <strong>slice</strong> is a growable view of an array, with a length (<code>len</code>) and a capacity (<code>cap</code>). Add to it with <code>s = append(s, x)</code>.</li>
+            <li>When a slice is full, <code>append</code> moves the elements to a bigger array. When there's spare room, it writes into the existing one.</li>
+            <li>Slicing (<code>s[low:high]</code>) shares the array, so a change through one slice shows up in the other. Use <code>slices.Clone</code> or <code>copy</code> for an independent copy.</li>
+            <li>A <strong>map</strong> looks up values by key. Missing keys give the zero value; use <code>v, ok := m[k]</code> to tell the difference. Writing to a nil map panics.</li>
+            <li>Map iteration order is not fixed. Sort the keys when you need a stable order.</li>
+            <li>Strings are read-only UTF-8 bytes. <code>len</code> counts bytes, <code>s[i]</code> gives a byte, and <code>for … range</code> gives runes.</li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <section class="lesson-section" id="interview-questions">
+        <h2>Interview questions</h2>
+        <div class="prose">
+          <p>Questions about slices, maps and strings come up in almost every Go interview. Try answering each one before you open it.</p>
+        </div>
+        <div class="faq">
+          <details>
+            <summary>How is a slice different from an array? <span class="badge tone-green faq-level">Beginner</span></summary>
+            <div class="faq-body">
+              <p>An array has a fixed length that is part of its type: <code>[3]int</code> and <code>[4]int</code> are different types, and assigning an array copies all its elements. A slice (<code>[]int</code>) is a small descriptor that points into an underlying array and records a length and a capacity. Slices can grow with <code>append</code>, and copying a slice variable copies only the descriptor, so both copies share the same elements.</p>
+            </div>
+          </details>
+          <details>
+            <summary>What is the difference between <code>len</code> and <code>cap</code>? <span class="badge tone-green faq-level">Beginner</span></summary>
+            <div class="faq-body">
+              <p><code>len(s)</code> is the number of elements in the slice. <code>cap(s)</code> is the number of elements the underlying array can hold, counting from the slice's first element. <code>append</code> can add elements without allocating while <code>len &lt; cap</code>; once they're equal, it allocates a larger array and copies the elements over.</p>
+            </div>
+          </details>
+          <details>
+            <summary>What happens if you read from or write to a nil map? <span class="badge tone-green faq-level">Beginner</span></summary>
+            <div class="faq-body">
+              <p>Reading is safe: every key is missing, so you get the zero value of the value type, and <code>len</code> is 0. Writing panics with <code>assignment to entry in nil map</code>. Create the map with <code>make</code> or a literal before writing to it.</p>
+            </div>
+          </details>
+          <details>
+            <summary>Why can appending to one slice change another slice? <span class="badge tone-amber faq-level">Intermediate</span></summary>
+            <div class="faq-body">
+              <p><code>append</code> only allocates a new array when the slice has no spare capacity. If there is spare room, it writes into the existing array, and any other slice that shares that array sees the change. Two slices that print the same can behave differently because they have different capacities. To be safe, clone the slice (<code>slices.Clone</code>) or limit its capacity with a full slice expression before appending.</p>
+            </div>
+          </details>
+          <details>
+            <summary>Why is map iteration order random, and how do you print a map in a stable order? <span class="badge tone-amber faq-level">Intermediate</span></summary>
+            <div class="faq-body">
+              <p>The language specification says the iteration order of a map is not specified, and the runtime deliberately varies it so programs can't come to depend on an order that might change. For a stable order, collect the keys into a slice, sort it (for example with <code>slices.Sorted(maps.Keys(m))</code>), and loop over the sorted keys.</p>
+            </div>
+          </details>
+          <details>
+            <summary>What's the difference between indexing a string and ranging over it? <span class="badge tone-amber faq-level">Intermediate</span></summary>
+            <div class="faq-body">
+              <p><code>s[i]</code> returns the single byte at byte offset <code>i</code>, which may be only part of a multi-byte character. <code>for i, r := range s</code> decodes UTF-8 and yields each rune together with the byte offset where it starts, so the offsets can skip numbers. <code>len(s)</code> counts bytes; <code>utf8.RuneCountInString(s)</code> counts runes.</p>
+            </div>
+          </details>
+          <details>
+            <summary>Does changing the loop variable in <code>for … range</code> change the slice? <span class="badge tone-amber faq-level">Intermediate</span></summary>
+            <div class="faq-body">
+              <p>No. The second loop variable is a copy of the element, so assigning to it (or changing a field on it, if it's a struct) only changes the copy. To change the slice, assign through the index: <code>s[i] = …</code>.</p>
+            </div>
+          </details>
+          <details>
+            <summary>What's the difference between a nil slice and an empty slice? <span class="badge tone-amber faq-level">Intermediate</span></summary>
+            <div class="faq-body">
+              <p>A nil slice (<code>var s []int</code>) has no underlying array; an empty slice (<code>[]int{}</code>) has one, with zero elements. Both have length 0, can be ranged over and appended to, so most code should check <code>len(s) == 0</code>. They differ when compared with <code>nil</code> and when encoded as JSON (<code>null</code> versus <code>[]</code>).</p>
+            </div>
+          </details>
+          <details>
+            <summary>Which types can be used as map keys? <span class="badge tone-amber faq-level">Intermediate</span></summary>
+            <div class="faq-body">
+              <p>Any <em>comparable</em> type: one that works with <code>==</code>, such as strings, numbers, booleans, pointers, arrays and structs made of comparable fields. Slices, maps and functions can't be compared with <code>==</code>, so they can't be keys; <code>map[[]string]bool</code> fails with <code>invalid map key type []string</code>.</p>
+            </div>
+          </details>
+          <details>
+            <summary>How does a full slice expression <code>s[low:high:max]</code> help prevent bugs? <span class="badge tone-coral faq-level">Advanced</span></summary>
+            <div class="faq-body">
+              <p>It sets the new slice's capacity to <code>max − low</code>. With <code>s[:len(s):len(s)]</code> the capacity equals the length, so the next <code>append</code> must allocate a new array instead of writing into the caller's spare capacity. It's a cheap way to hand out a slice without letting the receiver overwrite elements beyond its length.</p>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <div data-pager></div>
+    </div>
+  </main>
+
+  <nav class="toc" data-toc aria-label="On this page"></nav>
+</div>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-about">
+      <a class="brand" href="index.html"><span class="brand-mark">Go</span><span class="brand-name">Learn Go, <span>Visually</span></span></a>
+      <p>A free, visual course that teaches Go from zero, with interactive diagrams and real, tested code.</p>
+    </div>
+    <div>
+      <h4>Learn the language</h4>
+      <ul>
+        <li><a href="start.html">Getting Started</a></li>
+        <li><a href="basics.html">Variables, Types &amp; Control Flow</a></li>
+        <li><a href="functions.html">Functions</a></li>
+        <li><a href="collections.html">Arrays, Slices &amp; Maps</a></li>
+        <li><a href="core.html">Structs, Pointers &amp; Methods</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Keep going</h4>
+      <ul>
+        <li><a href="interfaces.html">Interfaces</a></li>
+        <li><a href="errors.html">Error Handling</a></li>
+        <li><a href="concurrency.html">Goroutines &amp; Channels</a></li>
+        <li><a href="advanced.html">Generics, Context &amp; Testing</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Build &amp; practice</h4>
+      <ul>
+        <li><a href="rest-api.html">Build a REST API</a></li>
+        <li><a href="grpc-api.html">gRPC Services</a></li>
+        <li><a href="operators.html">Kubernetes Operators</a></li>
+        <li><a href="coding-interview.html">Practice Problems</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-note">
+    <span class="verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Every example on this page was compiled and run with Go 1.26 before publishing.</span>
+    <span>Made by <a href="https://github.com/r4rajat">Rajat Gupta</a> · Not affiliated with the Go project</span>
+  </div>
+</footer>
+
+<script src="assets/js/ui.js"></script>
+<script src="assets/js/collections.js"></script>
+</body>
+</html>

@@ -3,532 +3,630 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Advanced: Generics, Context &amp; Testing &mdash; Learn Go, Visually</title>
+<title>Generics, Context &amp; Testing — Learn Go, Visually</title>
 <meta name="description" content="Generic functions, context cancellation, and table-driven tests — explained with interactive visuals and real, verified Go code.">
+<meta name="theme-color" content="#00add8">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/lessons/advanced.css">
+<script src="assets/js/theme.js"></script>
 </head>
-<body>
+<body data-lesson="advanced">
+<a class="skip-link" href="#main">Skip to content</a>
 
 <header class="site-header">
-  <a class="brand" href="index.html"><span class="brand-badge">Go</span> <span>Learn Go, Visually</span></a>
-  <nav class="nav-links">
-    <a href="index.html">Home</a>
-    <a href="basics.html">Basics</a>
-    <a href="core.html">Core</a>
-    <a href="concurrency.html">Concurrency</a>
-    <a href="advanced.html" class="active">Advanced</a>
-    <a href="operators.html">Operators</a>
-    <a href="rest-api.html">REST APIs</a>
-    <a href="grpc-api.html">gRPC</a>
-    <a href="coding-interview.html">Coding Qs</a>
-    <button class="theme-toggle" data-theme-toggle aria-label="Toggle color theme"></button>
+  <button class="icon-btn menu-toggle" type="button" data-menu-toggle aria-label="Open lessons menu" aria-expanded="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+  </button>
+  <a class="brand" href="index.html"><span class="brand-mark">Go</span><span class="brand-name">Learn Go, <span>Visually</span></span></a>
+  <nav class="header-nav" aria-label="Main">
+    <a href="index.html#curriculum" class="active">Lessons</a>
+    <a href="rest-api.html">Build</a>
+    <a href="coding-interview.html">Practice</a>
   </nav>
+  <div class="header-actions">
+    <button class="search-trigger" type="button" data-search aria-label="Search lessons">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <span class="search-label">Search lessons</span><span class="kbd">Ctrl K</span>
+    </button>
+    <a class="icon-btn" href="https://github.com/r4rajat/learn-go-visually" target="_blank" rel="noopener" aria-label="Source code on GitHub">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>
+    </a>
+    <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Toggle color theme">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    </button>
+  </div>
+  <div class="progress-bar" aria-hidden="true"></div>
 </header>
 
-<main>
-  <div class="page-wide">
-    <span class="eyebrow">Advanced</span>
-    <h1>Generics, Context &amp; Testing</h1>
-    <p class="lede">
-      Three things you'll reach for constantly in real Go codebases, even though none of
-      them come up in a first "hello world." Every claim here was checked against a real
-      Go 1.26 toolchain and the official documentation before being written down.
-    </p>
+<div class="layout">
+  <aside class="sidebar" data-sidebar></aside>
 
-    <div style="display:flex; gap:0.6rem; flex-wrap:wrap; margin:1.5rem 0 2.5rem;">
-      <a class="btn btn-sm" href="#generics">Generics</a>
-      <a class="btn btn-sm" href="#context">Context</a>
-      <a class="btn btn-sm" href="#testing">Testing</a>
-      <a class="btn btn-sm" href="#interview-questions">Interview Questions</a>
-    </div>
+  <main class="lesson" id="main">
+    <div class="lesson-inner">
 
-    <!-- ============================================================ -->
-    <h2 id="generics">Generics</h2>
-    <p>
-      Since Go 1.18, a function or type can take <strong>type parameters</strong>, written
-      in square brackets, letting one definition work across multiple types safely (checked
-      at compile time) instead of writing near-duplicate functions per type or falling back
-      to <code>interface{}</code> and runtime type assertions.
-    </p>
-
-    <div class="viz" data-viz="generics-sub">
-      <div class="viz-stage">
-        <div class="gen-row">
-          <div class="gen-badge" data-role="type-badge">T = ?</div>
-          <span class="flow-arrow">&rarr;</span>
-          <div class="flow-fn" data-role="call">Max(a, b)</div>
-          <span class="flow-arrow">&rarr;</span>
-          <div class="obj-box" data-role="result">?</div>
+      <header class="lesson-hero">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html#curriculum">Lessons</a><span class="sep">/</span><span>Learn the language</span>
+        </nav>
+        <span class="eyebrow">Lesson 9 · Learn the language</span>
+        <h1>Generics, Context &amp; Testing</h1>
+        <p class="lead">
+          Three things you'll reach for constantly in real Go codebases, even though none of
+          them come up in a first "hello world." Every claim here was checked against a real
+          Go 1.26 toolchain and the official documentation before being written down.
+        </p>
+        <div class="lesson-meta">
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>About 25 minutes</span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20h20"/><path d="M5 20V10"/><path d="M12 20V4"/><path d="M19 20v-7"/></svg>Intermediate</span>
         </div>
-      </div>
-      <div class="viz-controls">
-        <button class="btn btn-primary" data-role="use-int">Call with int</button>
-        <button class="btn btn-primary" data-role="use-float">Call with float64</button>
-      </div>
-      <div class="viz-caption" data-role="caption">Pick a type to call Max with.</div>
-    </div>
 
-    <div class="code-panel">
-      <div class="code-panel-head">
-        <span class="code-panel-title">main.go</span>
-        <a class="btn btn-sm" href="https://go.dev/play/p/U99jZK7BuYw" target="_blank" rel="noopener">Open in Go Playground &rarr;</a>
-      </div>
-      <pre><code><span class="tok-kw">package</span> main
+        <div class="learn-box">
+          <p class="learn-box-title">In this lesson you'll learn</p>
+          <ul>
+            <li>Generic functions, generic types and custom constraints with <code>~</code></li>
+            <li>When to use the built-in <code>any</code> and <code>comparable</code> constraints</li>
+            <li>How <code>WithTimeout</code>, <code>WithCancel</code> and <code>WithValue</code> work</li>
+            <li>Why cancellation cascades down the context tree (and how to avoid leaks)</li>
+            <li>Table-driven tests, named subtests with <code>t.Run</code>, and <code>t.Helper()</code></li>
+            <li>Built-in benchmarks and fuzzing with <code>go test</code></li>
+          </ul>
+        </div>
+      </header>
 
-<span class="tok-kw">import</span> <span class="tok-str">"fmt"</span>
+      <!-- ============================================================ -->
+      <section class="lesson-section" id="generics">
+        <h2>Generics</h2>
+        <div class="prose">
+          <p>
+            Since Go 1.18, a function or type can take <strong>type parameters</strong>, written
+            in square brackets, letting one definition work across multiple types safely (checked
+            at compile time) instead of writing near-duplicate functions per type or falling back
+            to <code>interface{}</code> and runtime type assertions.
+          </p>
+        </div>
 
-<span class="tok-kw">func</span> Max[T <span class="tok-type">int</span> | <span class="tok-type">float64</span>](a, b T) T {
-	<span class="tok-kw">if</span> a &gt; b {
-		<span class="tok-kw">return</span> a
+        <div class="viz" data-viz="generics-sub">
+          <div class="viz-head">
+            <span class="viz-title">Generic type instantiation</span>
+            <span class="viz-hint">Pick a concrete type</span>
+          </div>
+          <div class="viz-stage">
+            <div class="gen-row">
+              <div class="gen-badge" data-role="type-badge">T = ?</div>
+              <span class="flow-arrow" aria-hidden="true">&rarr;</span>
+              <div class="flow-fn" data-role="call">Max(a, b)</div>
+              <span class="flow-arrow" aria-hidden="true">&rarr;</span>
+              <div class="obj-box" data-role="result">?</div>
+            </div>
+          </div>
+          <div class="viz-caption" data-role="caption">Pick a type to call <code>Max</code> with.</div>
+          <div class="viz-controls">
+            <button class="btn btn-sm btn-accent" type="button" data-role="use-int" aria-pressed="false">Call with int</button>
+            <button class="btn btn-sm btn-accent" type="button" data-role="use-float" aria-pressed="false">Call with float64</button>
+            <button class="btn btn-sm btn-ghost" type="button" data-role="reset" disabled>Reset</button>
+          </div>
+        </div>
+
+        <div class="code">
+          <div class="code-head">
+            <span class="code-title">main.go</span>
+            <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/U99jZK7BuYw" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+          </div>
+          <pre><code class="language-go">package main
+
+import "fmt"
+
+func Max[T int | float64](a, b T) T {
+	if a &gt; b {
+		return a
 	}
-	<span class="tok-kw">return</span> b
+	return b
 }
 
-<span class="tok-kw">func</span> main() {
+func main() {
 	fmt.Println(Max(3, 7))
 	fmt.Println(Max(2.5, 1.1))
 }</code></pre>
-      <div class="code-output show">7
-2.5</div>
-    </div>
+          <div class="code-out"><div class="code-out-label">Output</div><pre>7
+2.5</pre></div>
+        </div>
 
-    <p>
-      <code>[T int | float64]</code> is a <strong>type constraint</strong>: <code>T</code>
-      can be instantiated as <code>int</code> or <code>float64</code>, and the compiler
-      checks every call. Two predeclared constraints come up constantly:
-      <code>any</code> (an alias for <code>interface{}</code> &mdash; any type at all) and
-      <code>comparable</code> (any type that supports <code>==</code> and <code>!=</code>,
-      which is exactly what's required for, say, a generic function that uses its
-      arguments as map keys).
-    </p>
+        <div class="prose">
+          <p>
+            <code>[T int | float64]</code> is a <strong>type constraint</strong>: <code>T</code>
+            can be instantiated as <code>int</code> or <code>float64</code>, and the compiler
+            checks every call. Two predeclared constraints come up constantly:
+            <code>any</code> (an alias for <code>interface{}</code> &mdash; any type at all) and
+            <code>comparable</code> (any type that supports <code>==</code> and <code>!=</code>,
+            which is exactly what's required for, say, a generic function that uses its
+            arguments as map keys).
+          </p>
+        </div>
 
-    <h3 style="margin-top:2em;">Generic types: beyond functions</h3>
-    <p>
-      Type parameters work on <strong>types</strong> too, not just functions. This lets you
-      write data structures once and use them with any element type &mdash; no
-      <code>interface{}</code>, no type assertions, full compile-time safety:
-    </p>
+        <h3 id="generic-types">Generic types: beyond functions</h3>
+        <div class="prose">
+          <p>
+            Type parameters work on <strong>types</strong> too, not just functions. This lets you
+            write data structures once and use them with any element type &mdash; no
+            <code>interface{}</code>, no type assertions, full compile-time safety:
+          </p>
+        </div>
 
-    <div class="code-panel">
-      <div class="code-panel-head">
-        <span class="code-panel-title">main.go</span>
-        <a class="btn btn-sm" href="https://go.dev/play/p/j2QxptIEFHU" target="_blank" rel="noopener">Open in Go Playground &rarr;</a>
-      </div>
-      <pre><code><span class="tok-kw">package</span> main
+        <div class="code">
+          <div class="code-head">
+            <span class="code-title">main.go</span>
+            <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/j2QxptIEFHU" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+          </div>
+          <pre><code class="language-go">package main
 
-<span class="tok-kw">import</span> <span class="tok-str">"fmt"</span>
+import "fmt"
 
-<span class="tok-kw">type</span> Stack[T <span class="tok-type">any</span>] <span class="tok-kw">struct</span> {
+type Stack[T any] struct {
 	items []T
 }
 
-<span class="tok-kw">func</span> (s *Stack[T]) Push(v T) {
+func (s *Stack[T]) Push(v T) {
 	s.items = append(s.items, v)
 }
 
-<span class="tok-kw">func</span> (s *Stack[T]) Pop() (T, <span class="tok-type">bool</span>) {
-	<span class="tok-kw">if</span> len(s.items) == 0 {
-		<span class="tok-kw">var</span> zero T
-		<span class="tok-kw">return</span> zero, <span class="tok-kw">false</span>
+func (s *Stack[T]) Pop() (T, bool) {
+	if len(s.items) == 0 {
+		var zero T
+		return zero, false
 	}
 	v := s.items[len(s.items)-1]
 	s.items = s.items[:len(s.items)-1]
-	<span class="tok-kw">return</span> v, <span class="tok-kw">true</span>
+	return v, true
 }
 
-<span class="tok-kw">func</span> main() {
-	<span class="tok-kw">var</span> ints Stack[<span class="tok-type">int</span>]
+func main() {
+	var ints Stack[int]
 	ints.Push(10)
 	ints.Push(20)
 	v, ok := ints.Pop()
 	fmt.Println(v, ok)
 
-	<span class="tok-kw">var</span> strs Stack[<span class="tok-type">string</span>]
-	strs.Push(<span class="tok-str">"hello"</span>)
-	strs.Push(<span class="tok-str">"world"</span>)
+	var strs Stack[string]
+	strs.Push("hello")
+	strs.Push("world")
 	s, ok := strs.Pop()
 	fmt.Println(s, ok)
 }</code></pre>
-      <div class="code-output show">20 true
-world true</div>
-    </div>
+          <div class="code-out"><div class="code-out-label">Output</div><pre>20 true
+world true</pre></div>
+        </div>
 
-    <div class="callout callout-tip">
-      <div class="callout-title">The zero-value return pattern</div>
-      <p>
-        When <code>Pop</code> finds an empty stack, it needs to return <em>something</em>
-        for the <code>T</code> return value. The idiom <code>var zero T</code> returns the
-        <strong>zero value</strong> of whatever type <code>T</code> is &mdash; <code>0</code>
-        for <code>int</code>, <code>""</code> for <code>string</code>, <code>nil</code> for
-        pointers, etc. The caller checks the <code>bool</code> to know if the value is
-        meaningful.
-      </p>
-    </div>
+        <div class="callout tip">
+          <div class="callout-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></div>
+          <div class="callout-body">
+            <span class="callout-title">The zero-value return pattern</span>
+            <p>
+              When <code>Pop</code> finds an empty stack, it needs to return <em>something</em>
+              for the <code>T</code> return value. The idiom <code>var zero T</code> returns the
+              <strong>zero value</strong> of whatever type <code>T</code> is &mdash; <code>0</code>
+              for <code>int</code>, <code>""</code> for <code>string</code>, <code>nil</code> for
+              pointers, etc. The caller checks the <code>bool</code> to know if the value is
+              meaningful.
+            </p>
+          </div>
+        </div>
 
-    <h3 style="margin-top:2em;">Custom constraints with <code>~</code></h3>
-    <p>
-      You can define your own constraints as interfaces. The <code>~</code> operator means
-      "any type whose <strong>underlying type</strong> is this" &mdash; so
-      <code>~int</code> matches <code>int</code> <em>and</em> any custom type defined as
-      <code>type MyInt int</code>:
-    </p>
+        <h3 id="custom-constraints">Custom constraints with <code>~</code></h3>
+        <div class="prose">
+          <p>
+            You can define your own constraints as interfaces. The <code>~</code> operator means
+            "any type whose <strong>underlying type</strong> is this" &mdash; so
+            <code>~int</code> matches <code>int</code> <em>and</em> any custom type defined as
+            <code>type MyInt int</code>:
+          </p>
+        </div>
 
-    <div class="code-panel">
-      <div class="code-panel-head">
-        <span class="code-panel-title">main.go</span>
-        <a class="btn btn-sm" href="https://go.dev/play/p/mw1Y-12gVUV" target="_blank" rel="noopener">Open in Go Playground &rarr;</a>
-      </div>
-      <pre><code><span class="tok-kw">package</span> main
+        <div class="code">
+          <div class="code-head">
+            <span class="code-title">main.go</span>
+            <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/mw1Y-12gVUV" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+          </div>
+          <pre><code class="language-go">package main
 
-<span class="tok-kw">import</span> <span class="tok-str">"fmt"</span>
+import "fmt"
 
-<span class="tok-kw">type</span> Signed <span class="tok-kw">interface</span> {
-	~<span class="tok-type">int</span> | ~<span class="tok-type">int8</span> | ~<span class="tok-type">int16</span> | ~<span class="tok-type">int32</span> | ~<span class="tok-type">int64</span>
+type Signed interface {
+	~int | ~int8 | ~int16 | ~int32 | ~int64
 }
 
-<span class="tok-kw">type</span> MyInt <span class="tok-type">int</span>
+type MyInt int
 
-<span class="tok-kw">func</span> Abs[T Signed](n T) T {
-	<span class="tok-kw">if</span> n &lt; 0 {
-		<span class="tok-kw">return</span> -n
+func Abs[T Signed](n T) T {
+	if n &lt; 0 {
+		return -n
 	}
-	<span class="tok-kw">return</span> n
+	return n
 }
 
-<span class="tok-kw">func</span> main() {
+func main() {
 	fmt.Println(Abs(-7))
 	fmt.Println(Abs(MyInt(-42)))
 }</code></pre>
-      <div class="code-output show">7
-42</div>
-    </div>
+          <div class="code-out"><div class="code-out-label">Output</div><pre>7
+42</pre></div>
+        </div>
 
-    <div class="callout callout-tip">
-      <div class="callout-title"><code>~int</code> vs <code>int</code> in constraints</div>
-      <p>
-        Without <code>~</code>, a constraint <code>int | string</code> only matches the
-        <em>exact</em> types <code>int</code> and <code>string</code>. With
-        <code>~int</code>, it also matches <code>type Miles int</code> or
-        <code>type UserID int</code> &mdash; any type whose underlying representation is
-        <code>int</code>. Use <code>~</code> when you want to accept custom types that
-        are <em>based on</em> a primitive, which is most of the time in real code.
-      </p>
-    </div>
-
-    <h3 style="margin-top:2em;"><code>comparable</code> in practice</h3>
-    <p>
-      The built-in <code>comparable</code> constraint accepts any type that supports
-      <code>==</code> and <code>!=</code> &mdash; which includes all basic types, structs
-      (if all fields are comparable), and pointers, but <em>not</em> slices, maps, or
-      functions. This is exactly what you need for a generic <code>Contains</code>
-      function:
-    </p>
-
-    <div class="code-panel">
-      <div class="code-panel-head">
-        <span class="code-panel-title">main.go</span>
-        <a class="btn btn-sm" href="https://go.dev/play/p/skUhjCSUfNS" target="_blank" rel="noopener">Open in Go Playground &rarr;</a>
-      </div>
-      <pre><code><span class="tok-kw">package</span> main
-
-<span class="tok-kw">import</span> <span class="tok-str">"fmt"</span>
-
-<span class="tok-kw">func</span> Contains[T <span class="tok-type">comparable</span>](s []T, target T) <span class="tok-type">bool</span> {
-	<span class="tok-kw">for</span> _, v := <span class="tok-kw">range</span> s {
-		<span class="tok-kw">if</span> v == target {
-			<span class="tok-kw">return</span> <span class="tok-kw">true</span>
-		}
-	}
-	<span class="tok-kw">return</span> <span class="tok-kw">false</span>
-}
-
-<span class="tok-kw">func</span> main() {
-	fmt.Println(Contains([]<span class="tok-type">int</span>{1, 2, 3}, 2))
-	fmt.Println(Contains([]<span class="tok-type">string</span>{<span class="tok-str">"a"</span>, <span class="tok-str">"b"</span>}, <span class="tok-str">"c"</span>))
-}</code></pre>
-      <div class="code-output show">true
-false</div>
-    </div>
-
-    <!-- ============================================================ -->
-    <h2 id="context">Context</h2>
-    <p>
-      <code>context.Context</code> carries cancellation signals (and deadlines, and
-      request-scoped values) across API boundaries and between goroutines.
-      <code>WithCancel</code>, <code>WithTimeout</code>, and <code>WithDeadline</code> each
-      derive a new context from a parent &mdash; and cancelling a parent cancels
-      <strong>everything</strong> derived from it, all the way down.
-    </p>
-
-    <div class="viz" data-viz="ctx-tree">
-      <div class="viz-stage">
-        <div class="ctx-tree">
-          <div class="ctx-node" data-role="parent">ctx (parent, WithTimeout)</div>
-          <div class="ctx-line"></div>
-          <div class="ctx-children">
-            <div class="ctx-branch"><div class="ctx-line"></div><div class="ctx-node" data-role="child">derived ctx A</div></div>
-            <div class="ctx-branch"><div class="ctx-line"></div><div class="ctx-node" data-role="child">derived ctx B</div></div>
+        <div class="callout tip">
+          <div class="callout-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></div>
+          <div class="callout-body">
+            <span class="callout-title"><code>~int</code> vs <code>int</code> in constraints</span>
+            <p>
+              Without <code>~</code>, a constraint <code>int | string</code> only matches the
+              <em>exact</em> types <code>int</code> and <code>string</code>. With
+              <code>~int</code>, it also matches <code>type Miles int</code> or
+              <code>type UserID int</code> &mdash; any type whose underlying representation is
+              <code>int</code>. Use <code>~</code> when you want to accept custom types that
+              are <em>based on</em> a primitive, which is most of the time in real code.
+            </p>
           </div>
         </div>
-      </div>
-      <div class="viz-controls"><button class="btn btn-primary" data-role="cancel">Cancel parent</button></div>
-      <div class="viz-caption" data-role="caption">Click to cancel the parent and watch cancellation propagate down.</div>
-    </div>
 
-    <div class="code-panel">
-      <div class="code-panel-head">
-        <span class="code-panel-title">main.go</span>
-        <a class="btn btn-sm" href="https://go.dev/play/p/H_UtnYrKc72" target="_blank" rel="noopener">Open in Go Playground &rarr;</a>
-      </div>
-      <pre><code><span class="tok-kw">package</span> main
+        <h3 id="comparable"><code>comparable</code> in practice</h3>
+        <div class="prose">
+          <p>
+            The built-in <code>comparable</code> constraint accepts any type that supports
+            <code>==</code> and <code>!=</code> &mdash; which includes all basic types, structs
+            (if all fields are comparable), and pointers, but <em>not</em> slices, maps, or
+            functions. This is exactly what you need for a generic <code>Contains</code>
+            function:
+          </p>
+        </div>
 
-<span class="tok-kw">import</span> (
-	<span class="tok-str">"context"</span>
-	<span class="tok-str">"fmt"</span>
-	<span class="tok-str">"time"</span>
+        <div class="code">
+          <div class="code-head">
+            <span class="code-title">main.go</span>
+            <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/skUhjCSUfNS" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+          </div>
+          <pre><code class="language-go">package main
+
+import "fmt"
+
+func Contains[T comparable](s []T, target T) bool {
+	for _, v := range s {
+		if v == target {
+			return true
+		}
+	}
+	return false
+}
+
+func main() {
+	fmt.Println(Contains([]int{1, 2, 3}, 2))
+	fmt.Println(Contains([]string{"a", "b"}, "c"))
+}</code></pre>
+          <div class="code-out"><div class="code-out-label">Output</div><pre>true
+false</pre></div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <section class="lesson-section" id="context">
+        <h2>Context</h2>
+        <div class="prose">
+          <p>
+            <code>context.Context</code> carries cancellation signals (and deadlines, and
+            request-scoped values) across API boundaries and between goroutines.
+            <code>WithCancel</code>, <code>WithTimeout</code>, and <code>WithDeadline</code> each
+            derive a new context from a parent &mdash; and cancelling a parent cancels
+            <strong>everything</strong> derived from it, all the way down.
+          </p>
+        </div>
+
+        <div class="viz" data-viz="ctx-tree">
+          <div class="viz-head">
+            <span class="viz-title">Context Tree · Cancellation cascade</span>
+            <span class="viz-hint">Parent cancels all descendants</span>
+          </div>
+          <div class="viz-stage">
+            <div class="ctx-tree">
+              <div class="ctx-node" data-role="parent">ctx (parent, WithTimeout)</div>
+              <div class="ctx-line" data-role="parent-line"></div>
+              <div class="ctx-children" data-role="children">
+                <div class="ctx-branch">
+                  <div class="ctx-line" data-role="child-line"></div>
+                  <div class="ctx-node" data-role="child">derived ctx A</div>
+                </div>
+                <div class="ctx-branch">
+                  <div class="ctx-line" data-role="child-line"></div>
+                  <div class="ctx-node" data-role="child">derived ctx B</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="viz-caption" data-role="caption">Click <strong>Cancel parent</strong> to watch cancellation propagate down.</div>
+          <div class="viz-controls">
+            <button class="btn btn-sm btn-accent" type="button" data-role="cancel">Cancel parent</button>
+            <button class="btn btn-sm btn-ghost" type="button" data-role="reset" disabled>Reset</button>
+          </div>
+        </div>
+
+        <div class="code">
+          <div class="code-head">
+            <span class="code-title">main.go</span>
+            <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/H_UtnYrKc72" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+          </div>
+          <pre><code class="language-go">package main
+
+import (
+	"context"
+	"fmt"
+	"time"
 )
 
-<span class="tok-kw">func</span> main() {
+func main() {
 	ctx, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)
-	<span class="tok-kw">defer</span> cancel()
+	defer cancel()
 
-	<span class="tok-kw">select</span> {
-	<span class="tok-kw">case</span> &lt;-time.After(300 * time.Millisecond):
-		fmt.Println(<span class="tok-str">"work finished"</span>)
-	<span class="tok-kw">case</span> &lt;-ctx.Done():
-		fmt.Println(<span class="tok-str">"cancelled:"</span>, ctx.Err())
+	select {
+	case &lt;-time.After(300 * time.Millisecond):
+		fmt.Println("work finished")
+	case &lt;-ctx.Done():
+		fmt.Println("cancelled:", ctx.Err())
 	}
 }</code></pre>
-      <div class="code-output show">cancelled: context deadline exceeded</div>
-    </div>
+          <div class="code-out"><div class="code-out-label">Output</div><pre>cancelled: context deadline exceeded</pre></div>
+        </div>
 
-    <p>
-      The simulated work takes 300ms, but the context's timeout fires at 100ms, so
-      <code>ctx.Done()</code> is the case that's ready first. <code>ctx.Err()</code> then
-      reports exactly why: the exported sentinel error <code>context.DeadlineExceeded</code>,
-      whose message is the <code>"context deadline exceeded"</code> text printed above. Always call the
-      <code>cancel</code> function returned alongside a context (typically via
-      <code>defer</code>) even when it isn't the reason you stopped &mdash; it releases
-      resources associated with the context immediately instead of waiting for the
-      deadline.
-    </p>
+        <div class="prose">
+          <p>
+            The simulated work takes 300ms, but the context's timeout fires at 100ms, so
+            <code>ctx.Done()</code> is the case that's ready first. <code>ctx.Err()</code> then
+            reports exactly why: the exported sentinel error <code>context.DeadlineExceeded</code>,
+            whose message is the <code>"context deadline exceeded"</code> text printed above. Always call the
+            <code>cancel</code> function returned alongside a context (typically via
+            <code>defer</code>) even when it isn't the reason you stopped &mdash; it releases
+            resources associated with the context immediately instead of waiting for the
+            deadline.
+          </p>
+        </div>
 
-    <h3 style="margin-top:2em;"><code>WithCancel</code>: explicit manual cancellation</h3>
-    <p>
-      <code>WithTimeout</code> and <code>WithDeadline</code> cancel automatically after a
-      duration. <code>WithCancel</code> gives you a cancel function you call
-      <strong>yourself</strong> &mdash; useful when cancellation depends on program logic
-      rather than a timer:
-    </p>
+        <h3 id="with-cancel"><code>WithCancel</code>: explicit manual cancellation</h3>
+        <div class="prose">
+          <p>
+            <code>WithTimeout</code> and <code>WithDeadline</code> cancel automatically after a
+            duration. <code>WithCancel</code> gives you a cancel function you call
+            <strong>yourself</strong> &mdash; useful when cancellation depends on program logic
+            rather than a timer:
+          </p>
+        </div>
 
-    <div class="code-panel">
-      <div class="code-panel-head">
-        <span class="code-panel-title">main.go</span>
-        <a class="btn btn-sm" href="https://go.dev/play/p/eCi-t3XSRZ-" target="_blank" rel="noopener">Open in Go Playground &rarr;</a>
-      </div>
-      <pre><code><span class="tok-kw">package</span> main
+        <div class="code">
+          <div class="code-head">
+            <span class="code-title">main.go</span>
+            <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/eCi-t3XSRZ-" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+          </div>
+          <pre><code class="language-go">package main
 
-<span class="tok-kw">import</span> (
-	<span class="tok-str">"context"</span>
-	<span class="tok-str">"fmt"</span>
-	<span class="tok-str">"sync"</span>
+import (
+	"context"
+	"fmt"
+	"sync"
 )
 
-<span class="tok-kw">func</span> worker(ctx context.Context, wg *sync.WaitGroup) {
-	<span class="tok-kw">defer</span> wg.Done()
+func worker(ctx context.Context, wg *sync.WaitGroup) {
+	defer wg.Done()
 	&lt;-ctx.Done()
-	fmt.Println(<span class="tok-str">"worker stopped:"</span>, ctx.Err())
+	fmt.Println("worker stopped:", ctx.Err())
 }
 
-<span class="tok-kw">func</span> main() {
+func main() {
 	ctx, cancel := context.WithCancel(context.Background())
-	<span class="tok-kw">var</span> wg sync.WaitGroup
+	var wg sync.WaitGroup
 
 	wg.Add(1)
-	<span class="tok-kw">go</span> worker(ctx, &amp;wg)
+	go worker(ctx, &amp;wg)
 
-	cancel() <span class="tok-com">// signal the worker to stop</span>
+	cancel() // signal the worker to stop
 	wg.Wait()
 }</code></pre>
-      <div class="code-output show">worker stopped: context canceled</div>
-    </div>
+          <div class="code-out"><div class="code-out-label">Output</div><pre>worker stopped: context canceled</pre></div>
+        </div>
 
-    <div class="callout callout-tip">
-      <div class="callout-title"><code>context.Canceled</code> vs <code>context.DeadlineExceeded</code></div>
-      <p>
-        <code>ctx.Err()</code> returns one of two sentinel errors: <code>context.Canceled</code>
-        when you call <code>cancel()</code> manually, or <code>context.DeadlineExceeded</code>
-        when the deadline/timeout fires. Both close the <code>Done()</code> channel, but
-        callers often need to distinguish <em>why</em> work stopped. Use
-        <code>errors.Is(ctx.Err(), context.Canceled)</code> to check.
-      </p>
-    </div>
+        <div class="callout tip">
+          <div class="callout-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></div>
+          <div class="callout-body">
+            <span class="callout-title"><code>context.Canceled</code> vs <code>context.DeadlineExceeded</code></span>
+            <p>
+              <code>ctx.Err()</code> returns one of two sentinel errors: <code>context.Canceled</code>
+              when you call <code>cancel()</code> manually, or <code>context.DeadlineExceeded</code>
+              when the deadline/timeout fires. Both close the <code>Done()</code> channel, but
+              callers often need to distinguish <em>why</em> work stopped. Use
+              <code>errors.Is(ctx.Err(), context.Canceled)</code> to check.
+            </p>
+          </div>
+        </div>
 
-    <h3 style="margin-top:2em;"><code>WithValue</code>: request-scoped data</h3>
-    <p>
-      <code>WithValue</code> attaches a key-value pair to a context, retrievable with
-      <code>ctx.Value(key)</code>. This is Go's sanctioned way to pass request-scoped data
-      (request IDs, authentication info, tracing spans) across API boundaries without
-      threading extra parameters through every function call:
-    </p>
+        <h3 id="with-value"><code>WithValue</code>: request-scoped data</h3>
+        <div class="prose">
+          <p>
+            <code>WithValue</code> attaches a key-value pair to a context, retrievable with
+            <code>ctx.Value(key)</code>. This is Go's sanctioned way to pass request-scoped data
+            (request IDs, authentication info, tracing spans) across API boundaries without
+            threading extra parameters through every function call:
+          </p>
+        </div>
 
-    <div class="code-panel">
-      <div class="code-panel-head">
-        <span class="code-panel-title">main.go</span>
-        <a class="btn btn-sm" href="https://go.dev/play/p/xcZpOL0CqxN" target="_blank" rel="noopener">Open in Go Playground &rarr;</a>
-      </div>
-      <pre><code><span class="tok-kw">package</span> main
+        <div class="code">
+          <div class="code-head">
+            <span class="code-title">main.go</span>
+            <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/xcZpOL0CqxN" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+          </div>
+          <pre><code class="language-go">package main
 
-<span class="tok-kw">import</span> (
-	<span class="tok-str">"context"</span>
-	<span class="tok-str">"fmt"</span>
+import (
+	"context"
+	"fmt"
 )
 
-<span class="tok-com">// Unexported key type prevents collisions with other packages</span>
-<span class="tok-kw">type</span> ctxKey <span class="tok-kw">struct</span>{}
+// Unexported key type prevents collisions with other packages
+type ctxKey struct{}
 
-<span class="tok-kw">func</span> WithRequestID(ctx context.Context, id <span class="tok-type">string</span>) context.Context {
-	<span class="tok-kw">return</span> context.WithValue(ctx, ctxKey{}, id)
+func WithRequestID(ctx context.Context, id string) context.Context {
+	return context.WithValue(ctx, ctxKey{}, id)
 }
 
-<span class="tok-kw">func</span> GetRequestID(ctx context.Context) <span class="tok-type">string</span> {
-	v, _ := ctx.Value(ctxKey{}).(<span class="tok-type">string</span>)
-	<span class="tok-kw">return</span> v
+func GetRequestID(ctx context.Context) string {
+	v, _ := ctx.Value(ctxKey{}).(string)
+	return v
 }
 
-<span class="tok-kw">func</span> main() {
-	ctx := WithRequestID(context.Background(), <span class="tok-str">"abc-123"</span>)
-	fmt.Println(<span class="tok-str">"request ID:"</span>, GetRequestID(ctx))
+func main() {
+	ctx := WithRequestID(context.Background(), "abc-123")
+	fmt.Println("request ID:", GetRequestID(ctx))
 }</code></pre>
-      <div class="code-output show">request ID: abc-123</div>
-    </div>
+          <div class="code-out"><div class="code-out-label">Output</div><pre>request ID: abc-123</pre></div>
+        </div>
 
-    <div class="callout callout-mistake">
-      <div class="callout-title">Context values are not for optional parameters</div>
-      <p>
-        A common misuse is stuffing function arguments into context to avoid changing a
-        function signature. Context values are for <strong>cross-cutting concerns</strong>
-        that flow through many layers automatically &mdash; request IDs, auth tokens,
-        tracing spans. If a function <em>logically needs</em> a parameter to do its job,
-        pass it as a normal argument, not through context.
-      </p>
-    </div>
+        <div class="callout pitfall">
+          <div class="callout-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg></div>
+          <div class="callout-body">
+            <span class="callout-title">Context values are not for optional parameters</span>
+            <p>
+              A common misuse is stuffing function arguments into context to avoid changing a
+              function signature. Context values are for <strong>cross-cutting concerns</strong>
+              that flow through many layers automatically &mdash; request IDs, auth tokens,
+              tracing spans. If a function <em>logically needs</em> a parameter to do its job,
+              pass it as a normal argument, not through context.
+            </p>
+          </div>
+        </div>
 
-    <div class="callout callout-tip">
-      <div class="callout-title"><code>Background()</code> vs <code>TODO()</code></div>
-      <p>
-        Both return an empty, cancelable context with no values and no deadline. The
-        difference is <strong>semantic</strong>, not functional: <code>context.Background()</code>
-        is for the top-level entry point of your program (main, init, tests), while
-        <code>context.TODO()</code> is a placeholder meaning "I haven't decided which
-        context to use here yet." Use <code>TODO()</code> when you're refactoring and
-        haven't wired up the context chain yet &mdash; it makes the incomplete work
-        greppable.
-      </p>
-    </div>
+        <div class="callout tip">
+          <div class="callout-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></div>
+          <div class="callout-body">
+            <span class="callout-title"><code>Background()</code> vs <code>TODO()</code></span>
+            <p>
+              Both return an empty, cancelable context with no values and no deadline. The
+              difference is <strong>semantic</strong>, not functional: <code>context.Background()</code>
+              is for the top-level entry point of your program (main, init, tests), while
+              <code>context.TODO()</code> is a placeholder meaning "I haven't decided which
+              context to use here yet." Use <code>TODO()</code> when you're refactoring and
+              haven't wired up the context chain yet &mdash; it makes the incomplete work
+              greppable.
+            </p>
+          </div>
+        </div>
+      </section>
 
-    <!-- ============================================================ -->
-    <h2 id="testing">Testing</h2>
-    <p>
-      Go's testing story is built into the toolchain: any file named <code>*_test.go</code>
-      is excluded from normal builds but picked up by <code>go test</code>. A test is just
-      a function named <code>TestXxx</code> taking a <code>*testing.T</code>. The most
-      common pattern for testing several inputs is a <strong>table-driven test</strong>:
-      a slice of cases looped over, each run as its own named subtest.
-    </p>
+      <!-- ============================================================ -->
+      <section class="lesson-section" id="testing">
+        <h2>Testing</h2>
+        <div class="prose">
+          <p>
+            Go's testing story is built into the toolchain: any file named <code>*_test.go</code>
+            is excluded from normal builds but picked up by <code>go test</code>. A test is just
+            a function named <code>TestXxx</code> taking a <code>*testing.T</code>. The most
+            common pattern for testing several inputs is a <strong>table-driven test</strong>:
+            a slice of cases looped over, each run as its own named subtest.
+          </p>
+        </div>
 
-    <div class="code-panel">
-      <div class="code-panel-head">
-        <span class="code-panel-title">math.go</span>
-      </div>
-      <pre><code><span class="tok-kw">package</span> mathutil
+        <div class="code">
+          <div class="code-head">
+            <span class="code-title">math.go</span>
+          </div>
+          <pre><code class="language-go">package mathutil
 
-<span class="tok-kw">func</span> Add(a, b <span class="tok-type">int</span>) <span class="tok-type">int</span> { <span class="tok-kw">return</span> a + b }</code></pre>
-    </div>
+func Add(a, b int) int { return a + b }</code></pre>
+        </div>
 
-    <div class="code-panel">
-      <div class="code-panel-head">
-        <span class="code-panel-title">math_test.go</span>
-      </div>
-      <pre><code><span class="tok-kw">package</span> mathutil
+        <div class="code">
+          <div class="code-head">
+            <span class="code-title">math_test.go</span>
+          </div>
+          <pre><code class="language-go">package mathutil
 
-<span class="tok-kw">import</span> <span class="tok-str">"testing"</span>
+import "testing"
 
-<span class="tok-kw">func</span> TestAdd(t *testing.T) {
-	cases := []<span class="tok-kw">struct</span>{ a, b, want <span class="tok-type">int</span> }{
+func TestAdd(t *testing.T) {
+	cases := []struct{ a, b, want int }{
 		{2, 3, 5},
 		{-1, 1, 0},
 		{0, 0, 0},
 	}
-	<span class="tok-kw">for</span> _, c := <span class="tok-kw">range</span> cases {
+	for _, c := range cases {
 		got := Add(c.a, c.b)
-		<span class="tok-kw">if</span> got != c.want {
-			t.Errorf(<span class="tok-str">"Add(%d, %d) = %d, want %d"</span>, c.a, c.b, got, c.want)
+		if got != c.want {
+			t.Errorf("Add(%d, %d) = %d, want %d", c.a, c.b, got, c.want)
 		}
 	}
 }</code></pre>
-      <div class="code-output show">$ go test -v ./mathutil/
+          <div class="code-out"><div class="code-out-label">Output</div><pre>$ go test -v ./mathutil/
 === RUN   TestAdd
 --- PASS: TestAdd (0.00s)
 PASS
-ok  	example.com/goverify/mathutil	0.003s</div>
-    </div>
+ok  	example.com/goverify/mathutil	0.003s</pre></div>
+        </div>
 
-    <div class="callout callout-tip">
-      <div class="callout-title">Why no Playground link here</div>
-      <p>
-        The Go Playground runs a single-file <code>package main</code> program (or,
-        without a <code>main</code>, a single file of tests) &mdash; it isn't a natural fit
-        for a two-file package like this one. The output above is real, captured by
-        actually running <code>go test -v</code> against these exact two files, not
-        simulated.
-      </p>
-    </div>
+        <div class="callout note">
+          <div class="callout-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><circle cx="12" cy="7.5" r=".6" fill="currentColor"/></svg></div>
+          <div class="callout-body">
+            <span class="callout-title">Why no Playground link here</span>
+            <p>
+              The Go Playground runs a single-file <code>package main</code> program (or,
+              without a <code>main</code>, a single file of tests) &mdash; it isn't a natural fit
+              for a two-file package like this one. The output above is real, captured by
+              actually running <code>go test -v</code> against these exact two files, not
+              simulated.
+            </p>
+          </div>
+        </div>
 
-    <p>
-      Each entry in <code>cases</code> is a complete, independent test case; adding another
-      input to check means adding another line to the slice, not another copy-pasted test
-      function. For tests large enough to want isolated pass/fail reporting per case,
-      wrap the loop body in <code>t.Run(name, func(t *testing.T) {...})</code> to get
-      named subtests.
-    </p>
+        <div class="prose">
+          <p>
+            Each entry in <code>cases</code> is a complete, independent test case; adding another
+            input to check means adding another line to the slice, not another copy-pasted test
+            function. For tests large enough to want isolated pass/fail reporting per case,
+            wrap the loop body in <code>t.Run(name, func(t *testing.T) {...})</code> to get
+            named subtests.
+          </p>
+        </div>
 
-    <h3 style="margin-top:2em;">Subtests with <code>t.Run</code></h3>
-    <p>
-      The table-driven test above reports a single pass/fail for <code>TestAdd</code>. If
-      one case fails, you have to read the error message to figure out which one. Wrapping
-      each case in <code>t.Run</code> gives <strong>named subtests</strong> with isolated
-      pass/fail reporting, and lets you run individual cases with
-      <code>-run TestAdd/positive</code>:
-    </p>
+        <h3 id="subtests">Subtests with <code>t.Run</code></h3>
+        <div class="prose">
+          <p>
+            The table-driven test above reports a single pass/fail for <code>TestAdd</code>. If
+            one case fails, you have to read the error message to figure out which one. Wrapping
+            each case in <code>t.Run</code> gives <strong>named subtests</strong> with isolated
+            pass/fail reporting, and lets you run individual cases with
+            <code>-run TestAdd/positive</code>:
+          </p>
+        </div>
 
-    <div class="code-panel">
-      <div class="code-panel-head">
-        <span class="code-panel-title">math_test.go</span>
-      </div>
-      <pre><code><span class="tok-kw">package</span> mathutil
+        <div class="code">
+          <div class="code-head">
+            <span class="code-title">math_test.go</span>
+          </div>
+          <pre><code class="language-go">package mathutil
 
-<span class="tok-kw">import</span> <span class="tok-str">"testing"</span>
+import "testing"
 
-<span class="tok-kw">func</span> TestAdd(t *testing.T) {
-	cases := []<span class="tok-kw">struct</span>{
-		name      <span class="tok-type">string</span>
-		a, b, want <span class="tok-type">int</span>
+func TestAdd(t *testing.T) {
+	cases := []struct{
+		name      string
+		a, b, want int
 	}{
-		{<span class="tok-str">"positive"</span>, 2, 3, 5},
-		{<span class="tok-str">"negative"</span>, -1, 1, 0},
-		{<span class="tok-str">"zeros"</span>, 0, 0, 0},
+		{"positive", 2, 3, 5},
+		{"negative", -1, 1, 0},
+		{"zeros", 0, 0, 0},
 	}
-	<span class="tok-kw">for</span> _, c := <span class="tok-kw">range</span> cases {
-		t.Run(c.name, <span class="tok-kw">func</span>(t *testing.T) {
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
 			got := Add(c.a, c.b)
-			<span class="tok-kw">if</span> got != c.want {
-				t.Errorf(<span class="tok-str">"Add(%d, %d) = %d, want %d"</span>, c.a, c.b, got, c.want)
+			if got != c.want {
+				t.Errorf("Add(%d, %d) = %d, want %d", c.a, c.b, got, c.want)
 			}
 		})
 	}
 }</code></pre>
-      <div class="code-output show">$ go test -v ./mathutil/
+          <div class="code-out"><div class="code-out-label">Output</div><pre>$ go test -v ./mathutil/
 === RUN   TestAdd
 === RUN   TestAdd/positive
 === RUN   TestAdd/negative
@@ -538,269 +636,401 @@ ok  	example.com/goverify/mathutil	0.003s</div>
     --- PASS: TestAdd/negative (0.00s)
     --- PASS: TestAdd/zeros (0.00s)
 PASS
-ok  	example.com/goverify/mathutil	0.003s</div>
-    </div>
+ok  	example.com/goverify/mathutil	0.003s</pre></div>
+        </div>
 
-    <div class="callout callout-tip">
-      <div class="callout-title"><code>t.Helper()</code>: correct line numbers in failures</div>
-      <p>
-        When a test calls a helper function and the helper calls <code>t.Errorf</code>,
-        the error line points to the <em>helper</em>, not the actual test. Calling
-        <code>t.Helper()</code> at the start of the helper function tells Go to skip it
-        in the error report and point to the caller instead. Always add it to functions
-        that are called from tests but aren't tests themselves.
-      </p>
-    </div>
+        <div class="callout tip">
+          <div class="callout-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></div>
+          <div class="callout-body">
+            <span class="callout-title"><code>t.Helper()</code>: correct line numbers in failures</span>
+            <p>
+              When a test calls a helper function and the helper calls <code>t.Errorf</code>,
+              the error line points to the <em>helper</em>, not the actual test. Calling
+              <code>t.Helper()</code> at the start of the helper function tells Go to skip it
+              in the error report and point to the caller instead. Always add it to functions
+              that are called from tests but aren't tests themselves.
+            </p>
+          </div>
+        </div>
 
-    <h3 style="margin-top:2em;">Benchmarks: measuring performance</h3>
-    <p>
-      A function named <code>BenchmarkXxx</code> taking a <code>*testing.B</code> lets Go
-      measure how fast your code runs. The testing framework calls your function repeatedly,
-      adjusting <code>b.N</code> until the results are stable:
-    </p>
+        <h3 id="benchmarks">Benchmarks: measuring performance</h3>
+        <div class="prose">
+          <p>
+            A function named <code>BenchmarkXxx</code> taking a <code>*testing.B</code> lets Go
+            measure how fast your code runs. The testing framework calls your function repeatedly,
+            adjusting <code>b.N</code> until the results are stable:
+          </p>
+        </div>
 
-    <div class="code-panel">
-      <div class="code-panel-head">
-        <span class="code-panel-title">bench_test.go</span>
-      </div>
-      <pre><code><span class="tok-kw">package</span> mathutil
+        <div class="code">
+          <div class="code-head">
+            <span class="code-title">bench_test.go</span>
+          </div>
+          <pre><code class="language-go">package mathutil
 
-<span class="tok-kw">import</span> <span class="tok-str">"testing"</span>
+import "testing"
 
-<span class="tok-kw">func</span> BenchmarkAdd(b *testing.B) {
-	<span class="tok-kw">for</span> i := 0; i &lt; b.N; i++ {
+func BenchmarkAdd(b *testing.B) {
+	for i := 0; i &lt; b.N; i++ {
 		Add(2, 3)
 	}
 }</code></pre>
-      <div class="code-output show">$ go test -bench=. -benchmem ./mathutil/
+          <div class="code-out"><div class="code-out-label">Output</div><pre>$ go test -bench=. -benchmem ./mathutil/
 goos: linux
 goarch: amd64
 pkg: example.com/goverify/mathutil
 cpu: 12th Gen Intel(R) Core(TM) i7-1255U
 BenchmarkAdd-12    	1000000000	         0.1416 ns/op	       0 B/op	       0 allocs/op
 PASS
-ok  	example.com/goverify/mathutil	0.159s</div>
-    </div>
+ok  	example.com/goverify/mathutil	0.159s</pre></div>
+        </div>
 
-    <div class="callout callout-tip">
-      <div class="callout-title">Reading benchmark output</div>
-      <p>
-        <code>-12</code> after the benchmark name is <code>GOMAXPROCS</code>. The three key
-        metrics: <code>ns/op</code> (nanoseconds per operation &mdash; lower is faster),
-        <code>B/op</code> (bytes allocated per operation), and <code>allocs/op</code>
-        (number of allocations per operation). For this trivial function, there are zero
-        allocations &mdash; the compiler inlines it entirely.
-      </p>
-    </div>
+        <div class="callout tip">
+          <div class="callout-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></div>
+          <div class="callout-body">
+            <span class="callout-title">Reading benchmark output</span>
+            <p>
+              <code>-12</code> after the benchmark name is <code>GOMAXPROCS</code>. The three key
+              metrics: <code>ns/op</code> (nanoseconds per operation &mdash; lower is faster),
+              <code>B/op</code> (bytes allocated per operation), and <code>allocs/op</code>
+              (number of allocations per operation). For this trivial function, there are zero
+              allocations &mdash; the compiler inlines it entirely.
+            </p>
+          </div>
+        </div>
 
-    <h3 style="margin-top:2em;">Fuzzing: finding edge cases automatically</h3>
-    <p>
-      Go's built-in fuzzing (Go 1.18+) generates random inputs and feeds them to your
-      test, looking for inputs that cause failures. A fuzz function takes a
-      <code>*testing.F</code> and calls <code>f.Fuzz</code> with a function that receives
-      random values of the specified types:
-    </p>
+        <h3 id="fuzzing">Fuzzing: finding edge cases automatically</h3>
+        <div class="prose">
+          <p>
+            Go's built-in fuzzing (Go 1.18+) generates random inputs and feeds them to your
+            test, looking for inputs that cause failures. A fuzz function takes a
+            <code>*testing.F</code> and calls <code>f.Fuzz</code> with a function that receives
+            random values of the specified types:
+          </p>
+        </div>
 
-    <div class="code-panel">
-      <div class="code-panel-head">
-        <span class="code-panel-title">fuzz_test.go</span>
-      </div>
-      <pre><code><span class="tok-kw">package</span> mathutil
+        <div class="code">
+          <div class="code-head">
+            <span class="code-title">fuzz_test.go</span>
+          </div>
+          <pre><code class="language-go">package mathutil
 
-<span class="tok-kw">import</span> <span class="tok-str">"testing"</span>
+import "testing"
 
-<span class="tok-kw">func</span> IsPalindrome(s <span class="tok-type">string</span>) <span class="tok-type">bool</span> {
-	<span class="tok-kw">for</span> i := 0; i &lt; len(s)/2; i++ {
-		<span class="tok-kw">if</span> s[i] != s[len(s)-1-i] {
-			<span class="tok-kw">return</span> <span class="tok-kw">false</span>
+func IsPalindrome(s string) bool {
+	for i := 0; i &lt; len(s)/2; i++ {
+		if s[i] != s[len(s)-1-i] {
+			return false
 		}
 	}
-	<span class="tok-kw">return</span> <span class="tok-kw">true</span>
+	return true
 }
 
-<span class="tok-kw">func</span> ReverseBytes(s <span class="tok-type">string</span>) <span class="tok-type">string</span> {
-	b := []<span class="tok-type">byte</span>(s)
-	<span class="tok-kw">for</span> i, j := 0, len(b)-1; i &lt; j; i, j = i+1, j-1 {
+func ReverseBytes(s string) string {
+	b := []byte(s)
+	for i, j := 0, len(b)-1; i &lt; j; i, j = i+1, j-1 {
 		b[i], b[j] = b[j], b[i]
 	}
-	<span class="tok-kw">return</span> <span class="tok-kw">string</span>(b)
+	return string(b)
 }
 
-<span class="tok-kw">func</span> FuzzIsPalindrome(f *testing.F) {
-	f.Add(<span class="tok-str">"racecar"</span>)
-	f.Add(<span class="tok-str">"hello"</span>)
-	f.Add(<span class="tok-str">""</span>)
-	f.Fuzz(<span class="tok-kw">func</span>(t *testing.T, s <span class="tok-type">string</span>) {
+func FuzzIsPalindrome(f *testing.F) {
+	f.Add("racecar")
+	f.Add("hello")
+	f.Add("")
+	f.Fuzz(func(t *testing.T, s string) {
 		result := IsPalindrome(s)
 		reversed := IsPalindrome(ReverseBytes(s))
-		<span class="tok-kw">if</span> result != reversed {
-			t.Errorf(<span class="tok-str">"mismatch: IsPalindrome(%q)=%v, IsPalindrome(reverse)=%v"</span>,
+		if result != reversed {
+			t.Errorf("mismatch: IsPalindrome(%q)=%v, IsPalindrome(reverse)=%v",
 				s, result, reversed)
 		}
 	})
 }</code></pre>
-      <div class="code-output show">$ go test -fuzz=FuzzIsPalindrome -fuzztime=2s ./mathutil/
+          <div class="code-out"><div class="code-out-label">Output</div><pre>$ go test -fuzz=FuzzIsPalindrome -fuzztime=2s ./mathutil/
 fuzz: elapsed: 0s, gathering baseline coverage: 3/3 completed
 fuzz: elapsed: 0s, now fuzzing with 12 workers
 fuzz: elapsed: 2s, execs: 1062182 (505047/sec), new interesting: 7 (total: 11)
 PASS
-ok  	example.com/goverify/mathutil	2.106s</div>
+ok  	example.com/goverify/mathutil	2.106s</pre></div>
+        </div>
+
+        <div class="callout tip">
+          <div class="callout-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></div>
+          <div class="callout-body">
+            <span class="callout-title">How fuzzing works</span>
+            <p>
+              <code>f.Add("racecar")</code> provides <strong>seed inputs</strong> &mdash; the
+              fuzzer starts from these and mutates them (flipping bits, adding/removing bytes,
+              crossing inputs) to maximize code coverage. When a failure is found, the fuzzer
+              <strong>minimizes</strong> it to the shortest input that still fails and writes it
+              to <code>testdata/fuzz/FuzzXxx/</code> &mdash; that file becomes a permanent
+              regression test that runs with every <code>go test</code> even without
+              <code>-fuzz</code>.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <section class="lesson-section" id="interview-questions">
+        <h2>Interview Questions</h2>
+        <div class="prose">
+          <p>
+            Common interview questions about generics, context, and testing &mdash; organized by
+            experience level. Click a tab to filter.
+          </p>
+        </div>
+
+        <div class="tabs" data-tabs>
+          <div class="tab-list">
+            <button class="tab" data-tab="beginner" aria-selected="true">Beginner</button>
+            <button class="tab" data-tab="intermediate">Intermediate</button>
+            <button class="tab" data-tab="advanced">Advanced</button>
+          </div>
+
+          <div class="tab-panel" data-panel="beginner">
+            <div class="faq">
+              <details>
+                <summary>Q1. What are generics in Go, and when were they added to the language? <span class="badge tone-green faq-level">Beginner</span></summary>
+                <div class="faq-body">
+                  <p>Generics let you write functions and types that operate on a type parameter instead of a concrete type, so the same code works for <code>int</code>, <code>string</code>, or any type satisfying a constraint. They were added in Go 1.18 (2022) and have been stable ever since &mdash; no experimental flags are needed in Go 1.26.</p>
+                </div>
+              </details>
+              <details>
+                <summary>Q2. How do you declare a generic function? Show the syntax for a function that works on any slice element type. <span class="badge tone-green faq-level">Beginner</span></summary>
+                <div class="faq-body">
+                  <p>Type parameters go in square brackets before the regular parameter list, e.g. <code>func Map[T, U any](s []T, f func(T) U) []U</code>. Here <code>T</code> and <code>U</code> are type parameters constrained by <code>any</code>, meaning they can be any type.</p>
+                </div>
+              </details>
+              <details>
+                <summary>Q3. What is a constraint in Go generics? <span class="badge tone-green faq-level">Beginner</span></summary>
+                <div class="faq-body">
+                  <p>A constraint is an interface that specifies which types are allowed to be substituted for a type parameter, and which operations (methods, operators) are permitted on values of that type parameter. It's written where you'd normally see a type, e.g. <code>[T Ordered]</code>.</p>
+                </div>
+              </details>
+              <details>
+                <summary>Q4. What does the <code>comparable</code> constraint mean, and when do you need it? <span class="badge tone-green faq-level">Beginner</span></summary>
+                <div class="faq-body">
+                  <p><code>comparable</code> is a built-in constraint that permits only types supporting <code>==</code> and <code>!=</code>. You need it when a generic function or type uses a type parameter as a map key or compares two values of that type directly, e.g. <code>func Contains[T comparable](s []T, v T) bool</code>.</p>
+                </div>
+              </details>
+              <details>
+                <summary>Q5. What is <code>context.Context</code> used for in Go? <span class="badge tone-green faq-level">Beginner</span></summary>
+                <div class="faq-body">
+                  <p><code>context.Context</code> carries a cancellation signal, an optional deadline, and optional request-scoped values across API boundaries and between goroutines. It's the standard way to tell downstream work "stop, the caller no longer needs this."</p>
+                </div>
+              </details>
+              <details>
+                <summary>Q6. How do you create a context that can be cancelled manually? <span class="badge tone-green faq-level">Beginner</span></summary>
+                <div class="faq-body">
+                  <p><code>ctx, cancel := context.WithCancel(parent)</code> returns a derived context and a <code>cancel func()</code>. Calling <code>cancel()</code> closes the context's <code>Done()</code> channel, signaling cancellation to anything that received <code>ctx</code>.</p>
+                </div>
+              </details>
+              <details>
+                <summary>Q7. What does a context's <code>Done()</code> method return, and how is it typically used? <span class="badge tone-green faq-level">Beginner</span></summary>
+                <div class="faq-body">
+                  <p><code>Done()</code> returns a <code>&lt;-chan struct{}</code> that is closed when the context is cancelled or its deadline expires. Code typically selects on it alongside other channels, e.g. <code>select { case &lt;-ctx.Done(): return ctx.Err() case v := &lt;-work: ... }</code>, to exit early.</p>
+                </div>
+              </details>
+              <details>
+                <summary>Q8. How do you write a basic test in Go &mdash; file naming and function signature? <span class="badge tone-green faq-level">Beginner</span></summary>
+                <div class="faq-body">
+                  <p>Tests live in a file ending in <code>_test.go</code> in the same package, and each test is a function named <code>TestXxx(t *testing.T)</code> where <code>Xxx</code> starts with a capital letter. Failures are reported with <code>t.Error</code>/<code>t.Errorf</code> (continues) or <code>t.Fatal</code>/<code>t.Fatalf</code> (stops the test), and you run them with <code>go test</code>.</p>
+                </div>
+              </details>
+              <details>
+                <summary>Q9. What is a table-driven test? <span class="badge tone-green faq-level">Beginner</span></summary>
+                <div class="faq-body">
+                  <p>A table-driven test defines a slice of struct literals, each holding an input and its expected output, then loops over the slice running the same assertion logic for every case. It keeps many similar test cases concise and makes adding a new case a one-line change instead of a new function.</p>
+                </div>
+              </details>
+            </div>
+          </div>
+
+          <div class="tab-panel" data-panel="intermediate" hidden>
+            <div class="faq">
+              <details>
+                <summary>Q1. Why does Go's generic type inference sometimes fail, forcing you to write out the type arguments explicitly? <span class="badge tone-amber faq-level">Intermediate</span></summary>
+                <div class="faq-body">
+                  <p>Type inference works by unifying type parameters against the types of the function's ordinary arguments, so it can fail when a type parameter only appears in the return type, when constraint type sets don't pin down a single type, or when arguments mix types the compiler can't unify (e.g. passing both <code>int</code> and <code>int32</code> for the same parameter). In those cases you instantiate explicitly, e.g. <code>Map[int, string](nums, fn)</code>.</p>
+                </div>
+              </details>
+              <details>
+                <summary>Q2. Why write a generic function with a narrow constraint instead of just using <code>any</code> (interface{})? <span class="badge tone-amber faq-level">Intermediate</span></summary>
+                <div class="faq-body">
+                  <p>A narrow constraint (like requiring <code>cmp.Ordered</code> or a custom interface) lets the compiler check at compile time that the type supports the operators or methods you use, and it preserves static type information so no type assertions are needed inside the function. With <code>any</code> you'd lose that safety and have to do runtime type switches or reflection to do anything useful with the value.</p>
+                </div>
+              </details>
+              <details>
+                <summary>Q3. Can a generic type have generic methods with their own type parameters? <span class="badge tone-amber faq-level">Intermediate</span></summary>
+                <div class="faq-body">
+                  <p>No. A method can use the type parameters declared on its receiver's type, but it cannot introduce additional type parameters of its own &mdash; Go does not support generic methods in that sense. If you need that flexibility, you write a standalone generic function instead of a method.</p>
+                </div>
+              </details>
+              <details>
+                <summary>Q4. Why should <code>context.Value</code> be used sparingly, and what shouldn't go in it? <span class="badge tone-amber faq-level">Intermediate</span></summary>
+                <div class="faq-body">
+                  <p><code>context.Value</code> is untyped and unenforced by the compiler, so overusing it turns function signatures into a lie &mdash; dependencies get hidden instead of passed explicitly. It's meant only for request-scoped metadata that truly cuts across API boundaries (request IDs, trace spans, auth tokens), not for passing optional parameters, config, or anything a function actually depends on to do its job.</p>
+                </div>
+              </details>
+              <details>
+                <summary>Q5. Why do contexts form a tree, and how does cancellation propagate? <span class="badge tone-amber faq-level">Intermediate</span></summary>
+                <div class="faq-body">
+                  <p>Every <code>WithCancel</code>/<code>WithTimeout</code>/<code>WithDeadline</code>/<code>WithValue</code> call derives a new child context from a parent, so a request's contexts form a tree rooted at something like <code>context.Background()</code>. Cancelling (or timing out) a context cancels that node and every descendant beneath it, but never propagates upward to its parent or sideways to siblings.</p>
+                </div>
+              </details>
+              <details>
+                <summary>Q6. Why must you always call the <code>cancel</code> function returned by <code>WithCancel</code> or <code>WithTimeout</code>, even if the context finishes naturally? <span class="badge tone-amber faq-level">Intermediate</span></summary>
+                <div class="faq-body">
+                  <p>Each derived context registers itself with its parent so the parent can cancel it later; failing to call <code>cancel</code> keeps that association (and any timer, for <code>WithTimeout</code>/<code>WithDeadline</code>) alive until the parent itself is cancelled, leaking memory and goroutines. The idiom is <code>ctx, cancel := context.WithTimeout(parent, d); defer cancel()</code>, and <code>go vet</code>'s <code>lostcancel</code> check flags call sites that discard <code>cancel</code> without calling it.</p>
+                </div>
+              </details>
+              <details>
+                <summary>Q7. Walk through the table-driven test pattern with subtests. <span class="badge tone-amber faq-level">Intermediate</span></summary>
+                <div class="faq-body">
+                  <p>You define a slice of anonymous structs, each with a <code>name</code> field plus inputs and expected outputs, then loop over it calling <code>t.Run(tc.name, func(t *testing.T) { ... })</code> for each case. Using <code>t.Run</code> gives each case its own named subtest in the output (and lets you run just one with <code>go test -run TestX/case_name</code>), rather than lumping all failures into one undifferentiated test.</p>
+                </div>
+              </details>
+              <details>
+                <summary>Q8. What does <code>t.Helper()</code> do, and why use it? <span class="badge tone-amber faq-level">Intermediate</span></summary>
+                <div class="faq-body">
+                  <p><code>t.Helper()</code> marks the current function as a test helper, so when an assertion inside it fails, <code>go test</code> reports the line number in the caller (the actual test) instead of the line inside the helper. It's typically the first line of small reusable assert-style functions shared across tests.</p>
+                </div>
+              </details>
+              <details>
+                <summary>Q9. How do you measure test coverage in Go? <span class="badge tone-amber faq-level">Intermediate</span></summary>
+                <div class="faq-body">
+                  <p>Run <code>go test -cover</code> for a quick percentage, or <code>go test -coverprofile=cover.out</code> followed by <code>go tool cover -html=cover.out</code> to get an interactive HTML report showing exactly which lines were and weren't exercised. Coverage measures which statements ran, not whether the assertions were meaningful, so a high number doesn't guarantee good tests.</p>
+                </div>
+              </details>
+            </div>
+          </div>
+
+          <div class="tab-panel" data-panel="advanced" hidden>
+            <div class="faq">
+              <details>
+                <summary>Q1. Explain union type constraints and the <code>~</code> (tilde) syntax, e.g. <code>interface { ~int | ~int32 }</code>. <span class="badge tone-coral faq-level">Advanced</span></summary>
+                <div class="faq-body">
+                  <p>A union like <code>int | int32</code> means the type argument must be exactly <code>int</code> or exactly <code>int32</code>. Prefixing with <code>~</code>, as in <code>~int</code>, means "any type whose underlying type is <code>int</code>," so a named type like <code>type UserID int</code> also satisfies the constraint &mdash; without the tilde it wouldn't, since <code>UserID</code> is a distinct defined type even though its underlying type is <code>int</code>.</p>
+                </div>
+              </details>
+              <details>
+                <summary>Q2. How does the performance of generic code compare to interface{}-based code, and how does the Go compiler implement instantiation? <span class="badge tone-coral faq-level">Advanced</span></summary>
+                <div class="faq-body">
+                  <p>Go's compiler uses a hybrid strategy sometimes called "GC shape stenciling": it generates a separate compiled version per distinct GC shape (roughly, per distinct pointer/memory layout) rather than one copy per concrete type, and types sharing a shape pass a runtime dictionary describing type-specific details like methods. This avoids the boxing and dynamic dispatch that <code>interface{}</code>-based code pays for on every call, so generics are generally faster than interface-based equivalents, though not always quite as fast as a fully monomorphized (one-copy-per-type) implementation like Rust's or C++'s.</p>
+                </div>
+              </details>
+              <details>
+                <summary>Q3. What's a common cause of context-related goroutine or resource leaks in production code? <span class="badge tone-coral faq-level">Advanced</span></summary>
+                <div class="faq-body">
+                  <p>The classic cause is calling <code>WithCancel</code>/<code>WithTimeout</code>/<code>WithDeadline</code> and never invoking (or conditionally skipping) the returned <code>cancel</code> function on every code path, including early returns and error branches. Each uncancelled derived context keeps its parent's cancellation bookkeeping (and any associated timer) alive, and any goroutine blocked selecting on that <code>Done()</code> channel never wakes up, leaking both memory and goroutines until the process exits.</p>
+                </div>
+              </details>
+              <details>
+                <summary>Q4. What's the relationship between <code>context.WithTimeout</code> and <code>context.WithDeadline</code>, and what happens if the parent's deadline is already earlier than the one you request? <span class="badge tone-coral faq-level">Advanced</span></summary>
+                <div class="faq-body">
+                  <p><code>WithTimeout(parent, d)</code> is implemented as <code>WithDeadline(parent, time.Now().Add(d))</code> &mdash; it's shorthand for a deadline computed from "now." If the parent context already has a deadline earlier than the one you're requesting, the child's effective deadline is the earlier of the two: the returned context is set up so it fires at the parent's (sooner) deadline, since a child can never outlive its parent's cancellation.</p>
+                </div>
+              </details>
+              <details>
+                <summary>Q5. Why is <code>context.Value</code> deliberately not designed as a general-purpose way to pass optional parameters or dependencies into a function? <span class="badge tone-coral faq-level">Advanced</span></summary>
+                <div class="faq-body">
+                  <p>Go's design philosophy favors explicit dependencies visible in a function signature, which are checked by the compiler and easy to trace; <code>context.Value</code> is untyped (<code>interface{}</code> in, <code>interface{}</code> out), unenforced, and searched dynamically up the context tree, so misuse hides real dependencies, breaks static analysis, and invites key collisions. It exists narrowly for cross-cutting request metadata (trace IDs, deadlines-adjacent data) that has no natural place in every function's parameter list, not as a substitute for dependency injection.</p>
+                </div>
+              </details>
+              <details>
+                <summary>Q6. How do you design Go code so it's easy to test, particularly code that depends on time, randomness, or external services? <span class="badge tone-coral faq-level">Advanced</span></summary>
+                <div class="faq-body">
+                  <p>Depend on small interfaces rather than concrete types (e.g. accept an interface with a <code>Get(ctx, url)</code> method instead of a concrete HTTP client) so tests can substitute fakes or mocks, and inject those dependencies through constructors or function parameters rather than reaching for globals or <code>init()</code>-created singletons. For time, accept a <code>func() time.Time</code> or a small clock interface instead of calling <code>time.Now()</code> directly, so tests can control it deterministically.</p>
+                </div>
+              </details>
+              <details>
+                <summary>Q7. How does fuzzing work with <code>go test -fuzz</code>? <span class="badge tone-coral faq-level">Advanced</span></summary>
+                <div class="faq-body">
+                  <p>You write <code>func FuzzXxx(f *testing.F)</code>, seed it with example inputs via <code>f.Add(...)</code>, then call <code>f.Fuzz(func(t *testing.T, args ...) { ... })</code> with the property to check. Running <code>go test -fuzz=FuzzXxx</code> mutates the seed corpus to search for inputs that panic or fail the property, saving any failing input under <code>testdata/fuzz/</code> so it's replayed automatically on every future <code>go test</code>.</p>
+                </div>
+              </details>
+              <details>
+                <summary>Q8. When would you use <code>httptest.NewServer</code> versus <code>httptest.NewRecorder</code>? <span class="badge tone-coral faq-level">Advanced</span></summary>
+                <div class="faq-body">
+                  <p><code>httptest.NewServer</code> spins up a real listening HTTP server on a loopback address, useful when the code under test needs an actual URL to hit (e.g. testing an HTTP client, or an integration-style test across a real network round trip). <code>httptest.NewRecorder</code> is a lighter-weight <code>http.ResponseWriter</code> implementation you pass directly to a handler's <code>ServeHTTP</code>, useful for fast, in-process unit tests of a single handler without opening any sockets.</p>
+                </div>
+              </details>
+              <details>
+                <summary>Q9. What's the tradeoff of using generics versus code generation or reflection for writing type-agnostic Go code? <span class="badge tone-coral faq-level">Advanced</span></summary>
+                <div class="faq-body">
+                  <p>Generics give compile-time type checking and near-native performance without a separate build step, whereas code generation (e.g. <code>go generate</code> plus a template) produces fully monomorphized, debuggable code at the cost of tooling complexity, and reflection gives ultimate flexibility at runtime but sacrifices compile-time safety and speed due to boxing and dynamic dispatch. In practice, generics now cover most of the cases people used to reach for code generation or <code>interface{}</code> plus reflection, such as generic containers, comparison helpers, and constrained numeric algorithms.</p>
+                </div>
+              </details>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="recap">
+        <div class="recap">
+          <h2 class="recap-title">Key takeaways</h2>
+          <ol>
+            <li>Generics let functions and types accept type parameters constrained by interfaces (<code>any</code>, <code>comparable</code>, unions, or <code>~</code> for underlying types) with full compile-time safety.</li>
+            <li>Use <code>var zero T</code> when a generic function needs to return an empty value alongside a boolean flag.</li>
+            <li><code>context.Context</code> propagates cancellation and deadlines down the tree; always <code>defer cancel()</code> so derived contexts and timers never leak.</li>
+            <li>Reserve <code>context.WithValue</code> for cross-cutting request metadata with unexported key types, never for optional function parameters.</li>
+            <li>Prefer table-driven tests wrapped in <code>t.Run</code> for named subtests, and call <code>t.Helper()</code> at the top of shared assertion helpers.</li>
+            <li>Use <code>go test -bench=. -benchmem</code> to measure speed and allocations, and <code>go test -fuzz=...</code> to discover edge cases and save regression seeds.</li>
+          </ol>
+        </div>
+      </section>
+
+      <div data-pager></div>
     </div>
+  </main>
 
-    <div class="callout callout-tip">
-      <div class="callout-title">How fuzzing works</div>
-      <p>
-        <code>f.Add("racecar")</code> provides <strong>seed inputs</strong> &mdash; the
-        fuzzer starts from these and mutates them (flipping bits, adding/removing bytes,
-        crossing inputs) to maximize code coverage. When a failure is found, the fuzzer
-        <strong>minimizes</strong> it to the shortest input that still fails and writes it
-        to <code>testdata/fuzz/FuzzXxx/</code> &mdash; that file becomes a permanent
-        regression test that runs with every <code>go test</code> even without
-        <code>-fuzz</code>.
-      </p>
-    </div>
-
-    <!-- ============================================================ -->
-    <h2 id="interview-questions">Interview Questions</h2>
-    <p>
-      Common interview questions about generics, context, and testing &mdash; organized by
-      experience level. Click a tab to filter.
-    </p>
-
-    <div class="interview-tabs" data-viz="interview-qa">
-      <div class="interview-tab-buttons">
-        <button class="interview-tab-btn active" data-level="beginner" type="button">Beginner</button>
-        <button class="interview-tab-btn" data-level="intermediate" type="button">Intermediate</button>
-        <button class="interview-tab-btn" data-level="advanced" type="button">Advanced</button>
-      </div>
-      <div class="interview-qa-panel" data-level-panel="beginner">
-        <div class="interview-qa-item">
-          <p class="interview-q">Q1. What are generics in Go, and when were they added to the language?</p>
-          <p class="interview-a">Generics let you write functions and types that operate on a type parameter instead of a concrete type, so the same code works for <code>int</code>, <code>string</code>, or any type satisfying a constraint. They were added in Go 1.18 (2022) and have been stable ever since &mdash; no experimental flags are needed in Go 1.26.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q2. How do you declare a generic function? Show the syntax for a function that works on any slice element type.</p>
-          <p class="interview-a">Type parameters go in square brackets before the regular parameter list, e.g. <code>func Map[T, U any](s []T, f func(T) U) []U</code>. Here <code>T</code> and <code>U</code> are type parameters constrained by <code>any</code>, meaning they can be any type.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q3. What is a constraint in Go generics?</p>
-          <p class="interview-a">A constraint is an interface that specifies which types are allowed to be substituted for a type parameter, and which operations (methods, operators) are permitted on values of that type parameter. It's written where you'd normally see a type, e.g. <code>[T Ordered]</code>.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q4. What does the <code>comparable</code> constraint mean, and when do you need it?</p>
-          <p class="interview-a"><code>comparable</code> is a built-in constraint that permits only types supporting <code>==</code> and <code>!=</code>. You need it when a generic function or type uses a type parameter as a map key or compares two values of that type directly, e.g. <code>func Contains[T comparable](s []T, v T) bool</code>.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q5. What is <code>context.Context</code> used for in Go?</p>
-          <p class="interview-a"><code>context.Context</code> carries a cancellation signal, an optional deadline, and optional request-scoped values across API boundaries and between goroutines. It's the standard way to tell downstream work "stop, the caller no longer needs this."</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q6. How do you create a context that can be cancelled manually?</p>
-          <p class="interview-a"><code>ctx, cancel := context.WithCancel(parent)</code> returns a derived context and a <code>cancel func()</code>. Calling <code>cancel()</code> closes the context's <code>Done()</code> channel, signaling cancellation to anything that received <code>ctx</code>.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q7. What does a context's <code>Done()</code> method return, and how is it typically used?</p>
-          <p class="interview-a"><code>Done()</code> returns a <code>&lt;-chan struct{}</code> that is closed when the context is cancelled or its deadline expires. Code typically selects on it alongside other channels, e.g. <code>select { case &lt;-ctx.Done(): return ctx.Err() case v := &lt;-work: ... }</code>, to exit early.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q8. How do you write a basic test in Go &mdash; file naming and function signature?</p>
-          <p class="interview-a">Tests live in a file ending in <code>_test.go</code> in the same package, and each test is a function named <code>TestXxx(t *testing.T)</code> where <code>Xxx</code> starts with a capital letter. Failures are reported with <code>t.Error</code>/<code>t.Errorf</code> (continues) or <code>t.Fatal</code>/<code>t.Fatalf</code> (stops the test), and you run them with <code>go test</code>.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q9. What is a table-driven test?</p>
-          <p class="interview-a">A table-driven test defines a slice of struct literals, each holding an input and its expected output, then loops over the slice running the same assertion logic for every case. It keeps many similar test cases concise and makes adding a new case a one-line change instead of a new function.</p>
-        </div>
-      </div>
-      <div class="interview-qa-panel" data-level-panel="intermediate" hidden>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q1. Why does Go's generic type inference sometimes fail, forcing you to write out the type arguments explicitly?</p>
-          <p class="interview-a">Type inference works by unifying type parameters against the types of the function's ordinary arguments, so it can fail when a type parameter only appears in the return type, when constraint type sets don't pin down a single type, or when arguments mix types the compiler can't unify (e.g. passing both <code>int</code> and <code>int32</code> for the same parameter). In those cases you instantiate explicitly, e.g. <code>Map[int, string](nums, fn)</code>.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q2. Why write a generic function with a narrow constraint instead of just using <code>any</code> (interface{})?</p>
-          <p class="interview-a">A narrow constraint (like requiring <code>cmp.Ordered</code> or a custom interface) lets the compiler check at compile time that the type supports the operators or methods you use, and it preserves static type information so no type assertions are needed inside the function. With <code>any</code> you'd lose that safety and have to do runtime type switches or reflection to do anything useful with the value.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q3. Can a generic type have generic methods with their own type parameters?</p>
-          <p class="interview-a">No. A method can use the type parameters declared on its receiver's type, but it cannot introduce additional type parameters of its own &mdash; Go does not support generic methods in that sense. If you need that flexibility, you write a standalone generic function instead of a method.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q4. Why should <code>context.Value</code> be used sparingly, and what shouldn't go in it?</p>
-          <p class="interview-a"><code>context.Value</code> is untyped and unenforced by the compiler, so overusing it turns function signatures into a lie &mdash; dependencies get hidden instead of passed explicitly. It's meant only for request-scoped metadata that truly cuts across API boundaries (request IDs, trace spans, auth tokens), not for passing optional parameters, config, or anything a function actually depends on to do its job.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q5. Why do contexts form a tree, and how does cancellation propagate?</p>
-          <p class="interview-a">Every <code>WithCancel</code>/<code>WithTimeout</code>/<code>WithDeadline</code>/<code>WithValue</code> call derives a new child context from a parent, so a request's contexts form a tree rooted at something like <code>context.Background()</code>. Cancelling (or timing out) a context cancels that node and every descendant beneath it, but never propagates upward to its parent or sideways to siblings.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q6. Why must you always call the <code>cancel</code> function returned by <code>WithCancel</code> or <code>WithTimeout</code>, even if the context finishes naturally?</p>
-          <p class="interview-a">Each derived context registers itself with its parent so the parent can cancel it later; failing to call <code>cancel</code> keeps that association (and any timer, for <code>WithTimeout</code>/<code>WithDeadline</code>) alive until the parent itself is cancelled, leaking memory and goroutines. The idiom is <code>ctx, cancel := context.WithTimeout(parent, d); defer cancel()</code>, and <code>go vet</code>'s <code>lostcancel</code> check flags call sites that discard <code>cancel</code> without calling it.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q7. Walk through the table-driven test pattern with subtests.</p>
-          <p class="interview-a">You define a slice of anonymous structs, each with a <code>name</code> field plus inputs and expected outputs, then loop over it calling <code>t.Run(tc.name, func(t *testing.T) { ... })</code> for each case. Using <code>t.Run</code> gives each case its own named subtest in the output (and lets you run just one with <code>go test -run TestX/case_name</code>), rather than lumping all failures into one undifferentiated test.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q8. What does <code>t.Helper()</code> do, and why use it?</p>
-          <p class="interview-a"><code>t.Helper()</code> marks the current function as a test helper, so when an assertion inside it fails, <code>go test</code> reports the line number in the caller (the actual test) instead of the line inside the helper. It's typically the first line of small reusable assert-style functions shared across tests.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q9. How do you measure test coverage in Go?</p>
-          <p class="interview-a">Run <code>go test -cover</code> for a quick percentage, or <code>go test -coverprofile=cover.out</code> followed by <code>go tool cover -html=cover.out</code> to get an interactive HTML report showing exactly which lines were and weren't exercised. Coverage measures which statements ran, not whether the assertions were meaningful, so a high number doesn't guarantee good tests.</p>
-        </div>
-      </div>
-      <div class="interview-qa-panel" data-level-panel="advanced" hidden>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q1. Explain union type constraints and the <code>~</code> (tilde) syntax, e.g. <code>interface { ~int | ~int32 }</code>.</p>
-          <p class="interview-a">A union like <code>int | int32</code> means the type argument must be exactly <code>int</code> or exactly <code>int32</code>. Prefixing with <code>~</code>, as in <code>~int</code>, means "any type whose underlying type is <code>int</code>," so a named type like <code>type UserID int</code> also satisfies the constraint &mdash; without the tilde it wouldn't, since <code>UserID</code> is a distinct defined type even though its underlying type is <code>int</code>.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q2. How does the performance of generic code compare to interface{}-based code, and how does the Go compiler implement instantiation?</p>
-          <p class="interview-a">Go's compiler uses a hybrid strategy sometimes called "GC shape stenciling": it generates a separate compiled version per distinct GC shape (roughly, per distinct pointer/memory layout) rather than one copy per concrete type, and types sharing a shape pass a runtime dictionary describing type-specific details like methods. This avoids the boxing and dynamic dispatch that <code>interface{}</code>-based code pays for on every call, so generics are generally faster than interface-based equivalents, though not always quite as fast as a fully monomorphized (one-copy-per-type) implementation like Rust's or C++'s.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q3. What's a common cause of context-related goroutine or resource leaks in production code?</p>
-          <p class="interview-a">The classic cause is calling <code>WithCancel</code>/<code>WithTimeout</code>/<code>WithDeadline</code> and never invoking (or conditionally skipping) the returned <code>cancel</code> function on every code path, including early returns and error branches. Each uncancelled derived context keeps its parent's cancellation bookkeeping (and any associated timer) alive, and any goroutine blocked selecting on that <code>Done()</code> channel never wakes up, leaking both memory and goroutines until the process exits.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q4. What's the relationship between <code>context.WithTimeout</code> and <code>context.WithDeadline</code>, and what happens if the parent's deadline is already earlier than the one you request?</p>
-          <p class="interview-a"><code>WithTimeout(parent, d)</code> is implemented as <code>WithDeadline(parent, time.Now().Add(d))</code> &mdash; it's shorthand for a deadline computed from "now." If the parent context already has a deadline earlier than the one you're requesting, the child's effective deadline is the earlier of the two: the returned context is set up so it fires at the parent's (sooner) deadline, since a child can never outlive its parent's cancellation.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q5. Why is <code>context.Value</code> deliberately not designed as a general-purpose way to pass optional parameters or dependencies into a function?</p>
-          <p class="interview-a">Go's design philosophy favors explicit dependencies visible in a function signature, which are checked by the compiler and easy to trace; <code>context.Value</code> is untyped (<code>interface{}</code> in, <code>interface{}</code> out), unenforced, and searched dynamically up the context tree, so misuse hides real dependencies, breaks static analysis, and invites key collisions. It exists narrowly for cross-cutting request metadata (trace IDs, deadlines-adjacent data) that has no natural place in every function's parameter list, not as a substitute for dependency injection.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q6. How do you design Go code so it's easy to test, particularly code that depends on time, randomness, or external services?</p>
-          <p class="interview-a">Depend on small interfaces rather than concrete types (e.g. accept an interface with a <code>Get(ctx, url)</code> method instead of a concrete HTTP client) so tests can substitute fakes or mocks, and inject those dependencies through constructors or function parameters rather than reaching for globals or <code>init()</code>-created singletons. For time, accept a <code>func() time.Time</code> or a small clock interface instead of calling <code>time.Now()</code> directly, so tests can control it deterministically.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q7. How does fuzzing work with <code>go test -fuzz</code>?</p>
-          <p class="interview-a">You write <code>func FuzzXxx(f *testing.F)</code>, seed it with example inputs via <code>f.Add(...)</code>, then call <code>f.Fuzz(func(t *testing.T, args ...) { ... })</code> with the property to check. Running <code>go test -fuzz=FuzzXxx</code> mutates the seed corpus to search for inputs that panic or fail the property, saving any failing input under <code>testdata/fuzz/</code> so it's replayed automatically on every future <code>go test</code>.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q8. When would you use <code>httptest.NewServer</code> versus <code>httptest.NewRecorder</code>?</p>
-          <p class="interview-a"><code>httptest.NewServer</code> spins up a real listening HTTP server on a loopback address, useful when the code under test needs an actual URL to hit (e.g. testing an HTTP client, or an integration-style test across a real network round trip). <code>httptest.NewRecorder</code> is a lighter-weight <code>http.ResponseWriter</code> implementation you pass directly to a handler's <code>ServeHTTP</code>, useful for fast, in-process unit tests of a single handler without opening any sockets.</p>
-        </div>
-        <div class="interview-qa-item">
-          <p class="interview-q">Q9. What's the tradeoff of using generics versus code generation or reflection for writing type-agnostic Go code?</p>
-          <p class="interview-a">Generics give compile-time type checking and near-native performance without a separate build step, whereas code generation (e.g. <code>go generate</code> plus a template) produces fully monomorphized, debuggable code at the cost of tooling complexity, and reflection gives ultimate flexibility at runtime but sacrifices compile-time safety and speed due to boxing and dynamic dispatch. In practice, generics now cover most of the cases people used to reach for code generation or <code>interface{}</code> plus reflection, such as generic containers, comparison helpers, and constrained numeric algorithms.</p>
-        </div>
-      </div>
-    </div>
-
-    <p style="margin-top:3rem;">
-      <a class="btn" href="index.html">&larr; Back to the roadmap</a>
-    </p>
-  </div>
-</main>
+  <nav class="toc" data-toc aria-label="On this page"></nav>
+</div>
 
 <footer class="site-footer">
-  Every code example on this page was run against a real Go 1.26 toolchain before publishing.
-  "Open in Go Playground" links go to the real, official go.dev Playground.
+  <div class="footer-inner">
+    <div class="footer-about">
+      <a class="brand" href="index.html"><span class="brand-mark">Go</span><span class="brand-name">Learn Go, <span>Visually</span></span></a>
+      <p>A free, visual course that teaches Go from zero, with interactive diagrams and real, tested code.</p>
+    </div>
+    <div>
+      <h4>Learn the language</h4>
+      <ul>
+        <li><a href="start.html">Getting Started</a></li>
+        <li><a href="basics.html">Variables, Types &amp; Control Flow</a></li>
+        <li><a href="functions.html">Functions</a></li>
+        <li><a href="collections.html">Arrays, Slices &amp; Maps</a></li>
+        <li><a href="core.html">Structs, Pointers &amp; Methods</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Keep going</h4>
+      <ul>
+        <li><a href="interfaces.html">Interfaces</a></li>
+        <li><a href="errors.html">Error Handling</a></li>
+        <li><a href="concurrency.html">Goroutines &amp; Channels</a></li>
+        <li><a href="advanced.html">Generics, Context &amp; Testing</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Build &amp; practice</h4>
+      <ul>
+        <li><a href="rest-api.html">Build a REST API</a></li>
+        <li><a href="grpc-api.html">gRPC Services</a></li>
+        <li><a href="operators.html">Kubernetes Operators</a></li>
+        <li><a href="coding-interview.html">Practice Problems</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-note">
+    <span class="verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Every example on this page was compiled and run with Go 1.26 before publishing.</span>
+    <span>Made by <a href="https://github.com/r4rajat">Rajat Gupta</a> · Not affiliated with the Go project</span>
+  </div>
 </footer>
 
-<script src="assets/js/theme.js"></script>
+<script src="assets/js/ui.js"></script>
 <script src="assets/js/advanced.js"></script>
 </body>
 </html>

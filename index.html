@@ -1,741 +1,412 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Learn Go, Visually — Master Go Internals with Interactive Visualizations</title>
-<meta name="description" content="An interactive, visual guide to mastering the Go programming language — memory diagrams, goroutines, channels, and verified Go 1.26 code examples.">
+<title>Learn Go, Visually — a free, beginner-friendly Go course with interactive visuals</title>
+<meta name="description" content="Learn the Go programming language from zero. Short lessons, interactive diagrams and animations, and real, tested code you can run in your browser.">
+<meta name="theme-color" content="#00add8">
+<meta property="og:title" content="Learn Go, Visually">
+<meta property="og:description" content="A free, visual course that takes you from your first line of Go to building real APIs.">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/home.css">
+<script src="assets/js/theme.js"></script>
 </head>
-<body>
+<body class="home" data-lesson="home">
+<a class="skip-link" href="#main">Skip to content</a>
 
-<!-- ──────────────────────── TOP TELEMETRY BANNER ──────────────────────── -->
-<div class="top-telemetry-banner">
-  <span><span class="telemetry-pulse"></span><strong>Go 1.26 Verified</strong></span>
-  <span class="bullet">&bull;</span>
-  <span>Zero Build Steps &bull; Pure Native Web Visuals</span>
-  <span class="bullet">&bull;</span>
-  <a href="#curriculum">Explore 8 Interactive Modules &rarr;</a>
-</div>
-
-<!-- ──────────────────────── SITE NAVIGATION ──────────────────────── -->
 <header class="site-header">
-  <div style="display:flex; align-items:center;">
-    <a class="brand" href="index.html">
-      <span class="brand-badge">LV</span>
-      <span>Learn Go, Visually</span>
-    </a>
-    <span class="nav-verified-badge" title="Compiled and verified against official Go toolchain">
-      <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-      Go 1.26 Verified
-    </span>
-  </div>
-
-  <nav class="nav-links">
-    <a href="#curriculum">Curriculum</a>
-    <a href="#runtime-visualizer">Playground / Visualizer</a>
-    <a href="#interactive-diagnostic">Interactive Quizzes</a>
+  <a class="brand" href="index.html"><span class="brand-mark">Go</span><span class="brand-name">Learn Go, <span>Visually</span></span></a>
+  <nav class="header-nav" aria-label="Main">
+    <a href="#curriculum">Lessons</a>
+    <a href="rest-api.html">Build</a>
+    <a href="coding-interview.html">Practice</a>
   </nav>
-
-  <div style="display:flex; align-items:center; gap:0.65rem;">
-    <a class="nav-search-btn" href="#curriculum" style="text-decoration:none;">
-      <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-      <span>Search</span>
-      <kbd class="nav-search-kbd">Ctrl K</kbd>
+  <div class="header-actions">
+    <button class="search-trigger" type="button" data-search aria-label="Search lessons">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <span class="search-label">Search lessons</span><span class="kbd">Ctrl K</span>
+    </button>
+    <a class="icon-btn" href="https://github.com/r4rajat/learn-go-visually" target="_blank" rel="noopener" aria-label="Source code on GitHub">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>
     </a>
-    <button class="theme-toggle" data-theme-toggle aria-label="Toggle color theme"></button>
-    <a class="btn-star" href="https://github.com/r4rajat/learn-go-visually" target="_blank" rel="noopener">
-      <span>★ Star on GitHub</span>
-    </a>
+    <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Toggle color theme">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    </button>
   </div>
 </header>
 
-<main>
-  <!-- Ambient background glow mesh -->
-  <div class="hero-glow-layer">
-    <div class="glow-orb-1"></div>
-    <div class="glow-orb-2"></div>
-    <div class="glow-orb-3"></div>
-  </div>
+<main id="main">
 
-  <div class="page-landing">
-
-    <!-- ──────────────────────── HERO SECTION (SPLIT PREVIEW) ──────────────────────── -->
-    <section class="hero-split-grid">
-      <!-- Left Column: Value Prop & Single Guided CTA -->
-      <div class="hero-left-content">
-        <div class="pulse-badge">
-          <span class="pulse-beacon">
-            <span class="ping"></span>
-            <span class="dot"></span>
-          </span>
-          <span>Go 1.26 Verified · 100% Visual · Zero Fluff</span>
-        </div>
-
-        <h1 class="hero-title">
-          Understand Go by watching <span class="gradient-text">memory &amp; runtime</span> happen.
-        </h1>
-
-        <p class="hero-subhead">
-          Pointers, backing arrays, goroutines, and channel handshakes &mdash; visualized as step-by-step
-          interactive memory layouts and runtime state machines. Designed for complete beginners and
-          systems engineers leveling up.
+  <!-- ================= HERO ================= -->
+  <section class="hero">
+    <div class="hero-bg" aria-hidden="true"></div>
+    <div class="hero-grid-lines" aria-hidden="true"></div>
+    <div class="container hero-inner">
+      <div>
+        <span class="hero-badge"><b>Free</b> A beginner-friendly Go course · Go 1.26</span>
+        <h1>Learn Go by <span class="grad">seeing how it works.</span></h1>
+        <p class="lead">
+          Short lessons that start from zero. Every idea comes with an interactive diagram you can step
+          through, and real code you can run. By the end you'll be building real APIs.
         </p>
-
-        <div class="hero-cta-group">
-          <a class="btn-hero-primary" href="basics.html">
-            <span>▶ Start Lesson 1: Basics (5 min)</span>
-            <span class="badge-free">FREE</span>
-          </a>
-          <a class="btn-hero-secondary" href="#curriculum">
-            Select Learning Track
-          </a>
+        <div class="hero-ctas">
+          <a class="btn btn-primary btn-lg" href="start.html" data-start-link>Start lesson 1 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+          <a class="btn btn-lg btn-ghost" href="#curriculum" data-curriculum-link>See all lessons</a>
         </div>
-
-        <a class="hero-quick-link" href="concurrency.html">
-          <span>⚡ Explore Concurrency &rarr;</span>
-        </a>
-
-        <div class="hero-check-bullets">
-          <div class="hero-check-item">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-            <span>Zero Build Steps (Pure Native Web &mdash; HTML/CSS/JS)</span>
-          </div>
-          <div class="hero-check-item">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-            <span>Exec on Go 1.26 Specs/ASTs &mdash; 100% Verified Code</span>
-          </div>
-          <div class="hero-check-item">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-            <span>Interactive Pointer &amp; Memory Layout Inspector</span>
-          </div>
+        <div class="hero-proof">
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>No sign-up, no install to start</span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Every example compiled and run</span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>13 lessons, beginner to real projects</span>
         </div>
       </div>
 
-      <!-- Right Column: Interactive Slice Memory Inspector -->
-      <div class="hero-right-content">
-        <div class="hero-inspector-card" data-viz="hero-slice">
-          <div class="hero-inspector-head">
-            <div style="display:flex; align-items:center; gap:6px;">
-              <span style="width:10px; height:10px; border-radius:50%; background:#ff5f56; display:inline-block;"></span>
-              <span style="width:10px; height:10px; border-radius:50%; background:#ffbd2e; display:inline-block;"></span>
-              <span style="width:10px; height:10px; border-radius:50%; background:#27c93f; display:inline-block;"></span>
-            </div>
-            <span class="hero-inspector-title">main.go / SLICE_MUTATION.go</span>
-            <span class="hero-inspector-badge">RUN ONLINE</span>
+      <div class="demo" data-viz="hero-demo" aria-label="Animated examples of Go concepts">
+        <div class="demo-top">
+          <div class="demo-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="demo-tabs" role="tablist" aria-label="Choose an example">
+            <button class="demo-tab" type="button" role="tab" data-scene="0" aria-selected="true">Variables<span class="demo-prog"></span></button>
+            <button class="demo-tab" type="button" role="tab" data-scene="1" aria-selected="false">Slices<span class="demo-prog"></span></button>
+            <button class="demo-tab" type="button" role="tab" data-scene="2" aria-selected="false">Channels<span class="demo-prog"></span></button>
           </div>
-
-          <!-- Code Snippet -->
-          <div class="hero-code-box">
-            <div class="code-line" data-line="1">
-              <span class="code-line-num">1</span>
-              <span class="code-line-content"><span class="tok-kw">var</span> a = []<span class="tok-type">int</span>{<span class="tok-num">1</span>, <span class="tok-num">2</span>, <span class="tok-num">3</span>}</span>
-            </div>
-            <div class="code-line" data-line="2">
-              <span class="code-line-num">2</span>
-              <span class="code-line-content">b := a[:<span class="tok-num">2</span>] <span class="tok-com">// Sub-slice shares memory</span></span>
-            </div>
-            <div class="code-line" data-line="3">
-              <span class="code-line-num">3</span>
-              <span class="code-line-content">b[<span class="tok-num">0</span>] = <span class="tok-num">99</span>  <span class="tok-com">// Mutation happens here</span></span>
-            </div>
-            <div class="code-line" data-line="4">
-              <span class="code-line-num">4</span>
-              <span class="code-line-content"><span class="tok-fn">fmt</span>.<span class="tok-fn">Println</span>(a[<span class="tok-num">0</span>]) <span class="tok-com">// Prints: 99</span></span>
-            </div>
+        </div>
+        <pre class="demo-code" aria-live="off"><code data-role="code"></code></pre>
+        <div class="demo-stage">
+          <!-- Scene 0: variables -->
+          <div class="demo-scene" data-scene-stage="0">
+            <div class="box tone-cyan" data-k="name"><div class="box-name">name <span class="box-type">string</span></div><div class="box-val">"Gopher"</div></div>
+            <div class="box tone-amber" data-k="score"><div class="box-name">score <span class="box-type">int</span></div><div class="box-val" data-role="score">10</div></div>
           </div>
-
-          <!-- Slice Headers (24 bytes each) -->
-          <div class="inspector-section-label">
-            <span>Slice Headers (24 Bytes Each)</span>
-            <span style="color:#38bdf8;">Arch: 64-bit (Ptr 8B, Len 8B, Cap 8B)</span>
-          </div>
-
-          <div class="slice-headers-row">
-            <div class="slice-header-box" data-slice="a">
-              <div class="slice-header-tag">
-                <span class="slice-name">Slice a</span>
-                <span class="slice-meta">[]int</span>
-              </div>
-              <div class="slice-header-props">
-                <div class="slice-prop">
-                  <div class="slice-prop-label">Data</div>
-                  <div class="slice-prop-val" style="color:#00f2fe; font-size:0.75rem;">0x104000</div>
-                </div>
-                <div class="slice-prop">
-                  <div class="slice-prop-label">Len</div>
-                  <div class="slice-prop-val">3</div>
-                </div>
-                <div class="slice-prop">
-                  <div class="slice-prop-label">Cap</div>
-                  <div class="slice-prop-val">3</div>
+          <!-- Scene 1: slices -->
+          <div class="demo-scene" data-scene-stage="1">
+            <div class="slice-wrap">
+              <span class="slice-label" data-role="nums-label">nums → backing array</span>
+              <div class="slice-row">
+                <div class="slice-window" data-role="window"></div>
+                <div class="cells">
+                  <div class="cell"><span class="cell-val">1</span><span class="cell-idx">0</span></div>
+                  <div class="cell"><span class="cell-val" data-role="c1">2</span><span class="cell-idx">1</span></div>
+                  <div class="cell"><span class="cell-val">3</span><span class="cell-idx">2</span></div>
+                  <div class="cell"><span class="cell-val">4</span><span class="cell-idx">3</span></div>
                 </div>
               </div>
-            </div>
-
-            <div class="slice-header-box" data-slice="b">
-              <div class="slice-header-tag">
-                <span class="slice-name">Slice b</span>
-                <span class="slice-meta">a[:2]</span>
-              </div>
-              <div class="slice-header-props">
-                <div class="slice-prop">
-                  <div class="slice-prop-label">Data</div>
-                  <div class="slice-prop-val" style="color:#00f2fe; font-size:0.75rem;">0x104000</div>
-                </div>
-                <div class="slice-prop">
-                  <div class="slice-prop-label">Len</div>
-                  <div class="slice-prop-val">2</div>
-                </div>
-                <div class="slice-prop">
-                  <div class="slice-prop-label">Cap</div>
-                  <div class="slice-prop-val">3</div>
-                </div>
-              </div>
+              <span class="slice-label" data-role="part-label">part = nums[1:3]</span>
             </div>
           </div>
-
-          <div class="slice-header-note">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
-            <span><strong>Beginner Mental Model:</strong> A slice is not an array &mdash; it is a 24-byte window (pointer, length, capacity). Both slices point to the exact same buffer at <code>0x104000</code>!</span>
-          </div>
-
-          <!-- Shared Heap Backing Array -->
-          <div class="backing-array-box">
-            <div class="backing-array-header">
-              <span>Shared Heap Backing Array</span>
-              <span style="color:#38bdf8;">base: 0x104000</span>
-            </div>
-            <div class="backing-cells-grid">
-              <div class="backing-cell" data-cell="0">
-                <div class="backing-cell-index">[0]</div>
-                <div class="backing-cell-val">1</div>
-                <div class="backing-cell-addr">+0x00</div>
-              </div>
-              <div class="backing-cell" data-cell="1">
-                <div class="backing-cell-index">[1]</div>
-                <div class="backing-cell-val">2</div>
-                <div class="backing-cell-addr">+0x08</div>
-              </div>
-              <div class="backing-cell" data-cell="2">
-                <div class="backing-cell-index">[2]</div>
-                <div class="backing-cell-val">3</div>
-                <div class="backing-cell-addr">+0x10</div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Interactive Action Buttons -->
-          <div class="inspector-actions-bar">
-            <div style="display:flex; gap:0.5rem;">
-              <button class="btn-inspector-action btn-inspector-mutate" data-role="hero-mutate" type="button">
-                <span>Run Mutation (b[0]=99)</span>
-              </button>
-              <button class="btn-inspector-action btn-inspector-reset" data-role="hero-reset" type="button">
-                <span>Reset (b[0]=1)</span>
-              </button>
-            </div>
-            <button class="btn-inspector-action btn-inspector-share" data-role="hero-share" type="button" title="Share slice memory gotcha">
-              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><polyline points="16 6 12 2 8 6"></polyline><line x1="12" y1="2" x2="12" y2="15"></line></svg>
-              <span>Share Gotcha</span>
-            </button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ──────────────────────── STAT STRIP ──────────────────────── -->
-    <section class="stat-strip">
-      <div class="stat-card">
-        <div class="stat-number">8</div>
-        <div class="stat-label">In-depth Modules</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-number">25+</div>
-        <div class="stat-label">Interactive Visuals</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-number">v1.26</div>
-        <div class="stat-label">Verified Go Toolchain</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-number">0</div>
-        <div class="stat-label">Build Steps &amp; Dependencies</div>
-      </div>
-    </section>
-
-    <!-- ──────────────────────── DUAL-TRACK LEARNING PATHWAYS ──────────────────────── -->
-    <section id="curriculum" style="margin: 4.5rem 0 3.5rem;">
-      <div style="text-align:center; margin-bottom: 1.5rem;">
-        <span class="eyebrow">Structured Pathways</span>
-        <h2 style="margin:0.2em 0 0.4em;">Choose Your Tailored Learning Track</h2>
-        <p style="max-width:650px; margin:0 auto; color:var(--text-dim);">
-          Filters above eliminate cognitive overload. Jump directly to what matters for your experience level.
-        </p>
-      </div>
-
-      <!-- Filter Tabs -->
-      <div class="track-filter-container">
-        <button class="track-tab-btn active" data-track="all" type="button">All Modules (8)</button>
-        <button class="track-tab-btn" data-track="beginner" type="button">🌱 Absolute Beginner</button>
-        <button class="track-tab-btn" data-track="concurrency" type="button">⚡ Concurrency &amp; Internals</button>
-        <button class="track-tab-btn" data-track="cloud-native" type="button">☸️ Cloud Native &amp; Production</button>
-      </div>
-
-      <!-- 8 Module Cards Grid -->
-      <div class="curriculum-grid">
-
-        <!-- Module 1: Basics -->
-        <a class="roadmap-card" href="basics.html" data-track="beginner">
-          <div>
-            <div class="roadmap-card-meta">
-              <span class="roadmap-module-badge">Module 01</span>
-              <span class="roadmap-duration-badge">⏱ Est 45 min</span>
-            </div>
-            <h3 class="roadmap-card-title">Go Basics</h3>
-            <p class="roadmap-card-desc">
-              From zero syntax to writing idiomatic Go. Zero values, control flow, functions, portable shadowing traps, and the error != nil call stack.
-            </p>
-            <div class="roadmap-pills">
-              <span class="roadmap-pill">Hello Go</span>
-              <span class="roadmap-pill">Zero Values</span>
-              <span class="roadmap-pill">Control Flow</span>
-              <span class="roadmap-pill">Shadowing</span>
-              <span class="roadmap-pill">Defer LIFO</span>
-            </div>
-          </div>
-          <div class="roadmap-card-action">Start Module &rarr;</div>
-        </a>
-
-        <!-- Module 2: Core -->
-        <a class="roadmap-card" href="core.html" data-track="beginner">
-          <div>
-            <div class="roadmap-card-meta">
-              <span class="roadmap-module-badge">Module 02</span>
-              <span class="roadmap-duration-badge">⏱ Est 1 hr 15m</span>
-            </div>
-            <h3 class="roadmap-card-title">Core Go Concepts</h3>
-            <p class="roadmap-card-desc">
-              Structs &amp; method receivers, slice headers vs backing arrays, map bucket internals, interface dynamic dispatch, and the classic nil interface gotcha.
-            </p>
-            <div class="roadmap-pills">
-              <span class="roadmap-pill">Struct Receivers</span>
-              <span class="roadmap-pill">Slice Headers</span>
-              <span class="roadmap-pill">Map Buckets</span>
-              <span class="roadmap-pill">Nil Interface</span>
-            </div>
-          </div>
-          <div class="roadmap-card-action">Explore Core &rarr;</div>
-        </a>
-
-        <!-- Module 3: Concurrency -->
-        <a class="roadmap-card" href="concurrency.html" data-track="concurrency">
-          <div>
-            <div class="roadmap-card-meta">
-              <span class="roadmap-module-badge">Module 03</span>
-              <span class="roadmap-duration-badge">⏱ Est 1 hr 45m</span>
-            </div>
-            <h3 class="roadmap-card-title">Concurrency &amp; Channels</h3>
-            <p class="roadmap-card-desc">
-              Master Go's flagship superpower. Operating M:N scheduler, unbuffered rendezvous handshakes, buffered queues, select multiplexers, and worker pools.
-            </p>
-            <div class="roadmap-pills">
-              <span class="roadmap-pill">M:N Scheduler</span>
-              <span class="roadmap-pill">Handshakes</span>
-              <span class="roadmap-pill">Ring Buffers</span>
-              <span class="roadmap-pill">Select Ops</span>
-              <span class="roadmap-pill">Worker Pools</span>
-            </div>
-          </div>
-          <div class="roadmap-card-action">Master Concurrency &rarr;</div>
-        </a>
-
-        <!-- Module 4: Advanced -->
-        <a class="roadmap-card" href="advanced.html" data-track="concurrency">
-          <div>
-            <div class="roadmap-card-meta">
-              <span class="roadmap-module-badge" style="background:rgba(129, 140, 248, 0.15); border-color:rgba(129, 140, 248, 0.35); color:#818cf8;">Module 04</span>
-              <span class="roadmap-duration-badge">⏱ Est 2 hr</span>
-            </div>
-            <h3 class="roadmap-card-title">Advanced Runtime</h3>
-            <p class="roadmap-card-desc">
-              Type parameters (generics), val/ptr constraints, Context cancellation propagation tree, table-driven tests, and sub-nanosecond memory benchmarks.
-            </p>
-            <div class="roadmap-pills">
-              <span class="roadmap-pill">Generics</span>
-              <span class="roadmap-pill">Context Trees</span>
-              <span class="roadmap-pill">Escape Analysis</span>
-              <span class="roadmap-pill">Benchmarks</span>
-            </div>
-          </div>
-          <div class="roadmap-card-action" style="color:#818cf8;">Dive Deep &rarr;</div>
-        </a>
-
-        <!-- Module 5: Operators -->
-        <a class="roadmap-card" href="operators.html" data-track="cloud-native">
-          <div>
-            <div class="roadmap-card-meta">
-              <span class="roadmap-module-badge" style="background:rgba(245, 158, 11, 0.15); border-color:rgba(245, 158, 11, 0.35); color:#f59e0b;">Module 05</span>
-              <span class="roadmap-duration-badge">⏱ Est 2 hr 30m</span>
-            </div>
-            <h3 class="roadmap-card-title">Kubernetes Operators</h3>
-            <p class="roadmap-card-desc">
-              Build custom controllers using controller-runtime. Custom Resource Definitions (CRDs), level-triggered reconcile loops, mutators, and leader election.
-            </p>
-            <div class="roadmap-pills">
-              <span class="roadmap-pill">CRD Engine</span>
-              <span class="roadmap-pill">Reconcilers</span>
-              <span class="roadmap-pill">Informers</span>
-              <span class="roadmap-pill">Leader Election</span>
-            </div>
-          </div>
-          <div class="roadmap-card-action" style="color:#f59e0b;">Build Operators &rarr;</div>
-        </a>
-
-        <!-- Module 6: REST APIs -->
-        <a class="roadmap-card" href="rest-api.html" data-track="cloud-native">
-          <div>
-            <div class="roadmap-card-meta">
-              <span class="roadmap-module-badge">Module 06</span>
-              <span class="roadmap-duration-badge">⏱ Est 1 hr 45m</span>
-            </div>
-            <h3 class="roadmap-card-title">REST APIs with Gin</h3>
-            <p class="roadmap-card-desc">
-              Enterprise web APIs, Radix tree routing, struct tag binding &amp; validation, middleware call-chains, structured JSON logging, and MongoDB client pipelines.
-            </p>
-            <div class="roadmap-pills">
-              <span class="roadmap-pill">Gin Engine</span>
-              <span class="roadmap-pill">Radix Router</span>
-              <span class="roadmap-pill">Struct Tags</span>
-              <span class="roadmap-pill">Mongo BSON</span>
-            </div>
-          </div>
-          <div class="roadmap-card-action">Build REST APIs &rarr;</div>
-        </a>
-
-        <!-- Module 7: gRPC -->
-        <a class="roadmap-card" href="grpc-api.html" data-track="cloud-native">
-          <div>
-            <div class="roadmap-card-meta">
-              <span class="roadmap-module-badge">Module 07</span>
-              <span class="roadmap-duration-badge">⏱ Est 1 hr 45m</span>
-            </div>
-            <h3 class="roadmap-card-title">gRPC Microservices</h3>
-            <p class="roadmap-card-desc">
-              Ultra-low latency microservices with Protobuf v3. Unary calls, server-streaming, client-streaming, bidirectional multiplexing, and interceptor-chains.
-            </p>
-            <div class="roadmap-pills">
-              <span class="roadmap-pill">Protobuf v3</span>
-              <span class="roadmap-pill">gRPC RPC</span>
-              <span class="roadmap-pill">Full Duplex</span>
-              <span class="roadmap-pill">Interceptors</span>
-            </div>
-          </div>
-          <div class="roadmap-card-action">Explore gRPC &rarr;</div>
-        </a>
-
-        <!-- Module 8: Coding Interview -->
-        <a class="roadmap-card" href="coding-interview.html" data-track="concurrency">
-          <div>
-            <div class="roadmap-card-meta">
-              <span class="roadmap-module-badge" style="background:rgba(245, 158, 11, 0.15); border-color:rgba(245, 158, 11, 0.35); color:#f59e0b;">Module 08</span>
-              <span class="roadmap-duration-badge">⏱ Est 2 hr 15m</span>
-            </div>
-            <h3 class="roadmap-card-title">Coding Interviews</h3>
-            <p class="roadmap-card-desc">
-              Top high-frequency systems coding challenges: LRU Cache with Double-Linked Lists, concurrent token bucket rate limiters, and fan-out worker pools.
-            </p>
-            <div class="roadmap-pills">
-              <span class="roadmap-pill">LRU Cache</span>
-              <span class="roadmap-pill">Rate Limiter</span>
-              <span class="roadmap-pill">Worker Pools</span>
-              <span class="roadmap-pill">Mutex vs Chan</span>
-            </div>
-          </div>
-          <div class="roadmap-card-action" style="color:#f59e0b;">Practice Challenges &rarr;</div>
-        </a>
-
-      </div>
-    </section>
-
-    <!-- ──────────────────────── SCAFFOLDING M:N SCHEDULER VISUALIZER ──────────────────────── -->
-    <section id="runtime-visualizer" style="margin: 4.5rem 0 3.5rem;">
-      <div style="text-align:center; margin-bottom:1.5rem;">
-        <span class="eyebrow">Runtime Under Visualizer</span>
-        <h2 style="margin:0.2em 0 0.4em;">Goroutine M:N Runtime Scheduling vs Sequential Thread</h2>
-        <p style="max-width:680px; margin:0 auto; font-size:1.02rem; color:var(--text-dim);">
-          In Go, each <code>go func()</code> allocates a lightweight ~2KB dynamic stack (vs ~2MB OS thread).
-          Step through the timeline to see how the Go runtime multiplexes $N$ goroutines onto $M$ OS threads using $P$ logical processor contexts.
-        </p>
-      </div>
-
-      <div class="scheduler-viz-box" data-viz="scheduler-scrubber">
-        <div class="scheduler-viz-header">
-          <div style="display:flex; align-items:center; gap:0.8rem;">
-            <span class="viz-badge">Runtime State Machine</span>
-            <span class="scheduler-step-status">Step 0 of 3 (Ready &amp; Idle)</span>
-          </div>
-          <div class="scheduler-controls-bar">
-            <button class="btn-sched-ctrl" data-role="sched-prev" type="button" title="Previous Step">◀</button>
-            <button class="btn-sched-ctrl primary" data-role="sched-play" type="button">
-              <span>▶ Play Demo</span>
-            </button>
-            <button class="btn-sched-ctrl" data-role="sched-next" type="button" title="Next Step">▶</button>
-            <button class="btn-sched-ctrl" data-role="sched-reset" type="button" title="Reset Scrubber">🔁</button>
-          </div>
-        </div>
-
-        <div class="scheduler-lanes-split">
-          <!-- Sequential Lane -->
-          <div class="scheduler-lane-col" data-panel="sequential">
-            <div class="scheduler-lane-head">
-              <span class="scheduler-lane-title">
-                <span style="width:8px; height:8px; border-radius:50%; background:#f59e0b; display:inline-block;"></span>
-                Sequential (Blocking 1 OS Thread)
-              </span>
-              <span class="scheduler-time-badge" data-role="time-seq" style="color:#fbbf24;">T = 0ms</span>
-            </div>
-
-            <div class="scheduler-task-row" data-task="1">
-              <span>Task 1: Fetch User Profile</span>
-              <span class="scheduler-task-status">Waiting</span>
-            </div>
-            <div class="scheduler-task-row" data-task="2">
-              <span>Task 2: Query Mongo DB (Blocked I/O)</span>
-              <span class="scheduler-task-status">Waiting</span>
-            </div>
-            <div class="scheduler-task-row" data-task="3">
-              <span>Task 3: Send Telemetry Log (Blocked)</span>
-              <span class="scheduler-task-status">Waiting</span>
-            </div>
-
-            <div class="scheduler-footer-note note-warn">
-              ⚠️ <strong>Heavy OS Thread Stack:</strong> 2,048 KB reserved per thread. CPU sits completely idle waiting for I/O sys_calls.
-            </div>
-          </div>
-
-          <!-- Concurrent Lane -->
-          <div class="scheduler-lane-col" data-panel="concurrent">
-            <div class="scheduler-lane-head">
-              <span class="scheduler-lane-title">
-                <span style="width:8px; height:8px; border-radius:50%; background:#22c55e; display:inline-block;"></span>
-                Concurrent (Go M:N Work Stealing)
-              </span>
-              <span class="scheduler-time-badge" data-role="time-con" style="color:#34d399;">T = 0ms</span>
-            </div>
-
-            <div class="scheduler-task-row" data-task="1">
-              <span>[G1: P0] go FetchUser()</span>
-              <span class="scheduler-task-status">Waiting</span>
-            </div>
-            <div class="scheduler-task-row" data-task="2">
-              <span>[G2: P1] go QueryMongo()</span>
-              <span class="scheduler-task-status">Waiting</span>
-            </div>
-            <div class="scheduler-task-row" data-task="3">
-              <span>[G3: P0] go SendTelemetry()</span>
-              <span class="scheduler-task-status">Waiting</span>
-            </div>
-
-            <div class="scheduler-footer-note note-info">
-              💡 <strong>Ultra-compact Goroutine Stack:</strong> Initial 2 KB live heap allocation. Non-blocking M:N runqueue with work-stealing.
+          <!-- Scene 2: channels -->
+          <div class="demo-scene" data-scene-stage="2">
+            <div class="chan">
+              <div class="gor" data-role="g1">goroutine<small>go func()</small></div>
+              <div class="pipe" data-role="pipe"><span class="pipe-tag">ch</span><span class="chip tone-green solid" data-role="msg">"ping"</span></div>
+              <div class="gor" data-role="g2">main<small data-role="main-note">waiting…</small></div>
             </div>
           </div>
         </div>
+        <div class="demo-caption" data-role="caption" aria-live="polite"></div>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <!-- ──────────────────────── INTERACTIVE CHECKPOINT QUIZ (MEMORY INTUITION) ──────────────────────── -->
-    <section id="interactive-diagnostic" style="margin: 4.5rem 0 3.5rem;">
-      <div style="text-align:center; margin-bottom: 1.8rem;">
-        <span class="eyebrow">Interactive Diagnostic</span>
-        <h2 style="margin:0.2em 0 0.4em;">Checkpoint Quiz: Test Your Memory Intuition</h2>
-        <p style="max-width:650px; margin:0 auto; color:var(--text-dim);">
-          Test your mental model. Answer with real-time feedback and dynamic memory breakdown diagram.
-        </p>
+  <!-- ================= HOW ================= -->
+  <section class="home-section" id="how">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">How it works</span>
+        <h2>Read it. See it move. Run it.</h2>
+        <p>Many programming ideas are hard to picture. So every lesson shows you what your code is actually doing, one step at a time.</p>
       </div>
-
-      <div class="quiz-intuition-wrapper" data-viz="memory-quiz">
-        <!-- Quiz Category Switcher Tabs -->
-        <div class="quiz-topic-tabs">
-          <button class="quiz-topic-btn active" type="button">01: Slice Mutation</button>
-          <button class="quiz-topic-btn" type="button">02: Interface Trap</button>
-          <button class="quiz-topic-btn" type="button">03: Goroutine Leaks</button>
+      <div class="how-grid" data-reveal-group>
+        <div class="how-card tone-cyan">
+          <div class="how-art" aria-hidden="true"><div class="art-lines"><i></i><i></i><i></i><i></i></div></div>
+          <h3>Read a short explanation</h3>
+          <p>Plain English, one idea at a time, with everyday analogies. No jargon you haven't met yet.</p>
         </div>
-
-        <!-- Quiz Interactive Split Container -->
-        <div class="quiz-interactive-split">
-          <!-- Left: Question & Options -->
-          <div class="quiz-card-left">
-            <div class="quiz-meta-tag">MEMORY &amp; SLICES | QUESTION 1 OF 3</div>
-            <div class="quiz-q-title">
-              You create a slice <code>a := []int{1, 2, 3}</code>, then take a sub-slice <code>b := a[:2]</code> and run <code>b[0] = 99</code>. What happens to <code>a[0]</code>?
-            </div>
-
-            <div class="quiz-options-list">
-              <!-- Options populated by JS -->
-            </div>
-
-            <div style="display:flex; gap:0.6rem; align-items:center;">
-              <button class="btn btn-primary btn-sm" data-role="quiz-check-btn" type="button" disabled>Check Answer</button>
-              <button class="btn btn-sm" data-role="quiz-reset-btn" type="button" style="display:none;">Reset Question</button>
-            </div>
-
-            <div class="quiz-feedback-box"></div>
-          </div>
-
-          <!-- Right: Live Runtime Memory Breakdown Diagram -->
-          <div class="quiz-card-right">
-            <div class="quiz-breakdown-head">
-              <span class="quiz-breakdown-title">Runtime Memory Breakdown</span>
-              <span class="quiz-state-badge">Awaiting Answer</span>
-            </div>
-            <div data-role="quiz-diagram-area">
-              <!-- Diagram rendered live by JS -->
-            </div>
-            <div style="margin-top:1.2rem; padding-top:0.8rem; border-top:1px solid #162238; display:flex; justify-content:space-between; font-size:0.75rem;">
-              <span style="color:#64748b;">✔ Go 1.26 Playground Verified</span>
-              <a href="https://go.dev/play/p/ab2JLeWaDyY" target="_blank" rel="noopener" style="color:#38bdf8;">Run in Playground ↗</a>
-            </div>
-          </div>
+        <div class="how-card tone-violet">
+          <div class="how-art" aria-hidden="true"><div class="art-boxes"><span>x</span><span>y</span><span>z</span></div></div>
+          <h3>Watch it happen</h3>
+          <p>Step through animated diagrams of variables, memory, goroutines and channels. Change things and see the result.</p>
         </div>
-      </div>
-    </section>
-
-    <!-- ──────────────────────── WHY LEARN VISUALLY ──────────────────────── -->
-    <section style="margin: 4.5rem 0 3.5rem;">
-      <div style="text-align:center; margin-bottom: 2rem;">
-        <span class="eyebrow">Visual Pedagogy</span>
-        <h2 style="margin:0.2em 0 0.4em;">Why text explanations aren't enough</h2>
-        <p style="max-width:620px; margin:0 auto; color:var(--text-dim);">
-          Go is deliberately simple in syntax, but its runtime behavior (memory allocation, slice headers, channel locks, scheduling) is full of subtle gotchas.
-        </p>
-      </div>
-
-      <div class="features-grid-4">
-        <div class="feature-card">
-          <div class="feature-icon-box">🧠</div>
-          <div class="feature-title">Backing Arrays, Not Abstractions</div>
-          <p class="feature-desc">
-            A slice is a 3-word struct pointing to an array. When two slices point to the same memory, mutations silently bleed over. We show the exact memory addresses.
-          </p>
-        </div>
-
-        <div class="feature-card">
-          <div class="feature-icon-box">⚡</div>
-          <div class="feature-title">CSP &amp; Channel Internals</div>
-          <p class="feature-desc">
-            Understand how unbuffered channel handshakes force synchronized rendezvous between goroutines via internal <code>hchan.lock</code>, and how buffer queues avoid contention.
-          </p>
-        </div>
-
-        <div class="feature-card">
-          <div class="feature-icon-box">🎯</div>
-          <div class="feature-title">The Nil Interface Trap</div>
-          <p class="feature-desc">
-            Why does <code>err != nil</code> return true even when the error pointer is nil? Seeing the two-word <code>(type, value)</code> interface tuple makes it crystal clear.
-          </p>
-        </div>
-
-        <div class="feature-card">
-          <div class="feature-icon-box">🔍</div>
-          <div class="feature-title">Real Captured Output</div>
-          <p class="feature-desc">
-            Every code sample has its real compiler stdout captured verbatim. Panic stack traces, deadlocks, and benchmark numbers are 100% genuine.
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- ──────────────────────── CALLOUT BANNER ──────────────────────── -->
-    <div class="callout callout-tip" style="margin: 3.5rem 0; background:#080d19; border:1px solid #1e2d4a; padding:1.8rem; border-radius:var(--radius-lg);">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1.2rem;">
-        <div>
-          <div class="callout-title" style="color:#38bdf8; margin-bottom:0.4rem;">Already know some Go?</div>
-          <h3 style="margin:0 0 0.5rem; font-size:1.35rem; color:#f1f5f9;">Skip straight to Concurrency &amp; Internals</h3>
-          <p style="margin:0; max-width:620px; font-size:0.92rem; color:var(--text-dim);">
-            Goroutines and channels are usually the part of Go that intimidates developers coming from Python, Java, or Rust. An animated timeline genuinely helps more than a chapter of text.
-          </p>
-        </div>
-        <div style="display:flex; gap:0.8rem; align-items:center; flex-wrap:wrap;">
-          <a class="btn btn-primary" href="concurrency.html" style="font-weight:700;">Jump to Concurrency ⚡</a>
-          <a class="btn" href="https://github.com/r4rajat/learn-go-visually" target="_blank" rel="noopener">⭐ Star on GitHub</a>
+        <div class="how-card tone-green">
+          <div class="how-art" aria-hidden="true"><div class="art-term"><span class="ok">$</span> go run .<br>Hello, Go!<br><span class="ok">$</span> <span class="cur"></span></div></div>
+          <h3>Run real code</h3>
+          <p>Every example was compiled and run with Go 1.26. Open any of them in the Go Playground and experiment.</p>
         </div>
       </div>
     </div>
+  </section>
 
-  </div>
+  <!-- ================= CURRICULUM ================= -->
+  <section class="home-section tint" id="curriculum">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">The curriculum</span>
+        <h2>From your first line of Go to real projects</h2>
+        <p>Take the lessons in order. Each one builds on the last and ends with a quick check and a recap.</p>
+      </div>
+      <div class="progress-summary" data-progress hidden>
+        <span data-role="progress-text">0 of 13 lessons complete</span>
+        <div class="progress-track"><div class="progress-fill" data-role="progress-fill"></div></div>
+      </div>
+
+      <div class="track">
+        <div class="track-head"><h3>Learn the language</h3><p>Lessons 1–9 · the foundations every Go developer uses daily</p></div>
+        <div class="lesson-grid" data-reveal-group>
+          <a class="lesson-card tone-cyan" href="start.html" data-slug="start">
+            <div class="lc-top"><span class="lc-num">1</span><span class="lc-next">Up next</span><span class="lc-done">✓ Done</span></div>
+            <h4>Getting Started</h4>
+            <p>Install Go, then write, run and build your first program.</p>
+            <div class="lc-topics"><span>go run</span><span>packages</span><span>modules</span></div>
+          </a>
+          <a class="lesson-card tone-cyan" href="basics.html" data-slug="basics">
+            <div class="lc-top"><span class="lc-num">2</span><span class="lc-next">Up next</span><span class="lc-done">✓ Done</span></div>
+            <h4>Variables, Types &amp; Control Flow</h4>
+            <p>Store values, pick types, and make decisions with if, for and switch.</p>
+            <div class="lc-topics"><span>zero values</span><span>constants</span><span>loops</span></div>
+          </a>
+          <a class="lesson-card tone-cyan" href="functions.html" data-slug="functions">
+            <div class="lc-top"><span class="lc-num">3</span><span class="lc-next">Up next</span><span class="lc-done">✓ Done</span></div>
+            <h4>Functions</h4>
+            <p>Parameters, multiple return values, closures and defer.</p>
+            <div class="lc-topics"><span>closures</span><span>defer</span><span>variadic</span></div>
+          </a>
+          <a class="lesson-card tone-violet" href="collections.html" data-slug="collections">
+            <div class="lc-top"><span class="lc-num">4</span><span class="lc-next">Up next</span><span class="lc-done">✓ Done</span></div>
+            <h4>Arrays, Slices &amp; Maps</h4>
+            <p>Group values together, and see how slices share memory under the hood.</p>
+            <div class="lc-topics"><span>append</span><span>maps</span><span>runes</span></div>
+          </a>
+          <a class="lesson-card tone-violet" href="core.html" data-slug="core">
+            <div class="lc-top"><span class="lc-num">5</span><span class="lc-next">Up next</span><span class="lc-done">✓ Done</span></div>
+            <h4>Structs, Pointers &amp; Methods</h4>
+            <p>Model your own data, share it with pointers, and give it behaviour.</p>
+            <div class="lc-topics"><span>pointers</span><span>receivers</span><span>embedding</span></div>
+          </a>
+          <a class="lesson-card tone-violet" href="interfaces.html" data-slug="interfaces">
+            <div class="lc-top"><span class="lc-num">6</span><span class="lc-next">Up next</span><span class="lc-done">✓ Done</span></div>
+            <h4>Interfaces</h4>
+            <p>Describe behaviour, not data. This is how Go code stays flexible.</p>
+            <div class="lc-topics"><span>any</span><span>type switch</span><span>nil gotcha</span></div>
+          </a>
+          <a class="lesson-card tone-coral" href="errors.html" data-slug="errors">
+            <div class="lc-top"><span class="lc-num">7</span><span class="lc-next">Up next</span><span class="lc-done">✓ Done</span></div>
+            <h4>Error Handling</h4>
+            <p>Errors are values: create them, wrap them, inspect them, and know when to panic.</p>
+            <div class="lc-topics"><span>wrapping</span><span>errors.Is</span><span>recover</span></div>
+          </a>
+          <a class="lesson-card tone-green" href="concurrency.html" data-slug="concurrency">
+            <div class="lc-top"><span class="lc-num">8</span><span class="lc-next">Up next</span><span class="lc-done">✓ Done</span></div>
+            <h4>Goroutines &amp; Channels</h4>
+            <p>Do many things at once, safely, with Go's best-known feature.</p>
+            <div class="lc-topics"><span>goroutines</span><span>select</span><span>mutex</span></div>
+          </a>
+          <a class="lesson-card tone-green" href="advanced.html" data-slug="advanced">
+            <div class="lc-top"><span class="lc-num">9</span><span class="lc-next">Up next</span><span class="lc-done">✓ Done</span></div>
+            <h4>Generics, Context &amp; Testing</h4>
+            <p>Reusable typed code, cancellation, and tests you can trust.</p>
+            <div class="lc-topics"><span>type params</span><span>timeouts</span><span>go test</span></div>
+          </a>
+        </div>
+      </div>
+
+      <div class="track">
+        <div class="track-head"><h3>Build real things</h3><p>Lessons 10–12 · guided projects that use everything you've learned</p></div>
+        <div class="lesson-grid" data-reveal-group>
+          <a class="lesson-card tone-amber" href="rest-api.html" data-slug="rest-api">
+            <div class="lc-top"><span class="lc-num">10</span><span class="lc-next">Up next</span><span class="lc-done">✓ Done</span></div>
+            <h4>Build a REST API</h4>
+            <p>HTTP, JSON, routing, middleware and tests, using Go's standard library.</p>
+            <div class="lc-topics"><span>net/http</span><span>JSON</span><span>httptest</span></div>
+          </a>
+          <a class="lesson-card tone-amber" href="grpc-api.html" data-slug="grpc-api">
+            <div class="lc-top"><span class="lc-num">11</span><span class="lc-next">Up next</span><span class="lc-done">✓ Done</span></div>
+            <h4>gRPC Services</h4>
+            <p>Typed APIs with Protocol Buffers: servers, clients and streaming.</p>
+            <div class="lc-topics"><span>protobuf</span><span>streaming</span><span>status codes</span></div>
+          </a>
+          <a class="lesson-card tone-amber" href="operators.html" data-slug="operators">
+            <div class="lc-top"><span class="lc-num">12</span><span class="lc-next">Up next</span><span class="lc-done">✓ Done</span></div>
+            <h4>Kubernetes Operators</h4>
+            <p>Teach Kubernetes to manage something new by writing a controller in Go.</p>
+            <div class="lc-topics"><span>CRDs</span><span>reconcile</span><span>envtest</span></div>
+          </a>
+        </div>
+      </div>
+
+      <div class="track">
+        <div class="track-head"><h3>Practice</h3><p>Lesson 13 · put it all together</p></div>
+        <div class="lesson-grid" data-reveal-group>
+          <a class="lesson-card tone-slate" href="coding-interview.html" data-slug="practice">
+            <div class="lc-top"><span class="lc-num">13</span><span class="lc-next">Up next</span><span class="lc-done">✓ Done</span></div>
+            <h4>Practice Problems</h4>
+            <p>Classic exercises with hints and step-by-step solutions in Go.</p>
+            <div class="lc-topics"><span>data structures</span><span>hints</span><span>solutions</span></div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TRY IT ================= -->
+  <section class="home-section" id="try">
+    <div class="container try-grid">
+      <div class="try-copy">
+        <span class="eyebrow">Try one right now</span>
+        <h2>Can you predict what this prints?</h2>
+        <p>
+          Most of the lessons have small challenges like this one. Guess first, then check. If the answer
+          surprises you, the lesson on slices shows exactly why.
+        </p>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Instant feedback, with an explanation for every option</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>The real output from a real Go 1.26 run</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>One click to open it in the Go Playground</li>
+        </ul>
+      </div>
+      <div class="quiz" data-quiz>
+        <span class="quiz-tag">Quick challenge</span>
+        <p class="quiz-q">What does this program print?</p>
+        <div class="code">
+          <div class="code-head"><span class="code-title">main.go</span>
+            <div class="code-actions"><a class="code-btn" href="https://go.dev/play/p/pG2ISOdND_-" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Run in Playground</span></a></div>
+          </div>
+          <pre><code class="language-go">package main
+
+import "fmt"
+
+func main() {
+	a := []int{1, 2, 3}
+	b := a[:2]
+	b[0] = 99
+	fmt.Println(a)
+}</code></pre>
+        </div>
+        <div class="quiz-options">
+          <button class="quiz-option" data-why="That would be true if b were a separate copy. But a[:2] doesn't copy anything: b looks at the same underlying array as a."><code>[1 2 3]</code></button>
+          <button class="quiz-option" data-correct><code>[99 2 3]</code></button>
+          <button class="quiz-option" data-why="b only covers the first two elements, but it doesn't remove anything from a. Printing a still shows all three values."><code>[99 2]</code></button>
+        </div>
+        <div class="quiz-feedback"><code>b := a[:2]</code> doesn't copy anything. <code>b</code> is a window onto the same underlying array as <code>a</code>, so writing through <code>b</code> changes what <code>a</code> sees. <a href="collections.html">See it animated in the slices lesson →</a></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= AUDIENCE ================= -->
+  <section class="home-section tint" id="who">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Who it's for</span>
+        <h2>Made for people starting out</h2>
+        <p>You don't need a computer science degree. If you can follow a recipe, you can follow these lessons.</p>
+      </div>
+      <div class="aud-grid" data-reveal-group>
+        <div class="card tone-green">
+          <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M5 10c0-3 3-5 7-5s7 2 7 5"/><path d="M5 10c0 3 3 4 7 4s7-1 7-4"/></svg></div>
+          <h3>Complete beginners</h3>
+          <p>Never programmed before? Start at lesson 1. Every term is explained the first time it appears.</p>
+        </div>
+        <div class="card tone-cyan">
+          <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div>
+          <h3>Developers new to Go</h3>
+          <p>Coming from Python, JavaScript or Java? Skim the basics and focus on what makes Go different: slices, interfaces, errors and goroutines.</p>
+        </div>
+        <div class="card tone-violet">
+          <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h4M7 13h10M7 17h6"/></svg></div>
+          <h3>Go developers levelling up</h3>
+          <p>Use the visuals and deep dives to fill gaps, then build the REST, gRPC and Kubernetes projects.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FAQ ================= -->
+  <section class="home-section" id="faq">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Questions</span>
+        <h2>Good to know</h2>
+      </div>
+      <div class="faq home-faq">
+        <details>
+          <summary>Do I need to install anything?</summary>
+          <div class="faq-body"><p>Not to start. Every runnable example has a <strong>Run in Playground</strong> button that opens it in the official Go Playground in your browser. Lesson 1 shows you how to install Go when you're ready to write your own programs.</p></div>
+        </details>
+        <details>
+          <summary>Is it really free?</summary>
+          <div class="faq-body"><p>Yes. There's no account and no paywall. The site is open source on <a href="https://github.com/r4rajat/learn-go-visually" target="_blank" rel="noopener">GitHub</a>, and corrections are welcome.</p></div>
+        </details>
+        <details>
+          <summary>How is my progress saved?</summary>
+          <div class="faq-body"><p>When you mark a lesson complete, it's stored in your browser's local storage on this device. Nothing is sent anywhere.</p></div>
+        </details>
+        <details>
+          <summary>Which version of Go does this teach?</summary>
+          <div class="faq-body"><p>Go 1.26. Every example was compiled and run with a real Go 1.26 toolchain, and the output you see is the real output, including the error messages.</p></div>
+        </details>
+        <details>
+          <summary>Why is there no "Run" button on the page itself?</summary>
+          <div class="faq-body"><p>The Go Playground's compile service doesn't accept requests from other websites, and its pages can't be embedded in a frame. So each example links to a saved Playground copy that you can edit and run, and shows its verified output right here.</p></div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CTA ================= -->
+  <section class="home-section" style="padding-top: 0;">
+    <div class="container">
+      <div class="cta-band">
+        <h2>Ready to write your first Go program?</h2>
+        <p>Lesson 1 takes about 15 minutes. By the end, you'll have run real Go code.</p>
+        <a class="btn btn-accent btn-lg" href="start.html">Start lesson 1 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+      </div>
+    </div>
+  </section>
 </main>
 
-<!-- ──────────────────────── TECHNICAL FOOTER ──────────────────────── -->
-<footer class="site-footer" style="background:#050811; border-top:1px solid #162238; padding:3.5rem 1.5rem 3rem;">
-  <div class="page-landing" style="padding:0;">
-    <div class="tech-footer-grid">
-      <!-- Col 1: Brand & Mission -->
-      <div class="tech-footer-col">
-        <div style="font-weight:800; font-size:1.1rem; color:#f1f5f9; margin-bottom:0.75rem; display:flex; align-items:center; gap:0.5rem;">
-          <span class="brand-badge" style="width:24px; height:24px; font-size:0.75rem;">LV</span>
-          <span>Learn Go, Visually</span>
-        </div>
-        <p style="font-size:0.85rem; color:#64748b; line-height:1.65; margin-bottom:1rem;">
-          Low-level diagnostics and visual runtime simulation for Go developers, systems engineers, and concurrency practitioners.
-        </p>
-        <div style="font-family:var(--font-mono); font-size:0.72rem; color:#38bdf8;">
-          Domain: learn-go.r4rajat.com
-        </div>
-      </div>
-
-      <!-- Col 2: Curriculum Tracks -->
-      <div class="tech-footer-col">
-        <h4>Curriculum Tracks</h4>
-        <ul>
-          <li><a href="basics.html">Basics &amp; Control Flow</a></li>
-          <li><a href="core.html">Core &amp; Structs</a></li>
-          <li><a href="concurrency.html">Concurrency &amp; Channels</a></li>
-          <li><a href="advanced.html">Advanced Runtime Internals</a></li>
-          <li><a href="operators.html">Operators &amp; K8s Controllers</a></li>
-          <li><a href="rest-api.html">REST API Architecture</a></li>
-          <li><a href="grpc-api.html">gRPC &amp; Protobuf Services</a></li>
-          <li><a href="coding-interview.html">Interview Challenges</a></li>
-        </ul>
-      </div>
-
-      <!-- Col 3: Guarantees & Verification -->
-      <div class="tech-footer-col">
-        <h4>Guarantees &amp; Verification</h4>
-        <ul>
-          <li><span style="color:#22c55e;">✔</span> Pure HTML/CSS/JS (Zero Build Step)</li>
-          <li><span style="color:#22c55e;">✔</span> Official Go Playground Sanctioned AST</li>
-          <li><span style="color:#22c55e;">✔</span> Memory Allocator &amp; Pointer Telemetry</li>
-          <li><span style="color:#22c55e;">✔</span> 100% Free &amp; Open Source</li>
-        </ul>
-      </div>
-
-      <!-- Col 4: Community & Open Source -->
-      <div class="tech-footer-col">
-        <h4>Open Source</h4>
-        <ul>
-          <li><a href="https://github.com/r4rajat/learn-go-visually" target="_blank" rel="noopener">GitHub Repository</a></li>
-          <li><a href="https://go.dev/ref/spec" target="_blank" rel="noopener">Go 1.26 Specification</a></li>
-          <li><a href="coding-interview.html">Go Data Challenges</a></li>
-          <li><a href="https://github.com/r4rajat/learn-go-visually/blob/main/LICENSE" target="_blank" rel="noopener">License: Apache 2.0</a></li>
-        </ul>
-      </div>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-about">
+      <a class="brand" href="index.html"><span class="brand-mark">Go</span><span class="brand-name">Learn Go, <span>Visually</span></span></a>
+      <p>A free, visual course that teaches Go from zero, with interactive diagrams and real, tested code.</p>
     </div>
-
-    <div class="tech-footer-bottom">
-      <div>
-        &copy; 2026 Learn Go, Visually (r4rajat). Licensed under Apache 2.0.
-      </div>
-      <div style="display:flex; align-items:center; gap:0.8rem;">
-        <span style="color:#22c55e;">●</span>
-        <span>SYSTEM: GO 1.26 X86_64</span>
-      </div>
+    <div>
+      <h4>Learn the language</h4>
+      <ul>
+        <li><a href="start.html">Getting Started</a></li>
+        <li><a href="basics.html">Variables, Types &amp; Control Flow</a></li>
+        <li><a href="functions.html">Functions</a></li>
+        <li><a href="collections.html">Arrays, Slices &amp; Maps</a></li>
+        <li><a href="core.html">Structs, Pointers &amp; Methods</a></li>
+      </ul>
     </div>
+    <div>
+      <h4>Keep going</h4>
+      <ul>
+        <li><a href="interfaces.html">Interfaces</a></li>
+        <li><a href="errors.html">Error Handling</a></li>
+        <li><a href="concurrency.html">Goroutines &amp; Channels</a></li>
+        <li><a href="advanced.html">Generics, Context &amp; Testing</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Build &amp; practice</h4>
+      <ul>
+        <li><a href="rest-api.html">Build a REST API</a></li>
+        <li><a href="grpc-api.html">gRPC Services</a></li>
+        <li><a href="operators.html">Kubernetes Operators</a></li>
+        <li><a href="coding-interview.html">Practice Problems</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-note">
+    <span class="verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Every example on this site was compiled and run with Go 1.26 before publishing.</span>
+    <span>Made by <a href="https://github.com/r4rajat">Rajat Gupta</a> · Not affiliated with the Go project</span>
   </div>
 </footer>
 
-<script src="assets/js/theme.js"></script>
-<script src="assets/js/visuals.js"></script>
+<script src="assets/js/ui.js"></script>
+<script src="assets/js/home.js"></script>
 </body>
 </html>
