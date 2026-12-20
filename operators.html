@@ -3,13 +3,110 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kubernetes Operators in Go: AWS EC2 Controller — Learn Go, Visually</title>
-<meta name="description" content="Build a real-world Kubernetes operator in Go to manage AWS EC2 instances: Kubebuilder scaffolding, CRD design, Reconcile loop sequencing, AWS SDK v2, finalizers for cloud cleanup, envtest, and client-go internals.">
+<title>Kubernetes Operators in Go (AWS EC2) — Learn Go, Visually</title>
+<meta name="description" content="Build a Kubernetes operator in Go for AWS EC2: Kubebuilder, CRDs, admission webhooks, reconcile loops, finalizers, AWS SDK v2, and envtest.">
+<meta name="author" content="Rajat Gupta">
+<meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#00add8">
+<link rel="canonical" href="https://learn-go.r4rajat.com/operators.html">
+<meta property="og:site_name" content="Learn Go, Visually">
+<meta property="og:locale" content="en_US">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Kubernetes Operators in Go (AWS EC2) — Learn Go, Visually">
+<meta property="og:description" content="Build a Kubernetes operator in Go for AWS EC2: Kubebuilder, CRDs, admission webhooks, reconcile loops, finalizers, AWS SDK v2, and envtest.">
+<meta property="og:url" content="https://learn-go.r4rajat.com/operators.html">
+<meta property="og:image" content="https://learn-go.r4rajat.com/assets/img/og-image.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1344">
+<meta property="og:image:height" content="756">
+<meta property="og:image:alt" content="Learn Go, Visually — free interactive Go 1.26 course with visual diagrams and verified code">
+<meta property="article:modified_time" content="2026-12-20">
+<meta property="article:section" content="Build real things">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Kubernetes Operators in Go (AWS EC2) — Learn Go, Visually">
+<meta name="twitter:description" content="Build a Kubernetes operator in Go for AWS EC2: Kubebuilder, CRDs, admission webhooks, reconcile loops, finalizers, AWS SDK v2, and envtest.">
+<meta name="twitter:image" content="https://learn-go.r4rajat.com/assets/img/og-image.jpg">
+<meta name="twitter:image:alt" content="Learn Go, Visually — free interactive Go 1.26 course with visual diagrams and verified code">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/img/icon-1024.jpg" type="image/jpeg" sizes="1024x1024">
+<link rel="apple-touch-icon" href="assets/img/icon-1024.jpg">
+<link rel="manifest" href="site.webmanifest">
 <link rel="stylesheet" href="assets/css/style.css">
 <link rel="stylesheet" href="assets/css/lessons/operators.css">
 <script src="assets/js/theme.js"></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "@id": "https://learn-go.r4rajat.com/operators.html#article",
+      "headline": "Kubernetes Operators in Go (AWS EC2)",
+      "name": "Kubernetes Operators",
+      "description": "Build a Kubernetes operator in Go for AWS EC2: Kubebuilder, CRDs, admission webhooks, reconcile loops, finalizers, AWS SDK v2, and envtest.",
+      "url": "https://learn-go.r4rajat.com/operators.html",
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://learn-go.r4rajat.com/operators.html"
+      },
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://learn-go.r4rajat.com/assets/img/og-image.jpg",
+        "width": 1344,
+        "height": 756
+      },
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "proficiencyLevel": "Advanced",
+      "keywords": "Kubernetes operator Go, Kubebuilder, CRD, controller-runtime, admission webhook, mutating webhook, validating webhook, finalizers, envtest, client-go, AWS EC2",
+      "dateModified": "2026-12-20",
+      "author": {
+        "@type": "Person",
+        "@id": "https://learn-go.r4rajat.com/#author",
+        "name": "Rajat Gupta",
+        "url": "https://github.com/r4rajat",
+        "email": "mailto:hello@r4rajat.com"
+      },
+      "publisher": {
+        "@type": "Person",
+        "@id": "https://learn-go.r4rajat.com/#author",
+        "name": "Rajat Gupta",
+        "url": "https://github.com/r4rajat"
+      },
+      "isPartOf": {
+        "@type": "Course",
+        "@id": "https://learn-go.r4rajat.com/#course",
+        "name": "Learn Go, Visually",
+        "url": "https://learn-go.r4rajat.com/"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://learn-go.r4rajat.com/operators.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Learn Go, Visually",
+          "item": "https://learn-go.r4rajat.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Build real things",
+          "item": "https://learn-go.r4rajat.com/#curriculum"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Kubernetes Operators",
+          "item": "https://learn-go.r4rajat.com/operators.html"
+        }
+      ]
+    }
+  ]
+}
+</script>
 </head>
 <body data-lesson="operators">
 <a class="skip-link" href="#main">Skip to content</a>

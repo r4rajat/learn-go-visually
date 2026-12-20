@@ -1,0 +1,27 @@
+# Learn Go, Visually
+
+> A free, open-source, interactive visual course for learning the Go programming language (Go 1.26) from zero — with diagrams, animations, quizzes, and real verified code examples linked to the Go Playground.
+
+Author: Rajat Gupta (https://github.com/r4rajat)
+Website: https://learn-go.r4rajat.com/
+Source: https://github.com/r4rajat/learn-go-visually
+
+## Learn the language
+
+- [Getting Started with Go](https://learn-go.r4rajat.com/start.html): Install Go, write and run your first program, go run vs go build, packages, imports, modules, go fmt, and go vet.
+- [Variables, Types & Control Flow](https://learn-go.r4rajat.com/basics.html): var and :=, zero values, basic types, iota constants, fmt verbs, scope and shadowing, if, switch, for loops, for-range, functions, closures, and defer.
+- [Arrays, Slices & Maps](https://learn-go.r4rajat.com/collections.html): Fixed arrays, dynamic slices, append, len/cap, shared backing arrays, maps, comma-ok, for-range, strings, runes, and UTF-8.
+- [Structs, Pointers & Methods](https://learn-go.r4rajat.com/core.html): Structs, value vs pointer receivers, embedding, struct tags, slice/map internals, interfaces, and idiomatic error handling.
+- [Interfaces](https://learn-go.r4rajat.com/interfaces.html): Implicit interface satisfaction, any, type assertions, type switches, io.Reader/Writer, Stringer, and the typed-nil interface gotcha.
+- [Goroutines & Channels](https://learn-go.r4rajat.com/concurrency.html): Goroutines, sync.WaitGroup, unbuffered and buffered channels, closing and ranging, select, timeouts, data races, mutexes, worker pools, and pipelines.
+- [Generics, Context & Testing](https://learn-go.r4rajat.com/advanced.html): Type parameters, constraints with ~, comparable, context.WithCancel/WithTimeout/WithValue, table-driven tests, subtests, benchmarks, and fuzzing.
+
+## Build real things
+
+- [Build a REST API in Go](https://learn-go.r4rajat.com/rest-api.html): net/http server, routing, JSON encoding/decoding, validation, middleware, httptest, Gin, and MongoDB CRUD.
+- [Building gRPC Services in Go](https://learn-go.r4rajat.com/grpc-api.html): Protocol Buffers, service definitions, unary and streaming RPCs, servers, and clients.
+- [Kubernetes Operators in Go](https://learn-go.r4rajat.com/operators.html): Kubebuilder, CRDs, mutating and validating admission webhooks, AWS EC2 reconciler, finalizers, AWS SDK v2, envtest, and client-go internals.
+
+## Practice
+
+- [Concurrency-Safe LRU Cache & 72 Practice Problems](https://learn-go.r4rajat.com/coding-interview.html): Interactive generic LRU cache architecture, sharded RWMutex striping, pitfalls, benchmarks, and 72 Go coding interview problems with solutions and Playground links.
